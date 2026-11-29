@@ -83,6 +83,23 @@ body.auth-view header{display:none}body.auth-view{background:#edf0f4}
  .autosave-status{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:4px;background:#f1f5f8;color:#667689;font-size:10px;font-weight:600}.autosave-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#9aa8b7}.autosave-status.is-saving:before{background:#d59b28}.autosave-status.is-saved{background:#edf8f0;color:#257046}.autosave-status.is-saved:before{background:#36a269}.autosave-status.is-recovered{background:#fff5df;color:#765515}.autosave-note{margin:0;padding:7px 9px;background:#f7f9fb;border-radius:4px;color:#758397;font-size:10px;line-height:1.45}.restore-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid #e9d7a8;border-radius:8px;background:#fffaf0;color:#594921}.restore-notice[hidden]{display:none}.restore-notice p{margin:2px 0 0;font-size:11px;color:#766b4f}.restore-actions{display:flex;gap:6px;flex-shrink:0}.restore-actions button{font-size:11px;padding:7px 10px}.restore-actions .quiet{background:transparent;color:#657287;border:1px solid #d9dfe6}.seo-preview{margin-top:11px;padding:11px;border:1px solid #e3e8ee;border-radius:6px;background:#fff}.seo-preview__label{display:block;margin-bottom:7px;color:#788597;font-size:9px;font-weight:800;letter-spacing:.08em}.seo-preview__url{display:block;overflow:hidden;color:#26713e;font:10px/1.4 Arial,sans-serif;text-overflow:ellipsis;white-space:nowrap}.seo-preview__title{display:block;margin:2px 0;color:#1a0dab;font:18px/1.3 Arial,sans-serif}.seo-preview__description{margin:0;color:#4d5156;font:11px/1.5 Arial,sans-serif}.seo-preview__counts{display:flex;justify-content:space-between;gap:5px;margin-top:8px;color:#8a95a3;font-size:9px}.publish-checklist{margin-top:10px;padding:11px;border:1px solid #e3e8ee;border-radius:6px;background:#f9fafb}.publish-checklist h3{margin:0 0 7px;color:#33445a;font-size:11px}.publish-checklist ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}.publish-checklist li{display:flex;justify-content:space-between;gap:7px;color:#647286;font-size:10px}.publish-checklist li strong{color:#a86b19;font-size:9px;font-weight:700}.publish-checklist li.is-ready strong{color:#288052}.publish-checklist .checklist-help{margin:8px 0 0;color:#8290a0;font-size:9px;line-height:1.4}.publish-checklist__status{padding:7px 8px;margin-top:8px;border-radius:4px;background:#fff2e4;color:#85541c;font-size:10px;font-weight:650}.publish-checklist__status.is-ready{background:#edf8f0;color:#257046}
  @media(max-width:720px){.restore-notice{align-items:flex-start;flex-direction:column}.restore-actions{width:100%}.restore-actions button{flex:1}.seo-preview__title{font-size:16px}}
 </style>
+<style>
+/* Newsroom refresh: clear visual hierarchy, stronger color, responsive editing. */
+:root{--desk-ink:#172b42;--desk-line:#e1e8f0;--desk-bg:#f3f6fb;--desk-red:#a92b43;--desk-blue:#173c5c}
+body{background:radial-gradient(ellipse at 8% 0%,#e8effb 0,transparent 35%),var(--desk-bg);color:var(--desk-ink)}
+header{height:62px;background:linear-gradient(105deg,#102a45,#173d5c 65%,#4c2d48);box-shadow:0 4px 18px #122d4918;border:0;position:sticky;top:0;z-index:20}
+header strong{font-size:16px}header nav{display:flex;gap:8px}#logout{padding:8px 12px;background:#ffffff18;border:1px solid #ffffff38;border-radius:8px;font-size:11px}
+#app{padding-top:26px}.dashboard-top{padding:20px 22px;border:1px solid var(--desk-line);border-radius:16px;background:linear-gradient(110deg,#fff,#f8fbff 70%,#fff7f0);box-shadow:0 8px 28px #19334c0b;margin-bottom:15px}.dashboard-top h1{font-size:30px;color:#142a40}.new-story{padding:11px 16px;border-radius:9px;background:linear-gradient(120deg,#a5223e,#c34553);box-shadow:0 5px 12px #a5223e29}.icon-action{width:40px;height:40px;border-radius:9px;font-size:21px}
+.stats{gap:11px;margin:15px 0}.stats .card{border:1px solid var(--desk-line);border-radius:13px;box-shadow:0 4px 14px #17375509;min-height:88px;padding:13px 15px;position:relative;overflow:hidden;background:#fff;transition:transform .18s ease,box-shadow .18s ease}.stats .card:after{content:"";position:absolute;right:-20px;top:-29px;width:76px;height:76px;border-radius:50%;background:var(--card-tint,#eef4fb)}.stats .card:nth-child(1){--card-tint:#eaf2ff}.stats .card:nth-child(2){--card-tint:#e9f7ef}.stats .card:nth-child(3){--card-tint:#fff3dc}.stats .card:nth-child(4){--card-tint:#f3edff}.stats .card:nth-child(5){--card-tint:#fff0f2}.stats .card[data-dashboard-filter]{cursor:pointer}.stats .card[data-dashboard-filter]:hover{transform:translateY(-2px);box-shadow:0 9px 20px #17375514}.stats .stat{position:relative;z-index:1;margin-top:7px;font-size:26px;color:#172d44}.stats .card{font-size:10px;font-weight:750;letter-spacing:.07em}.stats .card small{position:relative;z-index:1}
+.overview-grid{gap:12px;margin-bottom:15px}.overview-grid .panel,#newsManagement,.panel{border-color:var(--desk-line);border-radius:13px;box-shadow:0 5px 18px #17375508}.overview-grid .panel{padding:16px}.section-bars{gap:11px 16px}.section-bar-track{height:7px;background:#edf1f7;border-radius:8px}.section-bar-fill{background:linear-gradient(90deg,#476eae,#bd4960);border-radius:8px}.pulse-indicator{padding:5px 8px;background:#eaf7f0;border-radius:99px}.pulse-row{padding:9px 0}.text-action{font-weight:750}
+#newsManagement{padding:18px!important}.news-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.news-heading h2{font-size:16px;margin:0}.news-heading p{margin:3px 0 0}.news-result-pill{flex:none;padding:6px 9px;border-radius:99px;background:#eef4fb;color:#55708e;font-size:10px;font-weight:750}.toolbar{gap:8px;margin:12px 0}.toolbar input,.toolbar select{min-height:40px;border-radius:9px;border-color:#e0e6ed;padding:8px 11px;font-size:12px}.toolbar input[type=search]{flex:2;min-width:190px;background:#f9fbfd}.toolbar select{flex:1;min-width:125px}.filter-toolbar{align-items:center}.filter-toolbar .quiet-action{background:#fff;color:#56677b;border:1px solid var(--desk-line);font-size:11px;padding:9px 12px}.tablewrap{border:1px solid var(--desk-line);border-radius:10px;background:#fff}.tablewrap table{border-radius:10px;overflow:hidden}.tablewrap th{padding:11px 13px;background:#f7f9fc;color:#748297}.tablewrap td{padding:12px 13px;vertical-align:middle}.table-category{font-size:10px;color:#8290a1}.status{padding:5px 9px;font-size:10px;font-weight:750}.status.published{background:#e7f7ed;color:#20744a}.status.draft{background:#f1effb;color:#65538f}
+#editorPanel{border:1px solid #dfe6ef;border-radius:15px;padding:18px;background:linear-gradient(145deg,#fff,#fbfcff);box-shadow:0 12px 38px #102b4812}.editor-top{padding:3px 3px 12px;border-bottom:1px solid #e8edf3}.editor-top h2{font-size:25px!important;color:#162f49}.composer-meta,.composer-body,.composer-preview{border-color:#e2e8f0;border-radius:11px;box-shadow:0 3px 12px #17375506}.composer-meta{gap:10px}.quick-categories button{border-radius:99px;background:#f1f4f9;border-color:#e5eaf1;padding:6px 9px}.quick-categories button.active{background:#183b5b;border-color:#183b5b;box-shadow:0 3px 9px #183b5b28}.toggle-row{border-radius:9px;background:#fff8e8;border-color:#f0e3c5}.body-heading{padding:12px 14px;background:#fbfcfe}.editor-actions{padding:11px;background:#f8fafc}.editor-actions button{min-height:38px;border-radius:8px;padding:8px 13px;font-size:12px}.editor-actions #saveDraft{background:#eaf1f9;color:#21476d;border:1px solid #d7e3f0}.editor-actions #publishArticle{background:linear-gradient(120deg,#a5223e,#c34553);box-shadow:0 4px 10px #a5223e24}.autosave-note{padding:9px 11px;background:#f0f6fc}.composer-preview{padding:12px}.homepage-card-preview,.seo-preview,.publish-checklist{border-radius:9px}.seo-preview{background:#f8fbff;border-color:#e4edf7}.publish-checklist{background:#fffdf8;border-color:#eee5d2}.mobile-composer-nav{display:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #5b9be65c;outline-offset:2px}
+@media(max-width:900px){ #app{padding-left:18px;padding-right:18px}.dashboard-top{padding:17px}.stats{gap:8px}.stats .card{padding:11px}.composer-preview{grid-column:1/-1!important}}
+@media(max-width:720px){header{height:56px;padding:0 14px}.dashboard-top{padding:15px;border-radius:13px;align-items:center}.dashboard-top h1{font-size:25px}.dashboard-top .muted{max-width:250px;line-height:1.5}.dashboard-actions{gap:6px}.new-story{font-size:11px;padding:10px 11px;white-space:nowrap}.icon-action{width:38px;height:38px}.stats{gap:8px}.stats .card{min-height:78px;padding:10px;border-radius:11px}.stats .stat{font-size:24px}.overview-grid .panel{padding:14px}.section-bars{gap:10px}.section-bar-caption{font-size:10px}.news-heading{align-items:center}.news-heading p{max-width:240px;line-height:1.5}.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:7px}.toolbar input[type=search]{grid-column:1/-1;min-width:0}.toolbar input[type=date],.toolbar select{width:100%;min-width:0;font-size:11px}.toolbar button{min-height:40px}.filter-toolbar .quiet-action{grid-column:1/-1}.tablewrap{overflow:visible;border:0;background:transparent}.tablewrap table,.tablewrap tbody{display:block;min-width:0;background:transparent;overflow:visible}.tablewrap thead{display:none}.tablewrap tr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin:0 0 9px;padding:10px 12px;border:1px solid var(--desk-line);border-radius:11px;background:#fff;box-shadow:0 3px 10px #17375508}.tablewrap td{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border:0;font-size:11px;min-width:0}.tablewrap td:before{content:attr(data-label);flex:none;color:#8592a3;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.tablewrap td:first-child{grid-column:1/-1;display:block;padding:2px 0 10px;border-bottom:1px solid #edf0f4}.tablewrap td:first-child:before{display:none}.tablewrap td:first-child strong{display:block;font-size:13px;line-height:1.4}.tablewrap td:nth-child(2),.tablewrap td:nth-child(3){min-height:33px}.tablewrap td:last-child{grid-column:1/-1;justify-content:flex-start;border-top:1px solid #edf0f4;margin-top:4px;padding-top:9px}.tablewrap td:last-child:before{margin-right:auto}.tablewrap td:last-child .cms-btn{flex:1;text-align:center;margin:0!important;padding:8px 10px}.tablewrap tr td[colspan]{display:block;grid-column:1/-1;padding:12px}.tablewrap tr td[colspan]:before{display:none}#editorPanel{padding:12px;border-radius:13px}.editor-top{align-items:flex-start}.editor-top h2{font-size:22px!important}.editor-top-actions{flex-wrap:wrap;justify-content:flex-end}.editor-top-actions #backToDesk{font-size:10px;padding:7px}.mobile-composer-nav{display:grid;position:sticky;top:56px;z-index:10;grid-template-columns:repeat(3,1fr);gap:5px;margin:11px 0;padding:5px;border:1px solid #e0e7ef;border-radius:11px;background:#f3f7fb;box-shadow:0 5px 14px #19334c12}.mobile-composer-tab{min-height:38px;padding:8px 5px;border-radius:8px;background:transparent;color:#687b92;font-size:10px;font-weight:750}.mobile-composer-tab.is-active{background:#fff;color:#173c5c;box-shadow:0 2px 7px #19334c18}.mobile-composer-tab .step-number{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:4px;border-radius:50%;background:#e8eef5;color:#45627e;font-size:9px}.mobile-composer-tab.is-active .step-number{background:var(--desk-red);color:#fff}#editor[data-mobile-step="details"]>.composer-body,#editor[data-mobile-step="details"]>.composer-preview,#editor[data-mobile-step="write"]>.composer-meta,#editor[data-mobile-step="write"]>.composer-preview,#editor[data-mobile-step="preview"]>.composer-meta,#editor[data-mobile-step="preview"]>.composer-body{display:none!important}#editor.composer-grid{margin:0;gap:9px}.composer-meta,.composer-body,.composer-preview{padding:11px}.composer-meta{gap:12px}.composer-meta input,.composer-meta select,.composer-meta textarea{font-size:14px!important;min-height:42px;padding:10px!important}.composer-meta textarea{min-height:100px}.quick-categories{gap:6px}.quick-categories button{padding:8px 11px;font-size:11px}.meta-pair{gap:7px}.meta-pair input{font-size:13px!important}.composer-body .toastui-editor-ww-container,.composer-body .toastui-editor-md-container{min-height:42vh}.editor-actions{position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px #152b3d0c}.editor-actions button{flex:1;min-height:43px;font-size:12px}.editor-actions #cancelEdit{flex:0 0 auto}.homepage-card-image{height:170px}.seo-preview,.publish-checklist{padding:13px}.seo-preview__title{font-size:17px}.restore-actions button{min-height:40px}}
+@media(max-width:420px){.dashboard-top{align-items:flex-start;flex-direction:column;gap:10px}.dashboard-actions{align-self:stretch}.dashboard-actions .new-story{flex:1}.stats .card{font-size:9px;padding:9px}.stats .stat{font-size:22px}.news-heading p{max-width:205px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body class="auth-view">
 
@@ -116,6 +133,7 @@ body.auth-view header{display:none}body.auth-view{background:#edf0f4}
 
   <section class="panel" id="editorPanel" hidden>
     <div class="editor-top"><div><h2 id="editorHeading">New article</h2><p class="muted">Drafts stay private. Published stories appear on the site after the newsroom build.</p></div><div class="editor-top-actions"><button type="button" class="cms-btn small-btn delete-btn" id="deleteCurrentArticle" hidden>Delete story</button><button type="button" class="cms-btn gray small-btn" id="backToDesk">← Back to desk</button></div></div>
+    <nav class="mobile-composer-nav" aria-label="Editor steps"><button type="button" class="mobile-composer-tab is-active" data-editor-step="details" aria-current="step"><span class="step-number">1</span>Details</button><button type="button" class="mobile-composer-tab" data-editor-step="write"><span class="step-number">2</span>Write</button><button type="button" class="mobile-composer-tab" data-editor-step="preview"><span class="step-number">3</span>Preview</button></nav>
     <form id="editor" class="composer-grid">
       <input type="hidden" id="articlePath"><input type="hidden" id="articleSha"><input type="hidden" id="articlePublishedAt"><input type="checkbox" id="articlePublished" hidden>
       <section class="composer-meta">
@@ -138,11 +156,11 @@ body.auth-view header{display:none}body.auth-view{background:#edf0f4}
   </section>
 
   <div class="stats">
-    <div class="card">
+    <div class="card" data-dashboard-filter="all" role="button" tabindex="0" aria-label="Show all articles">
       Total articles
       <div class="stat" id="total">—</div>
     </div>
-    <div class="card">
+    <div class="card" data-dashboard-filter="Published" role="button" tabindex="0" aria-label="Show published articles">
       Published
       <div class="stat" id="published">—</div>
     </div>
@@ -150,35 +168,37 @@ body.auth-view header{display:none}body.auth-view{background:#edf0f4}
       Views
       <div class="stat" id="views">—</div>
     </div>
-    <div class="card">
+    <div class="card" data-dashboard-filter="Draft" role="button" tabindex="0" aria-label="Show draft articles">
       Drafts
       <div class="stat" id="drafts">—</div>
     </div>
-    <div class="card justin-stat-card"><span>Just In</span><div class="stat" id="justInCount">0</div><small>Live ticker stories</small></div>
+    <div class="card justin-stat-card" data-dashboard-filter="just-in" role="button" tabindex="0" aria-label="Show Just In articles"><span>Just In</span><div class="stat" id="justInCount">0</div><small>Live ticker stories</small></div>
   </div>
 
   <section class="overview-grid"><div class="panel section-panel"><div class="panel-heading"><div><h2>Section activity</h2><p class="muted">Published stories by section</p></div><span class="period-label">ALL TIME</span></div><div id="sectionBars" class="section-bars"></div></div><div class="panel desk-pulse"><div class="panel-heading"><div><h2>Desk pulse</h2><p class="muted">A quick editorial snapshot</p></div><span class="pulse-indicator">● LIVE</span></div><div class="pulse-row"><span>Published today</span><strong id="todayCount">0</strong></div><div class="pulse-row"><span>Drafts to finish</span><strong id="pulseDrafts">0</strong></div><div class="pulse-row"><span>Just In ticker</span><strong id="pulseJustIn">0 active</strong></div><button type="button" class="text-action" id="openDrafts">Review drafts →</button></div></section>
 
   <section class="panel" id="newsManagement">
-    <h2>News Management</h2>
+    <div class="news-heading"><div><h2>Newsroom stories</h2>
     <p class="muted">
       Search your articles below. Use Edit to update an article or change its publication status.
-    </p>
+    </p></div><span id="resultCount" class="news-result-pill" aria-live="polite">0 stories</span></div>
 
     <div class="toolbar">
-      <input id="search" placeholder="Search article title...">
+      <input id="search" type="search" placeholder="Search headlines and sections..." aria-label="Search headlines and sections">
       <input id="from" type="date" aria-label="From date">
       <input id="to" type="date" aria-label="To date">
       <button id="refresh">Refresh</button>
     </div>
 
-    <div class="toolbar">
+    <div class="toolbar filter-toolbar">
       <select id="statusFilter" aria-label="Filter by status">
         <option value="all">All statuses</option>
         <option value="Published">Published</option>
         <option value="Draft">Draft</option>
       </select>
       <select id="categoryFilter" aria-label="Filter by section"><option value="all">All sections</option></select>
+      <select id="sortOrder" aria-label="Sort stories"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select>
+      <button id="clearFilters" type="button" class="quiet-action">Clear filters</button>
     </div>
 
     <p id="message" role="status">Please sign in.</p>
@@ -442,6 +462,7 @@ function dateValue(value) {
 function openEditor(article, restoreData = null) {
   editorReady = false;
   editorDirty = false;
+  setComposerStep("details");
   $("app").classList.add("is-editing");
   const panel = $("editorPanel");
   panel.hidden = false;
@@ -531,24 +552,45 @@ function closeEditor() {
   updateRestoreNotice();
 }
 
+function setComposerStep(step) {
+  const form = $("editor");
+  form.dataset.mobileStep = step;
+  document.querySelectorAll("[data-editor-step]").forEach(button => {
+    const active = button.dataset.editorStep === step;
+    button.classList.toggle("is-active", active);
+    if (active) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+}
+
 function render() {
   const q = $("search").value.trim().toLowerCase();
   const from = $("from").value;
   const to = $("to").value;
   const wantedStatus = $("statusFilter").value;
   const wantedCategory = $("categoryFilter").value;
+  const quickFilter = $("newsManagement").dataset.quickFilter || "";
 
   const filtered = articles.filter(a => {
     const title = String(a.title || "").toLowerCase();
+    const category = String(a.category || "").toLowerCase();
     const d = dateValue(a.date);
     const status = String(a.status || "Draft");
 
-    return title.includes(q) &&
+    return (!q || title.includes(q) || category.includes(q)) &&
       (!from || (d && d >= from)) &&
       (!to || (d && d <= to)) &&
       (wantedStatus === "all" || status === wantedStatus) &&
-      (wantedCategory === "all" || a.category === wantedCategory);
+      (wantedCategory === "all" || a.category === wantedCategory) &&
+      (quickFilter !== "just-in" || (!!a.justIn && status === "Published"));
   });
+  const sort = $("sortOrder").value;
+  filtered.sort((a, b) => sort === "title"
+    ? String(a.title || "").localeCompare(String(b.title || ""))
+    : sort === "oldest"
+      ? dateValue(a.date).localeCompare(dateValue(b.date))
+      : dateValue(b.date).localeCompare(dateValue(a.date)));
+  $("resultCount").textContent = `${filtered.length} ${filtered.length === 1 ? "story" : "stories"}`;
 
   $("rows").replaceChildren();
 
@@ -567,6 +609,7 @@ function render() {
     const tr = document.createElement("tr");
 
     const title = document.createElement("td");
+    title.dataset.label = "Article";
     const titleText = document.createElement("strong");
     titleText.textContent = a.title || "Untitled";
     const categoryText = document.createElement("span");
@@ -575,9 +618,11 @@ function render() {
     title.append(titleText, categoryText);
 
     const date = document.createElement("td");
+    date.dataset.label = "Date";
     date.textContent = a.date || "—";
 
     const statusCell = document.createElement("td");
+    statusCell.dataset.label = "Status";
     const badge = document.createElement("span");
     const statusText = a.status || (a.published ? "Published" : "Draft");
     badge.className = "status " +
@@ -586,6 +631,7 @@ function render() {
     statusCell.append(badge);
 
     const manage = document.createElement("td");
+    manage.dataset.label = "Actions";
     const edit = document.createElement("a");
     edit.href = "#editor";
     edit.className = "cms-btn small-btn";
@@ -725,7 +771,7 @@ $("logout").onclick = async () => {
 
 $("refresh").onclick = loadArticles;
 $("refreshTop").onclick = loadArticles;
-$("openDrafts").onclick = () => { $("statusFilter").value = "Draft"; render(); document.querySelector(".tablewrap").scrollIntoView({behavior:"smooth",block:"start"}); };
+$("openDrafts").onclick = () => { $("newsManagement").dataset.quickFilter = ""; $("search").value = ""; $("from").value = ""; $("to").value = ""; $("categoryFilter").value = "all"; $("statusFilter").value = "Draft"; render(); document.querySelector(".tablewrap").scrollIntoView({behavior:"smooth",block:"start"}); };
 $("newArticle").onclick = () => {
   const snapshot = readAutosave();
   if (snapshot) {
@@ -789,6 +835,27 @@ $("from").onchange = render;
 $("to").onchange = render;
 $("statusFilter").onchange = render;
 $("categoryFilter").onchange = render;
+$("sortOrder").onchange = render;
+$("clearFilters").onclick = () => {
+  $("search").value = ""; $("from").value = ""; $("to").value = "";
+  $("statusFilter").value = "all"; $("categoryFilter").value = "all";
+  $("sortOrder").value = "newest"; $("newsManagement").dataset.quickFilter = "";
+  render();
+};
+document.querySelectorAll("[data-editor-step]").forEach(button => button.addEventListener("click", () => setComposerStep(button.dataset.editorStep)));
+document.querySelectorAll("[data-dashboard-filter]").forEach(card => {
+  const applyFilter = () => {
+    const filter = card.dataset.dashboardFilter;
+    $("search").value = ""; $("from").value = ""; $("to").value = ""; $("categoryFilter").value = "all";
+    $("sortOrder").value = "newest";
+    $("newsManagement").dataset.quickFilter = filter === "just-in" ? "just-in" : "";
+    $("statusFilter").value = ["Published", "Draft"].includes(filter) ? filter : "all";
+    render();
+    $("newsManagement").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  card.addEventListener("click", applyFilter);
+  card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); applyFilter(); } });
+});
 $("togglePassword").onclick = () => {
   const visible = $("password").type === "password";
   $("password").type = visible ? "text" : "password";

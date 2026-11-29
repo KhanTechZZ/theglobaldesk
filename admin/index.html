@@ -174,23 +174,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 /* Large writing canvas and direct formatting controls for touch screens. */
 @media(max-width:720px){
-  .mobile-format-drawer{border-bottom:1px solid #dbe7f4;background:#f6f9fd}
-  .mobile-format-drawer>summary{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 14px;color:#21496d;font-size:15px;font-weight:750;list-style:none;cursor:pointer;touch-action:manipulation}
-  .mobile-format-drawer>summary::-webkit-details-marker{display:none}
-  .mobile-format-drawer>summary:after{content:"＋";margin-left:auto;color:#517397;font-size:20px}
-  .mobile-format-drawer[open]>summary:after{content:"−"}
-  .mobile-format-controls{display:grid;grid-template-columns:repeat(3,minmax(72px,1fr));gap:8px;align-items:center;padding:10px;background:linear-gradient(135deg,#edf5ff,#f7faff);border-top:1px solid #e3ebf3}
-  .mobile-format-label{grid-column:1/-1;color:#48627d;font-size:13px;font-weight:750}
-  .mobile-format-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px 10px;border:1px solid #cfdeed;border-radius:12px;background:#fff;color:#21496d;box-shadow:0 3px 8px #163d5c10;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  .mobile-format-button strong{display:grid;place-items:center;min-width:29px;height:29px;border-radius:8px;background:#e8f1fb;color:#174a78;font-size:16px}
-  .mobile-format-button span{font-size:14px;font-weight:700}
-  .mobile-format-button:active,.mobile-format-button:focus-visible{outline:2px solid #80add4;outline-offset:1px;background:#edf6ff}
   #editorBody .toastui-editor-defaultUI{height:74dvh!important;min-height:520px}
   #editorBody .toastui-editor-ww-container,#editorBody .toastui-editor-md-container{min-height:440px}
-  #editorBody:not(.tools-open) .toastui-editor-toolbar{display:none!important}
-  #editorBody .toastui-editor-toolbar{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-  #editorBody .toastui-editor-toolbar-group{flex:0 0 auto}
-  #editorBody .toastui-editor-toolbar-icons{min-width:46px;min-height:46px}
+  #editorBody .toastui-editor-toolbar{position:fixed!important;left:10px!important;right:10px!important;bottom:calc(var(--mobile-keyboard-inset,0px) + env(safe-area-inset-bottom,0px) + 6px)!important;z-index:120!important;display:flex!important;flex-wrap:nowrap!important;gap:4px;width:auto!important;height:58px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:5px 7px!important;border:1px solid #d9e4ef!important;border-radius:14px!important;background:#fff!important;box-shadow:0 7px 24px #142b4440!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+  #editorBody .toastui-editor-toolbar::-webkit-scrollbar{display:none}
+  #editorBody .toastui-editor-toolbar-group{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;gap:2px!important;margin:0 3px!important}
+  #editorBody .toastui-editor-toolbar-icons{flex:0 0 48px!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;margin:0 1px!important;border-radius:10px!important;touch-action:manipulation}
 }
 @media(min-width:721px){.mobile-format-drawer{display:none}}
 @media(max-width:720px){
@@ -201,11 +190,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .mobile-composer-tab{min-height:52px;font-size:16px}
   .composer-body .body-heading{min-height:56px;padding:12px 14px}
   #editorBody .body-heading strong{font-size:18px}
-  .composer-body .toastui-editor-ww-container{font-size:19px!important;line-height:1.75!important}
-  .composer-body .toastui-editor-ww-container .ProseMirror{padding:20px 18px!important;min-height:440px}
+  #editorBody .toastui-editor-defaultUI{height:74dvh!important;min-height:560px;overflow:visible!important}
+  #editorBody .toastui-editor-ww-container,#editorBody .toastui-editor-md-container{min-height:60dvh!important}
+  .composer-body .toastui-editor-ww-container,.composer-body .toastui-editor-ww-container .ProseMirror,.composer-body .toastui-editor-ww-container .ProseMirror p,.composer-body .toastui-editor-ww-container .ProseMirror li{font-size:20px!important;line-height:1.75!important}
+  .composer-body .toastui-editor-ww-container .ProseMirror{padding:22px 18px 30px!important;min-height:60dvh!important}
   .composer-body .toastui-editor-md-container textarea{font-size:18px!important;line-height:1.7!important;padding:18px!important}
-  .editor-actions{padding:10px;gap:8px}
-  .editor-actions button{min-height:54px;font-size:16px}
+  .editor-actions{position:static!important;bottom:auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;padding:12px;background:#f7f9fc;box-shadow:none!important}
+  .editor-actions button{width:100%;min-width:0;min-height:54px;padding:10px 8px;font-size:15px;line-height:1.1;white-space:nowrap}
+  .editor-actions #publishArticle{font-size:15px;letter-spacing:-.02em}
   [data-cms-image-popup]{font-size:16px!important;position:fixed!important;left:12px!important;right:12px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;max-height:88dvh!important;overflow:auto!important;z-index:10000!important;padding:18px!important;border:1px solid #d9e3ed!important;border-radius:16px!important;background:#fff!important;box-shadow:0 18px 65px #132b4566!important}
   [data-cms-image-popup] input{width:100%!important;min-height:52px!important;margin:7px 0 12px!important;padding:12px!important;border:1px solid #d1dce8!important;border-radius:10px!important;font-size:16px!important}
   [data-cms-image-popup] button{min-height:50px!important;padding:10px 16px!important;border-radius:10px!important;font-size:16px!important}
@@ -264,7 +256,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <label class="toggle-row" title="Show this story in the homepage headline ticker"><input type="checkbox" id="articleJustIn"><span><strong>Just In</strong></span></label>
         </div></details>
       </section>
-      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><details class="mobile-format-drawer" id="mobileFormatDrawer"><summary>Text tools</summary><div class="mobile-format-controls" role="group" aria-label="Text formatting"><button type="button" class="mobile-format-button" data-format-command="heading" aria-label="Apply a section heading"><strong>H2</strong><span>Heading</span></button><button type="button" class="mobile-format-button" data-format-command="bold" aria-label="Make selected text bold"><strong>B</strong><span>Bold</span></button><button type="button" class="mobile-format-button" data-format-command="italic" aria-label="Make selected text italic"><strong><em>I</em></strong><span>Italic</span></button></div></details><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
+      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
       <aside class="composer-preview"><div class="preview-rail-title"><span>HOMEPAGE PREVIEW</span><span class="live-dot">● LIVE</span></div><article class="homepage-card-preview"><div class="homepage-card-image" id="homepagePreviewImage"><span>Cover image preview</span></div><div class="homepage-card-copy"><div class="homepage-card-kicker"><span id="homepagePreviewCategory">WORLD</span><span id="homepagePreviewJustIn" hidden>JUST IN</span></div><div class="homepage-preview-profile" id="homepagePreviewProfile" hidden><img id="homepagePreviewProfileImage" alt=""><span><strong id="homepagePreviewProfileName"></strong><small id="homepagePreviewProfileTitle"></small></span></div><h3 id="homepagePreviewTitle">Your headline will appear here</h3><p id="homepagePreviewSummary">Your short summary will appear here in the homepage news card.</p><div class="homepage-card-meta" id="homepagePreviewMeta">THE GLOBAL DESK · TODAY</div></div></article><button type="button" class="open-preview-link" id="previewArticle">Open article preview ↗</button>
         <section class="publish-checklist" aria-labelledby="publishChecklistTitle"><h3 id="publishChecklistTitle">Ready to publish?</h3><ul><li id="checkTitle"><span>Headline</span><strong>Needed</strong></li><li id="checkSummary"><span>Story summary</span><strong>Needed</strong></li><li id="checkDate"><span>Publish date</span><strong>Needed</strong></li><li id="checkBody"><span>Story text</span><strong>Needed</strong></li><li id="checkFormat" hidden><span>Explainer type</span><strong>Needed</strong></li><li id="checkImage"><span>Cover image</span><strong>Optional</strong></li><li id="checkAlt"><span>Image description</span><strong>Optional</strong></li></ul><p id="checklistStatus" class="publish-checklist__status">Complete the required items to publish.</p><p class="checklist-help">A clear headline and accurate summary help readers understand the story before they open it.</p></section>
       </aside>
@@ -570,7 +562,7 @@ try {
     richEditor = new toastui.Editor({
       el: $("richEditor"), height: window.innerWidth <= 720 ? `${Math.max(520, Math.round(window.innerHeight * 0.74))}px` : "350px", initialEditType: "wysiwyg", previewStyle: "vertical",
       usageStatistics: false, placeholder: "Write the story. Use headings to structure longer articles.",
-      toolbarItems: window.innerWidth <= 720 ? [["strike", "hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]] : [["heading", "bold", "italic", "strike"], ["hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]],
+      toolbarItems: [["heading", "bold", "italic", "strike"], ["hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]],
       hooks: { addImageBlobHook: async (blob, callback) => {
         try {
           const imagePopup = [...document.querySelectorAll('[aria-label="Insert image"]')].find(element => element.querySelector("#toastuiAltTextInput"));
@@ -588,22 +580,6 @@ try {
 } catch (error) {
   console.error("Rich editor did not initialize:", error);
 }
-
-document.querySelectorAll(".mobile-format-button").forEach((button) => {
-  button.addEventListener("mousedown", (event) => event.preventDefault());
-  button.addEventListener("click", () => {
-    if (!richEditor) return;
-    const command = button.dataset.formatCommand;
-    richEditor.focus();
-    if (command === "heading") richEditor.exec("heading", { level: 2 });
-    else richEditor.exec(command);
-    onEditorChange();
-  });
-});
-
-$("mobileFormatDrawer")?.addEventListener("toggle", event => {
-  $("editorBody").classList.toggle("tools-open", event.currentTarget.open);
-});
 
 async function api(url, options = {}) {
   const controller = new AbortController();
@@ -807,6 +783,22 @@ function setComposerStep(step) {
     else button.removeAttribute("aria-current");
   });
 }
+
+function updateMobileEditorKeyboardInset() {
+  const editor = $("richEditor");
+  const isEditorFocused = !!editor && editor.contains(document.activeElement);
+  const viewport = window.visualViewport;
+  const inset = isEditorFocused && viewport
+    ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
+    : 0;
+  document.documentElement.style.setProperty("--mobile-keyboard-inset", `${inset}px`);
+}
+
+window.visualViewport?.addEventListener("resize", updateMobileEditorKeyboardInset, {passive:true});
+window.visualViewport?.addEventListener("scroll", updateMobileEditorKeyboardInset, {passive:true});
+window.addEventListener("resize", updateMobileEditorKeyboardInset, {passive:true});
+document.addEventListener("focusin", () => window.setTimeout(updateMobileEditorKeyboardInset, 50));
+document.addEventListener("focusout", () => window.setTimeout(updateMobileEditorKeyboardInset, 100));
 
 function render() {
   const q = $("search").value.trim().toLowerCase();

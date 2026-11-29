@@ -132,7 +132,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .editor-toolbox>summary>span:nth-child(2){display:grid;gap:2px;flex:1}.editor-toolbox>summary strong{font-size:14px}.editor-toolbox>summary small{font-size:12px;color:#77879a}.toolbox-chevron{font-size:19px;transition:transform .18s}.editor-toolbox[open] .toolbox-chevron{transform:rotate(180deg)}
 .editor-toolbox-content{display:grid;gap:11px;padding:12px;border-top:1px solid #e2e9f1}
 .editor-toolbox-content .field-group{gap:9px}.editor-toolbox-content .toggle-row{min-height:54px}.editor-toolbox-content .toggle-row strong{font-size:14px}.editor-toolbox-content .toggle-row small{font-size:13px}
-.seo-review-panel{margin-top:3px}.seo-copy-card p:empty:after{content:"Write your headline and article to prepare an accurate option.";color:#77879a}
+.seo-review-panel{margin-top:3px}.seo-copy-card p:empty:after{content:"Write your headline and article to prepare an accurate option.";color:#77879a}.seo-copy-card .seo-copy-note{font-size:13px;line-height:1.5;color:#526d5b}
+.composer-preview{position:static!important;align-self:start}
+.explainer-format{padding:12px;border:1px solid #d9d1ef;border-left:4px solid #7857ad;border-radius:10px;background:linear-gradient(135deg,#f5f1ff,#fbf9ff)}
+.explainer-format select{border-color:#d8d0eb;background:#fff}.seo-copy-suggestions{border-color:#c9e5d3;background:linear-gradient(145deg,#f0faf3,#f8fcf9)}.seo-copy-suggestions h4{color:#23633e}.seo-copy-card{border-color:#cfe4d5;background:#fbfffc}.seo-copy-card strong{color:#2e6845}.seo-copy-card p{color:#244b34}.seo-copy-actions button{border-color:#c8e0d0;color:#28643e}.seo-copy-actions button.primary{background:linear-gradient(120deg,#216a40,#378653);border-color:#216a40;color:#fff}.seo-copy-actions button:disabled{background:#e7f2ea;color:#52715d;border-color:#d7e6dc}
 @media(max-width:900px){.seo-review-panel{grid-row:3!important}}
 @media(max-width:720px){
   header nav>button{min-height:44px;padding:8px 12px;font-size:13px}
@@ -214,9 +217,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <section class="composer-meta">
         <label>Headline<input id="articleTitle" maxlength="180" required placeholder="Write a clear, specific headline"><span class="field-foot"><span>Search-friendly headline</span><span id="titleCount">0 / 180</span></span></label>
         <div class="field-group"><label>Homepage section</label><div class="quick-categories" aria-label="Homepage navigation groups"><button type="button" data-nav-section="World">World</button><button type="button" data-nav-section="Explainer">Explainer</button><button type="button" data-nav-section="Opinion">Opinion</button><button type="button" data-nav-section="Explore">Explore</button></div><label for="articleCategory" class="category-select-label">Choose a category</label><select id="articleCategory" required aria-label="Choose a category"></select></div>
+        <label id="formatWrap" class="explainer-format" hidden>Explainer type<select id="articleFormat"><option value="">Choose an explainer type</option><option value="1-minute">1-minute explainer</option><option value="why-it-matters">Why It Matters</option></select><span class="help">Choose the matching format for the Explainer section.</span></label>
         <label>Summary / search description <span class="help">Used on the homepage, in search results, and as the story’s meta description.</span><textarea id="articleDescription" rows="3" maxlength="360" required placeholder="Summarise the key development in 1–2 sentences."></textarea><span class="field-foot"><span>Keep it concise and factual</span><span id="summaryCount">0 / 360</span></span></label>
         <details class="editor-toolbox" id="editorToolbox" open><summary><span class="toolbox-icon" aria-hidden="true">⚙</span><span><strong>Story toolbox</strong><small>Date, byline, image and more options</small></span><span class="toolbox-chevron" aria-hidden="true">⌄</span></summary><div class="editor-toolbox-content">
-        <label id="formatWrap" hidden>Explainer format<select id="articleFormat"><option value="">Standard explainer</option><option value="why-it-matters">Why It Matters</option><option value="1-minute">1-minute explainer</option></select></label>
         <div class="meta-pair"><label>Publish date<input id="articleDate" type="date" required></label><label>Byline<input id="articleAuthor" value="The Global Desk" maxlength="100"></label></div>
         <div class="field-group"><label>Cover image</label><div class="image-input-row"><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" id="clearCoverImage" class="image-clear" aria-label="Remove selected cover image" title="Remove selected image" hidden>×</button></div><input id="articleImage" type="text" placeholder="Optional image URL" aria-label="Image path or URL"><p class="help">Choose from desktop or phone. Remove the selected image with ×.</p><label class="alt-label">Image alt text<input id="articleImageAlt" maxlength="180" placeholder="Describe the image for screen readers"></label><label class="alt-label">Photo caption <span class="help">Shown under the image in the story.</span><input id="articleImageCaption" maxlength="240" placeholder="Photo caption or credit"></label></div>
         <section class="profile-fields" id="profileFields" hidden><div class="profile-fields-heading"><strong id="profileFieldsTitle">Contributor profile</strong><span class="help">Shown with this section’s story.</span></div><label id="profileNameLabel">Name<input id="profileName" maxlength="100" placeholder="Editor or contributor name"></label><label>Position / role<input id="profileTitle" maxlength="120" placeholder="Editor, columnist, correspondent…"></label><label>Profile photo<div class="image-input-row"><input id="profileImageFile" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" id="clearProfileImage" class="image-clear" aria-label="Remove selected profile image" title="Remove selected image" hidden>×</button></div><input id="profileImage" type="text" placeholder="Choose a photo or add image URL" aria-label="Profile image path or URL"><span class="help">Use a clear headshot; Featured Voices shows it as a circle.</span></label></section>
@@ -226,9 +229,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p class="autosave-note">Auto-save helps recover this story in the same browser tab. Choose <strong>Save draft</strong> to keep it in the newsroom.</p><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
       <aside class="composer-preview"><div class="preview-rail-title"><span>HOMEPAGE PREVIEW</span><span class="live-dot">● LIVE</span></div><article class="homepage-card-preview"><div class="homepage-card-image" id="homepagePreviewImage"><span>Cover image preview</span></div><div class="homepage-card-copy"><div class="homepage-card-kicker"><span id="homepagePreviewCategory">WORLD</span><span id="homepagePreviewJustIn" hidden>JUST IN</span></div><div class="homepage-preview-profile" id="homepagePreviewProfile" hidden><img id="homepagePreviewProfileImage" alt=""><span><strong id="homepagePreviewProfileName"></strong><small id="homepagePreviewProfileTitle"></small></span></div><h3 id="homepagePreviewTitle">Your headline will appear here</h3><p id="homepagePreviewSummary">Your short summary will appear here in the homepage news card.</p><div class="homepage-card-meta" id="homepagePreviewMeta">THE GLOBAL DESK · TODAY</div></div></article><button type="button" class="open-preview-link" id="previewArticle">Open article preview ↗</button>
         <section class="seo-preview" aria-labelledby="seoPreviewHeading"><span class="seo-preview__label" id="seoPreviewHeading">SEARCH RESULT PREVIEW</span><span class="seo-preview__url" id="seoPreviewUrl">thegdesk.com › news › your-story</span><strong class="seo-preview__title" id="seoPreviewTitle">Your headline will appear here</strong><p class="seo-preview__description" id="seoPreviewDescription">Your summary will appear here as the search description.</p><div class="seo-preview__counts"><span id="seoTitleCount">Title · 0 / 60</span><span id="seoDescriptionCount">Description · 0 / 160</span></div></section>
-        <section class="publish-checklist" aria-labelledby="publishChecklistTitle"><h3 id="publishChecklistTitle">Ready to publish?</h3><ul><li id="checkTitle"><span>Headline</span><strong>Needed</strong></li><li id="checkSummary"><span>Search description</span><strong>Needed</strong></li><li id="checkDate"><span>Publish date</span><strong>Needed</strong></li><li id="checkBody"><span>Story text</span><strong>Needed</strong></li><li id="checkImage"><span>Cover image</span><strong>Optional</strong></li><li id="checkAlt"><span>Image description</span><strong>Optional</strong></li></ul><p id="checklistStatus" class="publish-checklist__status">Complete the required items to publish.</p><p class="checklist-help">A clear headline and accurate summary help readers understand the story before they open it.</p></section>
+        <section class="publish-checklist" aria-labelledby="publishChecklistTitle"><h3 id="publishChecklistTitle">Ready to publish?</h3><ul><li id="checkTitle"><span>Headline</span><strong>Needed</strong></li><li id="checkSummary"><span>Search description</span><strong>Needed</strong></li><li id="checkDate"><span>Publish date</span><strong>Needed</strong></li><li id="checkBody"><span>Story text</span><strong>Needed</strong></li><li id="checkFormat" hidden><span>Explainer type</span><strong>Needed</strong></li><li id="checkImage"><span>Cover image</span><strong>Optional</strong></li><li id="checkAlt"><span>Image description</span><strong>Optional</strong></li></ul><p id="checklistStatus" class="publish-checklist__status">Complete the required items to publish.</p><p class="checklist-help">A clear headline and accurate summary help readers understand the story before they open it.</p></section>
       </aside>
-      <section class="seo-review-panel" id="seoReviewPanel" aria-labelledby="seoReviewTitle"><div class="seo-review-heading"><div><span class="seo-preview__label">EDITORIAL SEO REVIEW</span><h3 id="seoReviewTitle">Story review</h3></div><button type="button" id="runSeoReview" class="small-btn">Review now</button></div><div class="seo-review-score"><strong id="seoScore">0</strong><span>/ 10</span><div class="seo-score-track"><i id="seoScoreBar"></i></div></div><p id="seoReviewSummary" class="seo-review-summary" aria-live="polite">Add a headline and story text to get a review.</p><ul id="seoReviewItems" class="seo-review-items"></ul><section class="seo-copy-suggestions"><h4>Ready-to-use improvements</h4><div class="seo-copy-grid"><article class="seo-copy-card"><strong>Search headline</strong><p id="seoTitleSuggestion">Write the story to get a title suggestion.</p><div class="seo-copy-actions"><button type="button" class="primary" id="useSeoTitle">Use title</button><button type="button" id="copySeoTitle">Copy title</button></div></article><article class="seo-copy-card"><strong>Search description</strong><p id="seoDescriptionSuggestion">Write the opening paragraphs to get a factual description suggestion.</p><div class="seo-copy-actions"><button type="button" class="primary" id="useSeoDescription">Use description</button><button type="button" id="copySeoDescription">Copy description</button></div></article></div></section><div class="trend-suggestions"><div class="trend-suggestions-heading"><strong>Search interest ideas</strong><span id="trendUpdatedAt">Checking current trends…</span></div><p class="help">Trend phrases are matched to your story copy; check accuracy before using them.</p><div id="trendSuggestionList" class="trend-suggestion-list"></div></div><p class="seo-review-disclaimer">The score is a publishing checklist. Search trends are directional signals and cannot guarantee ranking or indexing.</p></section>
+      <section class="seo-review-panel" id="seoReviewPanel" aria-labelledby="seoReviewTitle"><div class="seo-review-heading"><div><span class="seo-preview__label">EDITORIAL SEO REVIEW</span><h3 id="seoReviewTitle">Story review</h3></div><button type="button" id="runSeoReview" class="small-btn">Review now</button></div><div class="seo-review-score"><strong id="seoScore">0</strong><span>/ 10</span><div class="seo-score-track"><i id="seoScoreBar"></i></div></div><p id="seoReviewSummary" class="seo-review-summary" aria-live="polite">Add a headline and story text to get a review.</p><ul id="seoReviewItems" class="seo-review-items"></ul><section class="seo-copy-suggestions"><h4>Ready-to-use improvements</h4><div class="seo-copy-grid"><article class="seo-copy-card"><strong>Search headline</strong><p id="seoTitleSuggestion">Write the story to get a title review.</p><p class="seo-copy-note">A replacement appears when the headline is vague or too long. A clear, accurate title should stay as written.</p><div class="seo-copy-actions"><button type="button" class="primary" id="useSeoTitle">Use title</button><button type="button" id="copySeoTitle">Copy title</button></div></article><article class="seo-copy-card"><strong>Search description</strong><p id="seoDescriptionSuggestion">Write the full story to prepare a factual summary.</p><p class="seo-copy-note">Summarizes key statements from across the full article and favors matching topic terms. Review it before publishing.</p><div class="seo-copy-actions"><button type="button" class="primary" id="useSeoDescription">Use description</button><button type="button" id="copySeoDescription">Copy description</button></div></article></div></section><div class="trend-suggestions"><div class="trend-suggestions-heading"><strong>Search interest ideas</strong><span id="trendUpdatedAt">Checking current trends…</span></div><p class="help">Trend phrases are matched to your story copy; check accuracy before using them.</p><div id="trendSuggestionList" class="trend-suggestion-list"></div></div><p class="seo-review-disclaimer">The score is a publishing checklist. Search trends are directional signals and cannot guarantee ranking or indexing.</p></section>
     </form>
     <dialog id="articlePreviewDialog"><div class="dialog-head"><strong>Article page preview</strong><button type="button" id="closePreview">Close</button></div><iframe class="preview-frame" id="previewFrame" title="Article preview" sandbox=""></iframe></dialog>
   </section>
@@ -455,7 +458,7 @@ function applyAutosave(snapshot) {
   $("articleJustIn").checked = !!snapshot.justIn;
   if (richEditor) richEditor.setMarkdown(snapshot.body || "");
   else $("articleBody").value = snapshot.body || "";
-  $("formatWrap").hidden = $("articleCategory").value !== "Explainer";
+  updateExplainerControls();
   updateProfileFields();
   updateHomepagePreview();
   editorDirty = true;
@@ -617,7 +620,7 @@ function openEditor(article, restoreData = null, focusReview = false) {
   $("articleAuthor").value = "The Global Desk";
   $("articlePublished").checked = !!article?.published;
   $("articleJustIn").checked = !!article?.justIn;
-  $("articleFormat").value = ""; $("formatWrap").hidden = true;
+  $("articleFormat").value = ""; $("formatWrap").hidden = true; $("articleFormat").required = false; $("checkFormat").hidden = true;
   $("articleImage").value = ""; $("articleImageAlt").value = ""; $("articleImageCaption").value = "";
   $("profileName").value = ""; $("profileTitle").value = ""; $("profileImage").value = "";
   if (richEditor) richEditor.setMarkdown("");
@@ -637,7 +640,7 @@ function openEditor(article, restoreData = null, focusReview = false) {
       const articleCategory = field("category") || "World";
       setComposerGroup(groupForCategory(articleCategory).name,articleCategory);
       $("articleFormat").value = field("format");
-      $("formatWrap").hidden = $("articleCategory").value !== "Explainer";
+      updateExplainerControls();
       $("articleDate").value = dateValue(field("date") || article.date);
       $("articlePublishedAt").value = field("publishedAt");
       $("articleDescription").value = field("description");
@@ -681,6 +684,12 @@ function updateProfileFields() {
   $("profileFields").hidden = !(editorial || featured);
   $("profileFieldsTitle").textContent = editorial ? "Editor profile" : "Featured voice profile";
   $("profileNameLabel").firstChild.textContent = editorial ? "Editor name" : "Contributor name";
+}
+function updateExplainerControls() {
+  const active = $("articleCategory").value === "Explainer";
+  $("formatWrap").hidden = !active;
+  $("articleFormat").required = active;
+  $("checkFormat").hidden = !active;
 }
 
 function closeEditor() {
@@ -1120,7 +1129,7 @@ $("togglePassword").onclick = () => {
   $("togglePassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
   $("togglePassword").title = visible ? "Hide password" : "Show password";
 };
-$("articleCategory").onchange = () => { syncComposerGroup($("articleCategory").value); $("formatWrap").hidden = $("articleCategory").value !== "Explainer"; if ($("formatWrap").hidden) $("articleFormat").value = ""; updateProfileFields(); updateHomepagePreview(); };
+$("articleCategory").onchange = () => { syncComposerGroup($("articleCategory").value); if ($("articleCategory").value !== "Explainer") $("articleFormat").value = ""; updateExplainerControls(); updateProfileFields(); updateHomepagePreview(); };
 document.querySelectorAll("[data-nav-section]").forEach(button => button.onclick = () => { const group=categoryGroups.find(item=>item.name===button.dataset.navSection); setComposerGroup(button.dataset.navSection,group?.entries[0]?.[1]); $("articleCategory").dispatchEvent(new Event("change")); });
 function updateSearchPreview() {
   const title = $("articleTitle").value.trim();
@@ -1151,15 +1160,17 @@ function updatePublishReadiness() {
   const parsedDate = date ? new Date(`${date}T00:00:00Z`) : null;
   const dateReady = !!parsedDate && Number.isFinite(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
   const bodyReady = currentEditorBody().trim().length >= 20;
+  const formatReady = $("articleCategory").value !== "Explainer" || !!$("articleFormat").value;
   const hasImage = !!($("articleImage").value.trim() || localCoverPreviewUrl);
   const hasAlt = !!$("articleImageAlt").value.trim();
   setChecklistItem("checkTitle", titleReady, titleLength > 180 ? "Max 180 characters" : titleReady ? "Ready" : "Add a headline");
   setChecklistItem("checkSummary", summaryReady, summaryLength > 360 ? "Max 360 characters" : summaryReady ? "Ready" : "Add a summary");
   setChecklistItem("checkDate", dateReady, dateReady ? "Ready" : "Choose a valid date");
   setChecklistItem("checkBody", bodyReady, bodyReady ? "Ready" : "Add at least 20 characters");
+  setChecklistItem("checkFormat", formatReady, formatReady ? "Ready" : "Choose one of the two Explainer types");
   setChecklistItem("checkImage", hasImage, hasImage ? "Added" : "Optional");
   setChecklistItem("checkAlt", hasAlt || !hasImage, hasAlt ? "Added" : hasImage ? "Recommended" : "Optional");
-  const ready = titleReady && summaryReady && dateReady && bodyReady && !!$("articleCategory").value;
+  const ready = titleReady && summaryReady && dateReady && bodyReady && formatReady && !!$("articleCategory").value;
   const status = $("checklistStatus");
   status.textContent = ready ? "Ready to save or publish." : "Complete the required items to save or publish.";
   status.classList.toggle("is-ready", ready);
@@ -1186,24 +1197,40 @@ function fitText(text,maxLength) {
   const shortened=value.slice(0,maxLength-1).replace(/\s+\S*$/g,"").trim();
   return (shortened||value.slice(0,maxLength-1).trim())+"…";
 }
-function makeDescriptionSuggestion(bodyText) {
-  const sentences=String(bodyText||"").match(/[^.!?]+(?:[.!?]+|$)/g)||[];
-  let suggestion=sentences.slice(0,2).join(" ").replace(/\s+/g," ").trim();
-  if(suggestion.length>158) suggestion=fitText(sentences[0]||suggestion,158);
-  return suggestion;
-}
 let seoCopySuggestions={title:"",description:""};
-function updateSeoCopySuggestions(title,bodyText) {
+function makeDescriptionSuggestion(title,bodyText,topics=[]) {
+  const sentences=(String(bodyText||"").match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(text=>text.replace(/\s+/g," ").trim()).filter(text=>reviewWords(text).length>=7);
+  if(!sentences.length)return "";
+  const titleTerms=new Set(reviewWords(title).filter(word=>!seoStopWords.has(word)));
+  const frequency=new Map();
+  for(const word of reviewWords(bodyText))if(!seoStopWords.has(word))frequency.set(word,(frequency.get(word)||0)+1);
+  const bodyTerms=new Set(reviewWords(bodyText));
+  const trendPhrases=topics.slice(0,1000).map(topic=>reviewWords(topic.title||"").filter(word=>!seoStopWords.has(word))).filter(words=>words.length>1&&words.some(word=>titleTerms.has(word))&&words.every(word=>bodyTerms.has(word))).slice(0,12);
+  const ranked=sentences.map((text,index)=>{
+    const words=[...new Set(reviewWords(text).filter(word=>!seoStopWords.has(word)))];
+    const salience=words.reduce((sum,word)=>sum+Math.min(4,frequency.get(word)||0),0)/Math.sqrt(Math.max(1,words.length));
+    const headlineHits=words.filter(word=>titleTerms.has(word)).length;
+    const trendHits=trendPhrases.reduce((sum,phrase)=>sum+(phrase.every(word=>words.includes(word))?2:0),0);
+    return {text,index,score:salience+headlineHits*2.4+trendHits+Math.max(0,1-index/Math.max(1,sentences.length))};
+  }).sort((a,b)=>b.score-a.score);
+  const first=ranked[0];
+  const second=ranked.slice(1).filter(item=>first.text.length+item.text.length+1<=158).sort((a,b)=>b.score-a.score)[0];
+  if(!second)return fitText(first.text,158);
+  return [first,second].sort((a,b)=>a.index-b.index).map(item=>item.text).join(" ").trim();
+}
+function updateSeoCopySuggestions(title,bodyText,topics=[]) {
   const headlineLimit=Math.max(32,60-" | The Global Desk".length);
-  const bodyLead=(String(bodyText||"").match(/[^.!?]+[.!?]?/)||[""])[0];
   const titleTerms=new Set(reviewWords(title).filter(word=>!seoStopWords.has(word)));
   const needsHeadlineHelp=!title || title.length>headlineLimit || titleTerms.size<2;
-  const titleCandidate=needsHeadlineHelp ? fitText(bodyLead,headlineLimit) : title;
-  const descriptionCandidate=makeDescriptionSuggestion(bodyText);
+  const summary=makeDescriptionSuggestion(title,bodyText,topics);
+  const titleCandidate=needsHeadlineHelp ? fitText(summary.split(/(?<=[.!?])\s+/)[0]||"",headlineLimit).replace(/[.!?]+$/g,"") : "";
+  const descriptionCandidate=summary;
   seoCopySuggestions={title:titleCandidate,description:descriptionCandidate};
-  $("seoTitleSuggestion").textContent=titleCandidate||"Add a headline and story text to prepare an accurate option.";
-  $("seoDescriptionSuggestion").textContent=descriptionCandidate||"Add opening paragraphs to prepare a factual search description.";
+  $("seoTitleSuggestion").textContent=titleCandidate||"Your current headline is clear, specific and within the search title guide. No rewrite is needed.";
+  $("seoDescriptionSuggestion").textContent=descriptionCandidate||"Add the full story text to prepare a factual summary.";
   $("useSeoTitle").disabled=!titleCandidate; $("copySeoTitle").disabled=!titleCandidate;
+  $("useSeoTitle").textContent=titleCandidate?"Use title":"No rewrite needed";
+  $("copySeoTitle").textContent=titleCandidate?"Copy title":"Copy current title";
   $("useSeoDescription").disabled=!descriptionCandidate; $("copySeoDescription").disabled=!descriptionCandidate;
 }
 async function copySuggestion(value,button) {
@@ -1246,7 +1273,7 @@ function renderTrendSuggestions(title, description, bodyText) {
     const titleHits = words.filter(word => titleWords.has(word)).length;
     const summaryHits = words.filter(word => descriptionWords.has(word)).length;
     const enoughContext = inCopy || (words.length > 1 && bodyHits === words.length && (titleHits || summaryHits));
-    if (!enoughContext || (!titleHits && !summaryHits)) return null;
+    if (!enoughContext) return null;
     const evidenceSentence = bodyText.split(/(?<=[.!?])\s+/).find(sentence => sentence.toLowerCase().includes(term.toLowerCase())) || "";
     let titleSuggestion = "";
     if (evidenceSentence && !title.toLowerCase().includes(term.toLowerCase())) {
@@ -1295,16 +1322,15 @@ async function updateSeoReview() {
   const image = !!($("articleImage").value.trim() || localCoverPreviewUrl);
   const alt = $("articleImageAlt").value.trim();
   const headings = (currentEditorBody().match(/^#{2,3}\s+.+$/gm) || []).length;
-  updateSeoCopySuggestions(title,bodyText);
   let score = 0;
   const notes = [];
   const titleWordsCount = reviewWords(title).length;
-  const titleClear = !!title && title.length >= 25 && title.length <= 75 && titleWordsCount >= 4;
+  const titleClear = !!title && title.length >= 25 && `${title} | The Global Desk`.length <= 60 && titleWordsCount >= 4;
   score += titleClear ? 2 : title ? 1 : 0;
-  notes.push([titleClear,"Headline has a clear, specific phrase. Keep the main subject near the start."]);
+  notes.push([titleClear,titleClear ? "Headline is clear, specific and fits this CMS search-title guide. Keep the subject near the start." : "Write a concise, specific headline that keeps the main subject near the start."]);
   const descriptionReady = description.length >= 70 && description.length <= 160;
   score += descriptionReady ? 2 : description ? 1 : 0;
-  notes.push([descriptionReady,descriptionReady ? "Search description is concise and has a useful length guide (70–160 characters)." : description ? "Tighten the search description; the current guide is 70–160 characters." : "Add a one- or two-sentence search description."]);
+  notes.push([descriptionReady,descriptionReady ? "Search description fits this newsroom’s concise guide (70–160 characters). Google may choose a different snippet." : description ? "Aim for the newsroom’s 70–160 character guide; Google sets no fixed meta description limit." : "Add a unique, factual one- or two-sentence search description."]);
   const bodyReady = bodyWords.length >= 100;
   const structureReady = headings > 0;
   score += (bodyReady ? 1 : 0) + (structureReady ? 1 : 0);
@@ -1321,6 +1347,7 @@ async function updateSeoReview() {
   $("seoReviewItems").replaceChildren();
   notes.forEach(([good,text]) => addReviewItem(text,good));
   await loadSearchTrends();
+  updateSeoCopySuggestions(title,bodyText,searchTrendTopics);
   renderTrendSuggestions(title,description,bodyText);
 }
 function scheduleSeoReview() {

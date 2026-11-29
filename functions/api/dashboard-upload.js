@@ -1,4 +1,4 @@
-import { isAdmin, json, sameOrigin } from "../_utils/admin.js";
+import { isStaff, json, sameOrigin } from "../_utils/admin.js";
 
 const OWNER = "KhanTechZZ";
 const REPO = "theglobaldesk";
@@ -13,7 +13,7 @@ function bytesToBase64(bytes) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!(await isAdmin(request, env))) return json({ error: "Unauthorized" }, 401);
+  if (!(await isStaff(request, env))) return json({ error: "Unauthorized" }, 401);
   if (!sameOrigin(request)) return json({ error: "Request origin could not be verified" }, 403);
   if (!env.GITHUB_TOKEN) return json({ error: "Image storage is not configured" }, 500);
 

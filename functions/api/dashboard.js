@@ -1,4 +1,4 @@
-import { isAdmin, json, sameOrigin } from "../_utils/admin.js";
+import { getSessionUser, isAdmin, json, sameOrigin } from "../_utils/admin.js";
 
 const OWNER = "KhanTechZZ";
 const REPO = "theglobaldesk";
@@ -132,14 +132,13 @@ function draftSummary(row) {
   const description = getField(frontmatter, "description");
   const image = getField(frontmatter, "image");
   const imageAlt = getField(frontmatter, "imageAlt");
-  return { path: `draft:${row.id}`, sha: "", slug: `draft-${row.id}`, title, searchTitleLength: `${title} | The Global Desk`.length, date: getField(frontmatter, "date"), category: getField(frontmatter, "category"), justIn: getField(frontmatter, "justIn").toLowerCase() === "true", published: false, status: "Draft", views: 0, hasDescription: !!description.trim(), descriptionLength: description.length, hasImage: !!image.trim(), hasImageAlt: !!imageAlt.trim() };
+  return { path: `draft:${row.id}`, sha: "", slug: `draft-${row.id}`, title, searchTitleLength: `${title} | The Global Desk`.length, date: getField(frontmatter, "date"), category: getField(frontmatter, "category"), createdBy: getField(frontmatter, "createdBy"), justIn: getField(frontmatter, "justIn").toLowerCase() === "true", published: false, status: "Draft", views: 0, hasDescription: !!description.trim(), descriptionLength: description.length, hasImage: !!image.trim(), hasImageAlt: !!imageAlt.trim() };
 }
 
 export async function onRequestGet({ request, env }) {
   try {
-    if (!(await isAdmin(request, env))) {
-      return json({ error: "Unauthorized" }, 401);
-    }
+    const user = await getSessionUser(request, env);
+    if (!user) return json({ error: "Unauthorized" }, 401);
 
     const query = new URL(request.url).searchParams;
     const requestedDraft = query.get("draft");
@@ -149,6 +148,8 @@ export async function onRequestGet({ request, env }) {
       await ensureDraftStore(env);
       const row = await env.DB.prepare("SELECT id, content FROM cms_drafts WHERE id = ?").bind(requestedDraft).first();
       if (!row) return json({ error: "Draft not found" }, 404);
+      const frontmatter = (String(row.content).match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
+      if (user.role !== "admin" && getField(frontmatter,"createdBy") !== user.id) return json({error:"This draft belongs to another editor."},403);
       return json({ ok: true, path: `draft:${row.id}`, sha: "", content: row.content });
     }
 
@@ -156,7 +157,12 @@ export async function onRequestGet({ request, env }) {
     if (requestedPath) {
       if (!isArticlePath(requestedPath)) return json({ error: "Invalid article path" }, 400);
       if (!env.GITHUB_TOKEN) return json({ error: "GITHUB_TOKEN is missing" }, 500);
-      return getArticleFile(requestedPath, env);
+      const response = await getArticleFile(requestedPath, env);
+      if (!response.ok || user.role === "admin") return response;
+      const article = await response.json();
+      const frontmatter = (String(article.content || "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
+      if (getField(frontmatter,"createdBy") !== user.id) return json({error:"This article belongs to another editor."},403);
+      return json(article);
     }
 
     if (!env.DB) {
@@ -184,7 +190,8 @@ export async function onRequestGet({ request, env }) {
         total: 0,
         published: 0,
         drafts: 0,
-        views: await readLegacyViews(env)
+        views: user.role === "admin" ? await readLegacyViews(env) : 0,
+        user
       });
     }
 
@@ -250,6 +257,7 @@ export async function onRequestGet({ request, env }) {
           searchTitleLength: `${title} | The Global Desk`.length,
           date,
           category: getField(frontmatter, "category"),
+          createdBy: getField(frontmatter, "createdBy"),
           hasDescription: !!description.trim(),
           descriptionLength: description.length,
           hasImage: !!image.trim(),
@@ -267,6 +275,7 @@ export async function onRequestGet({ request, env }) {
           searchTitleLength: `${fallbackTitle} | The Global Desk`.length,
           date: dateMatch ? dateMatch[0] : "",
           category: "",
+          createdBy: "",
           hasDescription: false,
           descriptionLength: 0,
           hasImage: false,
@@ -279,8 +288,9 @@ export async function onRequestGet({ request, env }) {
 
     articles.sort((a, b) => b.date.localeCompare(a.date));
 
-    const published = articles.filter(a => a.published).length;
-    const drafts = articles.filter(a => a.status === "Draft").length;
+    const visibleArticles = articles.filter(article => user.role === "admin" || article.createdBy === user.id);
+    const published = visibleArticles.filter(a => a.published).length;
+    const drafts = visibleArticles.filter(a => a.status === "Draft").length;
 
     for (const article of articles) {
       if (!article.slug) continue;
@@ -306,25 +316,27 @@ export async function onRequestGet({ request, env }) {
     const articlesWithViews = articles.map(article => ({
       ...article,
       views: viewsBySlug.get(article.slug) || 0
-    }));
+    })).filter(article => user.role === "admin" || article.createdBy === user.id);
 
     const draftsResult = await env.DB.prepare("SELECT id, content FROM cms_drafts ORDER BY updated_at DESC").all();
-    articlesWithViews.push(...(draftsResult.results || []).map(draftSummary));
+    const visibleDrafts = (draftsResult.results || []).map(draftSummary).filter(article => user.role === "admin" || article.createdBy === user.id);
+    articlesWithViews.push(...visibleDrafts);
 
     const articleViews = articlesWithViews.reduce(
       (sum, article) => sum + article.views,
       0
     );
 
-    const legacyViews = await readLegacyViews(env);
+    const legacyViews = user.role === "admin" ? await readLegacyViews(env) : 0;
 
     return json({
       ok: true,
       articles: articlesWithViews,
       total: articlesWithViews.length,
       published,
-      drafts: drafts + (draftsResult.results || []).length,
-      views: legacyViews + articleViews
+      drafts: drafts + visibleDrafts.length,
+      views: legacyViews + articleViews,
+      user
     });
   } catch (error) {
     return json({
@@ -335,7 +347,8 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!(await isAdmin(request, env))) return json({ error: "Unauthorized" }, 401);
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "Unauthorized" }, 401);
   if (!sameOrigin(request)) return json({ error: "Request origin could not be verified" }, 403);
   if (!env.DB) return json({ error: "D1 binding DB is missing" }, 500);
 
@@ -356,6 +369,7 @@ export async function onRequestPost({ request, env }) {
     const format = String(input.format || "").trim();
     const justIn = input.justIn === true;
     const published = input.published === true;
+    if (user.role !== "admin" && published) return json({error:"Editors can save drafts. An admin must review and publish the story."},403);
     if (!title || title.length > 180 || !ARTICLE_CATEGORIES.has(category) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !description || description.length > 360 || image === null || imageAlt.length > 180 || imageCaption.length > 240 || profileName.length > 100 || profileTitle.length > 120 || profileImage === null || author.length > 100 || body.length < 20 || body.length > 100000 || !ARTICLE_FORMATS.has(format) || (format && category !== "Explainer")) {
       return json({ error: "Please check the title, category, date, summary, image URL, author, and article text." }, 400);
     }
@@ -363,6 +377,25 @@ export async function onRequestPost({ request, env }) {
     const existingPath = input.path ? String(input.path) : "";
     if (existingPath && !isArticlePath(existingPath) && !/^draft:[A-Za-z0-9-]{8,80}$/.test(existingPath)) return json({ error: "Invalid article path" }, 400);
     const isExistingDraft = existingPath.startsWith("draft:");
+    await ensureDraftStore(env);
+    let createdBy = user.id;
+    if (existingPath) {
+      if (user.role !== "admin" && !isExistingDraft) return json({error:"Editors can only save their own drafts."},403);
+      let existingContent = "";
+      if (isExistingDraft) {
+        const savedDraft = await env.DB.prepare("SELECT content FROM cms_drafts WHERE id = ?").bind(existingPath.slice(6)).first();
+        if (!savedDraft) return json({error:"Draft not found. Refresh the newsroom and try again."},404);
+        existingContent = String(savedDraft.content || "");
+      } else {
+        const current = await getArticleFile(existingPath,env);
+        if (!current.ok) return current;
+        existingContent = String((await current.json()).content || "");
+      }
+      const existingFrontmatter = (existingContent.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
+      const owner = getField(existingFrontmatter,"createdBy");
+      if (user.role !== "admin" && owner !== user.id) return json({error:"This draft belongs to another editor."},403);
+      if (owner) createdBy = owner;
+    }
     const suppliedPublishedAt = typeof input.publishedAt === "string" ? input.publishedAt : "";
     const parsedPublishedAt = suppliedPublishedAt ? Date.parse(suppliedPublishedAt) : NaN;
     if (suppliedPublishedAt && (!Number.isFinite(parsedPublishedAt) || suppliedPublishedAt.length > 40)) return json({ error: "Invalid publication time" }, 400);
@@ -385,13 +418,13 @@ export async function onRequestPost({ request, env }) {
       `profileName: ${JSON.stringify(profileName)}`,
       `profileTitle: ${JSON.stringify(profileTitle)}`,
       `profileImage: ${JSON.stringify(profileImage)}`,
+      `createdBy: ${JSON.stringify(createdBy)}`,
       `published: ${published ? "true" : "false"}`,
       `justIn: ${justIn ? "true" : "false"}`,
       ...(format ? [`format: ${JSON.stringify(format)}`] : []),
       "layout: article.njk"
     ].join("\n");
     const content = `---\n${metadata}\n---\n\n${body}\n`;
-    await ensureDraftStore(env);
     if (isExistingDraft && !/^draft:[A-Za-z0-9-]{8,80}$/.test(existingPath)) return json({ error: "Invalid draft id" }, 400);
 
     if (!published) {

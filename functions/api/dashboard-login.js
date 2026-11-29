@@ -1,4 +1,4 @@
-import { makeSession, cookieHeaders, sameOrigin, json } from "../_utils/admin.js";
+import { makeSession, cookieHeaders, sameOrigin, json, ensureCmsUsers, verifyPassword, constantTimeTextEqual } from "../_utils/admin.js";
 
 const LIMIT = 8;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -22,6 +22,7 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: "Dashboard database is not configured" }, 503);
 
   try {
+    await ensureCmsUsers(env);
     await ensureLoginLimits(env);
     const now = Date.now();
     await env.DB.prepare("DELETE FROM cms_login_limits WHERE window_started < ?").bind(now - 24 * WINDOW_MS).run();
@@ -34,8 +35,23 @@ export async function onRequestPost({ request, env }) {
 
     const body = await request.json();
     const password = typeof body.password === "string" ? body.password : "";
+    const email = String(body.email || "").trim().toLowerCase();
+    const isAdminLogin = !email || email === "admin";
+    let user = null;
+    let valid = false;
+    if (password.length <= 500 && isAdminLogin) {
+      valid = constantTimeTextEqual(password, env.ADMIN_PASSWORD);
+      if (valid) user = {id:"admin",role:"admin",name:"Newsroom admin"};
+    } else if (password.length <= 500 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      const editor = await env.DB.prepare("SELECT id, email, name, role, status, password_salt, password_hash FROM cms_users WHERE email = ? COLLATE NOCASE").bind(email).first();
+      const passwordMatches = editor?.password_salt && editor?.password_hash
+        ? await verifyPassword(password, editor.password_salt, editor.password_hash)
+        : await verifyPassword(password, "AAAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+      valid = !!editor && editor.role === "editor" && editor.status === "active" && passwordMatches;
+      if (valid) user = {id:editor.id,role:editor.role,name:editor.name,email:editor.email};
+    }
 
-    if (password.length > 500 || password !== env.ADMIN_PASSWORD) {
+    if (!valid) {
       const current = record && record.window_started > now - WINDOW_MS ? Number(record.failures) : 0;
       const failures = current + 1;
       const blockedUntil = failures >= LIMIT ? now + WINDOW_MS : 0;
@@ -44,8 +60,8 @@ export async function onRequestPost({ request, env }) {
     }
 
     await env.DB.prepare("DELETE FROM cms_login_limits WHERE client_key = ?").bind(key).run();
-    const session = await makeSession(env.SESSION_SECRET);
-    return json({ ok: true }, 200, cookieHeaders(session, request.url));
+    const session = await makeSession(env.SESSION_SECRET, user);
+    return json({ ok: true, user }, 200, cookieHeaders(session, request.url));
   } catch {
     return json({ error: "Sign-in is temporarily unavailable. Please try again." }, 503);
   }

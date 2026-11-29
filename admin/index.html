@@ -111,12 +111,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:720px){.overview-grid{grid-template-columns:1fr}.seo-health{grid-column:auto}.tablewrap td:nth-child(4),.tablewrap td:nth-child(5){min-height:33px}.tablewrap tr{grid-template-columns:1fr 1fr}.tablewrap td:first-child,.tablewrap td:last-child{grid-column:1/-1}.tablewrap td:first-child{display:block}.tablewrap td:last-child{display:flex}}
 @media(max-width:420px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style>
+.user-badge{padding:6px 10px;border-radius:99px;background:#ffffff16;border:1px solid #ffffff30;color:#e2edf6;font-size:10px;font-weight:750}
+.login-form-panel #loginEmail{height:42px;margin:6px 0 12px;border-color:#d5dce4;background:#fafbfc;font-size:13px}.forgot-link{display:block;margin:9px auto 0;padding:5px;background:transparent;color:#6d7990;font-size:10px;font-weight:650}.forgot-link:hover{color:#a6253b}.forgot-help{padding:9px 10px;border-radius:7px;background:#f4f6fa;color:#66758a;font-size:10px;line-height:1.55}.login-submit{width:100%;height:43px;border-radius:7px;background:#a6253b;font-size:12px}
+.image-input-row{display:grid;grid-template-columns:minmax(0,1fr) 37px;align-items:center;gap:6px}.image-input-row input[type=file]{min-width:0;width:100%;font-size:10px}.image-clear{display:grid;place-items:center;width:37px;height:37px;padding:0;border:1px solid #f0cdd2;border-radius:9px;background:#fff1f2;color:#a32941;font-size:22px;line-height:1}.image-clear:hover{background:#ffe1e5}
+.seo-review-panel{margin-top:11px;padding:13px;border:1px solid #dbe5f3;border-radius:11px;background:linear-gradient(145deg,#f9fbff,#f4f7ff);box-shadow:0 4px 14px #31537c0c}.seo-review-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.seo-review-heading h3{margin:0;color:#203a57;font-size:14px}.seo-review-heading .seo-preview__label{margin:0 0 3px}.seo-review-heading button{background:#e8eef9;color:#36577e;border:1px solid #d4e0f1;border-radius:8px}.seo-review-score{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:5px;margin:10px 0}.seo-review-score>strong{font-size:27px;color:#274e78;line-height:1}.seo-review-score>span{color:#73839a;font-size:11px}.seo-score-track{height:8px;margin-left:7px;border-radius:99px;background:#e4eaf2;overflow:hidden}.seo-score-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d99d44,#45a878);transition:width .25s ease}.seo-review-summary{margin:7px 0;color:#64758b;font-size:10px;line-height:1.5}.seo-review-items{display:grid;gap:5px;margin:9px 0;padding:0;list-style:none}.seo-review-items li{display:grid;grid-template-columns:17px 1fr;gap:6px;align-items:start;padding:7px 8px;border:1px solid #e7ebf1;border-radius:8px;background:#fff;color:#637389;font-size:10px;line-height:1.45}.seo-review-items li:before{content:"!";display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#fff0df;color:#aa6b24;font-size:9px;font-weight:800}.seo-review-items li.is-good:before{content:"✓";background:#e7f6ec;color:#288052}.trend-suggestions{padding:10px;border-radius:9px;background:#fff;border:1px solid #e6ebf2}.trend-suggestions-heading{display:flex;justify-content:space-between;gap:6px;align-items:center}.trend-suggestions-heading strong{font-size:10px;color:#334c68}.trend-suggestions-heading span{color:#8996a7;font-size:8px;text-align:right}.trend-suggestion-list{display:grid;gap:7px;margin-top:8px}.trend-suggestion{display:grid;gap:6px;padding:8px;border-radius:8px;background:#f6f9ff;border:1px solid #e3eaf5}.trend-suggestion-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.trend-suggestion-top strong{font-size:10px;color:#274d77}.trend-volume{white-space:nowrap;color:#51708e;font-size:8px;font-weight:750}.trend-suggestion p{margin:0;color:#79869a;font-size:8px;line-height:1.4}.trend-suggestion-actions{display:flex;gap:6px}.trend-suggestion-actions button,.trend-suggestion-actions a{padding:6px 8px;border:1px solid #dbe3ee;border-radius:7px;background:#fff;color:#355b83;font-size:9px;font-weight:750;text-decoration:none}.trend-suggestion-empty{padding:8px;border-radius:7px;background:#f7f8fa;color:#7d8999;font-size:9px;line-height:1.5}.seo-review-disclaimer{margin:8px 0 0;color:#8b97a6;font-size:8px;line-height:1.45}
+.account-dialog{width:min(700px,94vw);max-width:none;max-height:88vh;padding:20px;border:1px solid #dfe6ef;border-radius:16px;box-shadow:0 20px 70px #132c4550;color:#172b42}.account-dialog::backdrop{background:#10223899;backdrop-filter:blur(2px)}.account-dialog-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;padding-bottom:13px;border-bottom:1px solid #e8edf3}.account-dialog-head h2{font-size:22px;margin:4px 0;color:#193550}.account-dialog-head p{margin:3px 0;color:#75849a;font-size:11px}.invite-editor-form{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end;padding:14px 0}.invite-editor-form label{display:grid;gap:5px;color:#455a72;font-size:10px;font-weight:750}.invite-editor-form input{min-width:0;min-height:40px;border-radius:8px;font-size:11px}.invite-editor-form button,#copyInviteLink{min-height:40px;border-radius:8px;background:linear-gradient(120deg,#a5223e,#c34553);font-size:10px}.invite-result{display:grid;gap:8px;margin:4px 0 12px;padding:12px;border:1px solid #cfe7d7;border-radius:10px;background:#f0faf3}.invite-result p{margin:3px 0 0;color:#677d6c;font-size:9px}.invite-copy-row{display:flex;gap:7px}.invite-copy-row input{flex:1;min-width:0;background:#fff;font-size:10px}.invite-copy-row button{background:#246947!important}.editors-message{min-height:16px;color:#8e2e3f;font-size:10px}.editor-account-list{display:grid;gap:7px;max-height:38vh;overflow:auto}.editor-account-card{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 11px;border:1px solid #e5eaf0;border-radius:10px;background:#fbfcfe}.editor-account-card strong{display:block;color:#27405b;font-size:11px}.editor-account-card small{display:block;margin-top:3px;color:#8591a0;font-size:9px}.account-status{padding:4px 7px;border-radius:99px;background:#f0eff8;color:#66578d;font-size:8px;font-weight:800;white-space:nowrap}.account-status.active{background:#e8f6ed;color:#26724b}.account-status.disabled{background:#fff0f1;color:#a43a49}.editor-account-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.editor-account-actions button{padding:6px 8px;border:1px solid #dfe6ee;border-radius:7px;background:#fff;color:#405972;font-size:9px}.editor-account-actions button.danger{border-color:#f0d1d5;color:#9f3345}
+#editor.is-readonly>.composer-meta,#editor.is-readonly>.composer-body{pointer-events:none;opacity:.76}
+@media(max-width:720px){.user-badge{display:none}.account-dialog{padding:14px}.invite-editor-form{grid-template-columns:1fr}.invite-editor-form button{width:100%}.editor-account-card{align-items:flex-start;flex-direction:column}.editor-account-actions{width:100%;justify-content:flex-start}.editor-account-actions button{flex:1}.invite-copy-row{flex-direction:column}.invite-copy-row button{width:100%}.trend-suggestions-heading{align-items:flex-start;flex-direction:column}.trend-suggestions-heading span{text-align:left}.image-clear{width:42px;height:42px}.seo-review-panel{padding:12px}.trend-suggestion-actions button,.trend-suggestion-actions a{min-height:35px}}
+</style>
 </head>
 <body class="auth-view">
 
 <header>
   <strong>The Global Desk <span style="color:#e6b65c">/ Admin</span></strong>
   <nav>
+    <span id="userBadge" class="user-badge" hidden></span>
+    <button type="button" id="manageEditors" hidden>Manage editors</button>
     <button id="logout" hidden>Logout</button>
   </nav>
 </header>
@@ -128,11 +139,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <h2>Sign in</h2>
   <p class="muted">Enter your newsroom password.</p>
   <form id="loginForm">
+    <label class="password-label" for="loginEmail">Email or admin username</label><input id="loginEmail" type="text" placeholder="Editor email · admin may leave blank" autocomplete="username">
     <label class="password-label" for="password">Password</label><div class="password-wrap"><input id="password" type="password"
-      placeholder="Enter password" required
+      placeholder="Enter your password" required
       autocomplete="current-password"><button type="button" class="eye-toggle" id="togglePassword" aria-label="Show password" title="Show password"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg id="eyeOffIcon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"/></svg></button></div>
-    <button type="submit" id="loginButton">Enter newsroom <span aria-hidden="true">→</span></button>
+    <button type="submit" id="loginButton">Sign in securely <span aria-hidden="true">→</span></button>
   </form>
+  <button type="button" id="forgotPassword" class="forgot-link">Forgot your password?</button><p id="forgotHelp" class="forgot-help" hidden>Editors: ask your newsroom admin to send a new one-time setup link. The primary admin password is managed in Cloudflare. This newsroom has no verified email reset service, so it will never send an unverified reset link.</p>
+  <form id="inviteForm" hidden><span class="login-eyebrow">SECURE INVITATION</span><h2>Set up your editor account</h2><p id="inviteAccountName" class="muted"></p><label class="password-label" for="invitePassword">Create a password</label><div class="password-wrap"><input id="invitePassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required placeholder="At least 12 characters"><button type="button" class="eye-toggle" data-toggle-password="invitePassword" aria-label="Show password">◉</button></div><label class="password-label" for="invitePasswordConfirm">Confirm password</label><input id="invitePasswordConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required placeholder="Enter it again"><button type="submit" id="activateInvite" class="login-submit">Activate editor account</button><p id="inviteMessage" role="status"></p></form>
   <p id="loginMessage" role="status"></p>
   </section>
 </div>
@@ -153,18 +167,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <label id="formatWrap" hidden>Explainer format<select id="articleFormat"><option value="">Standard explainer</option><option value="why-it-matters">Why It Matters</option><option value="1-minute">1-minute explainer</option></select></label>
         <div class="meta-pair"><label>Publish date<input id="articleDate" type="date" required></label><label>Byline<input id="articleAuthor" value="The Global Desk" maxlength="100"></label></div>
         <label>Summary / search description <span class="help">Used on the homepage, in search results, and as the story’s meta description.</span><textarea id="articleDescription" rows="3" maxlength="360" required placeholder="Summarise the key development in 1–2 sentences."></textarea><span class="field-foot"><span>Keep it concise and factual</span><span id="summaryCount">0 / 360</span></span></label>
-        <div class="field-group"><label>Cover image</label><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="articleImage" type="text" placeholder="Optional image URL" aria-label="Image path or URL"><p class="help">Choose from desktop or phone. Preview appears as soon as you select it.</p><label class="alt-label">Image alt text<input id="articleImageAlt" maxlength="180" placeholder="Describe the image for screen readers"></label><label class="alt-label">Photo caption <span class="help">Shown under the image in the story.</span><input id="articleImageCaption" maxlength="240" placeholder="Photo caption or credit"></label></div>
-        <section class="profile-fields" id="profileFields" hidden><div class="profile-fields-heading"><strong id="profileFieldsTitle">Contributor profile</strong><span class="help">Shown with this section’s story.</span></div><label id="profileNameLabel">Name<input id="profileName" maxlength="100" placeholder="Editor or contributor name"></label><label>Position / role<input id="profileTitle" maxlength="120" placeholder="Editor, columnist, correspondent…"></label><label>Profile photo<input id="profileImageFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="profileImage" type="text" placeholder="Choose a photo or add image URL" aria-label="Profile image path or URL"><span class="help">Use a clear headshot; Featured Voices shows it as a circle.</span></label></section>
+        <div class="field-group"><label>Cover image</label><div class="image-input-row"><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" id="clearCoverImage" class="image-clear" aria-label="Remove selected cover image" title="Remove selected image" hidden>×</button></div><input id="articleImage" type="text" placeholder="Optional image URL" aria-label="Image path or URL"><p class="help">Choose from desktop or phone. Remove the selected image with ×.</p><label class="alt-label">Image alt text<input id="articleImageAlt" maxlength="180" placeholder="Describe the image for screen readers"></label><label class="alt-label">Photo caption <span class="help">Shown under the image in the story.</span><input id="articleImageCaption" maxlength="240" placeholder="Photo caption or credit"></label></div>
+        <section class="profile-fields" id="profileFields" hidden><div class="profile-fields-heading"><strong id="profileFieldsTitle">Contributor profile</strong><span class="help">Shown with this section’s story.</span></div><label id="profileNameLabel">Name<input id="profileName" maxlength="100" placeholder="Editor or contributor name"></label><label>Position / role<input id="profileTitle" maxlength="120" placeholder="Editor, columnist, correspondent…"></label><label>Profile photo<div class="image-input-row"><input id="profileImageFile" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" id="clearProfileImage" class="image-clear" aria-label="Remove selected profile image" title="Remove selected image" hidden>×</button></div><input id="profileImage" type="text" placeholder="Choose a photo or add image URL" aria-label="Profile image path or URL"><span class="help">Use a clear headshot; Featured Voices shows it as a circle.</span></label></section>
         <label class="toggle-row"><input type="checkbox" id="articleJustIn"><span><strong>Just In</strong><small>Show this story in the homepage headline ticker.</small></span></label>
       </section>
       <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p class="autosave-note">Auto-save helps recover this story in the same browser tab. Choose <strong>Save draft</strong> to keep it in the newsroom.</p><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
       <aside class="composer-preview"><div class="preview-rail-title"><span>HOMEPAGE PREVIEW</span><span class="live-dot">● LIVE</span></div><article class="homepage-card-preview"><div class="homepage-card-image" id="homepagePreviewImage"><span>Cover image preview</span></div><div class="homepage-card-copy"><div class="homepage-card-kicker"><span id="homepagePreviewCategory">WORLD</span><span id="homepagePreviewJustIn" hidden>JUST IN</span></div><div class="homepage-preview-profile" id="homepagePreviewProfile" hidden><img id="homepagePreviewProfileImage" alt=""><span><strong id="homepagePreviewProfileName"></strong><small id="homepagePreviewProfileTitle"></small></span></div><h3 id="homepagePreviewTitle">Your headline will appear here</h3><p id="homepagePreviewSummary">Your short summary will appear here in the homepage news card.</p><div class="homepage-card-meta" id="homepagePreviewMeta">THE GLOBAL DESK · TODAY</div></div></article><button type="button" class="open-preview-link" id="previewArticle">Open article preview ↗</button>
         <section class="seo-preview" aria-labelledby="seoPreviewHeading"><span class="seo-preview__label" id="seoPreviewHeading">SEARCH RESULT PREVIEW</span><span class="seo-preview__url" id="seoPreviewUrl">thegdesk.com › news › your-story</span><strong class="seo-preview__title" id="seoPreviewTitle">Your headline will appear here</strong><p class="seo-preview__description" id="seoPreviewDescription">Your summary will appear here as the search description.</p><div class="seo-preview__counts"><span id="seoTitleCount">Title · 0 / 60</span><span id="seoDescriptionCount">Description · 0 / 160</span></div></section>
         <section class="publish-checklist" aria-labelledby="publishChecklistTitle"><h3 id="publishChecklistTitle">Ready to publish?</h3><ul><li id="checkTitle"><span>Headline</span><strong>Needed</strong></li><li id="checkSummary"><span>Search description</span><strong>Needed</strong></li><li id="checkDate"><span>Publish date</span><strong>Needed</strong></li><li id="checkBody"><span>Story text</span><strong>Needed</strong></li><li id="checkImage"><span>Cover image</span><strong>Optional</strong></li><li id="checkAlt"><span>Image description</span><strong>Optional</strong></li></ul><p id="checklistStatus" class="publish-checklist__status">Complete the required items to publish.</p><p class="checklist-help">A clear headline and accurate summary help readers understand the story before they open it.</p></section>
+        <section class="seo-review-panel" id="seoReviewPanel" aria-labelledby="seoReviewTitle"><div class="seo-review-heading"><div><span class="seo-preview__label">EDITORIAL SEO REVIEW</span><h3 id="seoReviewTitle">Story review</h3></div><button type="button" id="runSeoReview" class="small-btn">Review now</button></div><div class="seo-review-score"><strong id="seoScore">0</strong><span>/ 10</span><div class="seo-score-track"><i id="seoScoreBar"></i></div></div><p id="seoReviewSummary" class="seo-review-summary" aria-live="polite">Add a headline and story text to get a review.</p><ul id="seoReviewItems" class="seo-review-items"></ul><div class="trend-suggestions"><div class="trend-suggestions-heading"><strong>Search interest ideas</strong><span id="trendUpdatedAt">Checking current trends…</span></div><p class="help">Only phrases that also appear in your article are suggested. Confirm they fit the story before using them.</p><div id="trendSuggestionList" class="trend-suggestion-list"></div></div><p class="seo-review-disclaimer">This checklist is an editorial guide, not a Google ranking or indexing prediction.</p></section>
       </aside>
     </form>
     <dialog id="articlePreviewDialog"><div class="dialog-head"><strong>Article page preview</strong><button type="button" id="closePreview">Close</button></div><iframe class="preview-frame" id="previewFrame" title="Article preview" sandbox=""></iframe></dialog>
   </section>
+
+  <dialog id="editorsDialog" class="account-dialog"><div class="account-dialog-head"><div><span class="login-eyebrow">NEWSROOM ACCESS</span><h2>Manage editors</h2><p>Editors can write and save their own drafts. Only admins can publish or delete.</p></div><button type="button" id="closeEditors" class="icon-action" aria-label="Close editor management">×</button></div><form id="inviteEditorForm" class="invite-editor-form"><label>Editor name<input id="newEditorName" maxlength="100" required placeholder="Name"></label><label>Work email<input id="newEditorEmail" type="email" maxlength="254" required placeholder="name@example.com"></label><button type="submit" id="createEditorInvite">Create invite link</button></form><section id="inviteResult" class="invite-result" hidden><div><strong>One-time setup link</strong><p id="inviteExpiry">Expires in 48 hours. Share it directly with this editor.</p></div><div class="invite-copy-row"><input id="inviteLink" readonly aria-label="Editor invitation link"><button type="button" id="copyInviteLink">Copy link</button></div></section><p id="editorsMessage" role="status" class="editors-message"></p><div id="editorAccountList" class="editor-account-list"><p class="muted">Loading editor accounts…</p></div></dialog>
 
   <div class="stats">
     <div class="card" data-dashboard-filter="all" role="button" tabindex="0" aria-label="Show all articles">
@@ -243,6 +260,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <script>
 const $ = id => document.getElementById(id);
 let articles = [];
+let currentUser = null;
 let localCoverPreviewUrl = "";
 const categoryEntries = [
   ["World","World"],["Asia","Asia"],["Europe","Europe"],["Middle East","Middle East"],["Africa","Africa"],["Americas","Americas"],["Asia-Pacific","Asia-Pacific"],
@@ -255,6 +273,12 @@ for (const [label, value] of categoryEntries) {
   const filterOption = document.createElement("option"); filterOption.value = value; filterOption.textContent = label; $("categoryFilter").append(filterOption);
 }
 let localProfilePreviewUrl = "";
+let coverUploadToken = 0;
+let profileUploadToken = 0;
+let searchTrendPromise = null;
+let searchTrendTopics = [];
+let searchTrendUpdatedAt = "";
+let seoReviewTimer = 0;
 let richEditor = null;
 const autosaveKey = "tgd-cms-writing-recovery-v1";
 let editorReady = false;
@@ -454,11 +478,18 @@ function setEditorMessage(text, state = "") {
   message.className = "editor-message" + (state ? " is-" + state : "");
 }
 
-function showApp() {
+function showApp(user = currentUser) {
+  currentUser = user || currentUser;
   document.body.classList.remove("auth-view");
   $("login").hidden = true;
   $("app").hidden = false;
   $("logout").hidden = false;
+  const admin = currentUser?.role === "admin";
+  $("userBadge").textContent = `${currentUser?.name || "Newsroom"} · ${admin ? "Admin" : "Editor"}`;
+  $("userBadge").hidden = false;
+  $("manageEditors").hidden = !admin;
+  $("newArticle").innerHTML = admin ? "<span>＋</span> New story" : "<span>＋</span> New draft";
+  $("publishArticle").hidden = !admin;
 }
 
 function showLogin() {
@@ -466,6 +497,25 @@ function showLogin() {
   $("app").hidden = true;
   $("login").hidden = false;
   $("logout").hidden = true;
+  $("manageEditors").hidden = true;
+  $("userBadge").hidden = true;
+  $("loginForm").hidden = false;
+  $("inviteForm").hidden = true;
+  $("forgotPassword").hidden = false;
+  $("forgotHelp").hidden = true;
+  currentUser = null;
+}
+
+function inviteTokenFromHash() {
+  const match = location.hash.match(/(?:^#|&)invite=([^&]+)/);
+  if (!match) return "";
+  try { return decodeURIComponent(match[1]); } catch { return ""; }
+}
+function showInviteForm() {
+  $("loginForm").hidden = true;
+  $("inviteForm").hidden = false;
+  $("forgotPassword").hidden = true;
+  $("inviteAccountName").textContent = "Use your one-time newsroom invitation to create a private editor account.";
 }
 
 function dateValue(value) {
@@ -474,16 +524,20 @@ function dateValue(value) {
   return match ? match[0] : "";
 }
 
-function openEditor(article, restoreData = null) {
+function openEditor(article, restoreData = null, focusReview = false) {
   editorReady = false;
   editorDirty = false;
   setComposerStep("details");
+  const readOnly = currentUser?.role === "editor" && !!article?.published;
   $("app").classList.add("is-editing");
   const panel = $("editorPanel");
   panel.hidden = false;
   if ($("articlePreviewDialog").open) $("articlePreviewDialog").close();
-  $("editorHeading").textContent = article ? "Edit article" : "New article";
-  $("deleteCurrentArticle").hidden = !article;
+  $("editorHeading").textContent = readOnly ? "Review published story" : article ? (article.path?.startsWith("draft:") ? "Edit draft" : "Edit article") : currentUser?.role === "editor" ? "New draft" : "New article";
+  $("editor").classList.toggle("is-readonly",readOnly);
+  $("deleteCurrentArticle").hidden = !article || currentUser?.role !== "admin";
+  $("saveDraft").hidden = readOnly;
+  $("publishArticle").hidden = currentUser?.role !== "admin";
   setEditorMessage(article ? "Loading article…" : "");
   if (localCoverPreviewUrl) URL.revokeObjectURL(localCoverPreviewUrl);
   if (localProfilePreviewUrl) URL.revokeObjectURL(localProfilePreviewUrl);
@@ -535,9 +589,11 @@ function openEditor(article, restoreData = null) {
       setEditorMessage("");
       if (restoreData) applyAutosave(restoreData);
       else { editorReady = true; showAutosaveStatus("No unsaved changes", ""); }
+      if (focusReview) focusSeoReviewStep();
     }).catch(error => {
       setEditorMessage(error.message, "error");
       if (restoreData) applyAutosave(restoreData);
+      if (focusReview) focusSeoReviewStep();
     });
   } else if (restoreData) {
     applyAutosave(restoreData);
@@ -547,6 +603,7 @@ function openEditor(article, restoreData = null) {
   }
   updateProfileFields();
   updateHomepagePreview();
+  if (focusReview && !article) focusSeoReviewStep();
   panel.scrollIntoView({behavior:"smooth", block:"start"});
 }
 
@@ -576,6 +633,12 @@ function setComposerStep(step) {
     if (active) button.setAttribute("aria-current", "step");
     else button.removeAttribute("aria-current");
   });
+}
+
+function focusSeoReviewStep() {
+  setComposerStep("preview");
+  window.setTimeout(() => $("seoReviewPanel").scrollIntoView({behavior:"smooth",block:"center"}),60);
+  updateSeoReview();
 }
 
 function articleNeedsSeo(article) {
@@ -675,14 +738,21 @@ function render() {
     const edit = document.createElement("a");
     edit.href = "#editor";
     edit.className = "cms-btn small-btn";
-    edit.textContent = "Edit";
+    edit.textContent = a.path?.startsWith("draft:") ? "Edit draft" : "Edit";
+    edit.hidden = currentUser?.role === "editor" && !!a.published;
     edit.onclick = event => { event.preventDefault(); openEditor(a); };
+    const review = document.createElement("button");
+    review.type = "button";
+    review.className = "cms-btn small-btn review-btn";
+    review.textContent = "Review";
+    review.onclick = () => openEditor(a,null,true);
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "cms-btn small-btn delete-btn";
     remove.textContent = "Delete";
+    remove.hidden = currentUser?.role !== "admin";
     remove.onclick = () => deleteArticle(a);
-    manage.append(edit, remove);
+    manage.append(edit, review, remove);
 
     tr.append(title, date, statusCell, viewsCell, seoCell, manage);
     $("rows").append(tr);
@@ -788,20 +858,39 @@ $("loginForm").onsubmit = async e => {
   $("loginButton").disabled = true;
 
   try {
-    await api("/api/dashboard-login", {
+    const data = await api("/api/dashboard-login", {
       method: "POST",
-      body: JSON.stringify({password: $("password").value})
+      body: JSON.stringify({email: $("loginEmail").value.trim(), password: $("password").value})
     });
 
     $("password").value = "";
+    $("loginEmail").value = "";
     $("loginMessage").textContent = "";
-    showApp();
+    showApp(data.user);
     await loadArticles();
   } catch (err) {
     $("loginMessage").textContent = err.message;
   } finally {
     $("loginButton").disabled = false;
   }
+};
+$("forgotPassword").onclick = () => { $("forgotHelp").hidden = !$("forgotHelp").hidden; };
+document.querySelectorAll("[data-toggle-password]").forEach(button => button.onclick = () => {
+  const input = $(button.dataset.togglePassword); const visible = input.type === "password";
+  input.type = visible ? "text" : "password"; button.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+});
+$("inviteForm").onsubmit = async event => {
+  event.preventDefault();
+  const password = $("invitePassword").value;
+  if (password !== $("invitePasswordConfirm").value) { $("inviteMessage").textContent = "Those passwords do not match."; return; }
+  const button = $("activateInvite"); button.disabled = true; $("inviteMessage").textContent = "Activating account…";
+  try {
+    const data = await api("/api/cms-invite-accept", {method:"POST",body:JSON.stringify({token:inviteTokenFromHash(),password})});
+    history.replaceState(null,"",location.pathname + location.search);
+    $("invitePassword").value = ""; $("invitePasswordConfirm").value = "";
+    showApp(data.user); await loadArticles();
+  } catch (error) { $("inviteMessage").textContent = error.message; }
+  finally { button.disabled = false; }
 };
 
 $("logout").onclick = async () => {
@@ -823,6 +912,50 @@ $("logout").onclick = async () => {
     $("logout").disabled = false;
   }
 };
+
+async function loadEditorAccounts() {
+  const list = $("editorAccountList"); list.replaceChildren(Object.assign(document.createElement("p"),{textContent:"Loading editor accounts…",className:"muted"}));
+  try {
+    const data = await api("/api/cms-users");
+    list.replaceChildren();
+    if (!data.users.length) { list.append(Object.assign(document.createElement("p"),{textContent:"No editor accounts yet.",className:"muted"})); return; }
+    for (const account of data.users) {
+      const row = document.createElement("article"); row.className = "editor-account-card";
+      const info = document.createElement("div"); const name = document.createElement("strong"); name.textContent = account.name;
+      const email = document.createElement("span"); email.textContent = account.email;
+      const status = document.createElement("small"); status.textContent = account.status; status.className = `account-status ${account.status}`;
+      info.append(name,email,status); const actions = document.createElement("div"); actions.className = "editor-account-actions";
+      const reset = document.createElement("button"); reset.type = "button"; reset.textContent = account.status === "invited" || !account.hasPassword ? "New setup link" : "Reset access";
+      reset.onclick = () => updateEditorAccount("reset",account);
+      actions.append(reset);
+      if (account.status === "disabled" && account.hasPassword) { const enable = document.createElement("button"); enable.type="button"; enable.textContent="Enable"; enable.onclick=()=>updateEditorAccount("enable",account); actions.append(enable); }
+      else { const disable = document.createElement("button"); disable.type="button"; disable.textContent="Disable"; disable.onclick=()=>updateEditorAccount("disable",account); actions.append(disable); }
+      row.append(info,actions); list.append(row);
+    }
+  } catch (error) { list.replaceChildren(Object.assign(document.createElement("p"),{textContent:error.message,className:"error-text"})); }
+}
+async function updateEditorAccount(action,account) {
+  const verb = action === "disable" ? "Disable" : action === "enable" ? "Enable" : "Reset access for";
+  if (!window.confirm(`${verb} ${account.name}?${action === "reset" || action === "disable" ? " Their active sessions will stop working." : ""}`)) return;
+  try {
+    const data = await api("/api/cms-users",{method:"POST",body:JSON.stringify({action,id:account.id})});
+    if (data.inviteUrl) showInviteLink(data.inviteUrl,data.expiresAt);
+    $("editorsMessage").textContent = action === "reset" ? "Old login access has been revoked. Share the new one-time link securely." : `Account ${action === "disable" ? "disabled" : "updated"}.`;
+    await loadEditorAccounts();
+  } catch(error) { $("editorsMessage").textContent = error.message; }
+}
+function showInviteLink(url,expiresAt) {
+  $("inviteResult").hidden=false; $("inviteLink").value=url;
+  $("inviteExpiry").textContent=`One use; expires ${new Date(expiresAt).toLocaleString()}. Share directly with this editor.`;
+}
+$("manageEditors").onclick = async () => { $("editorsDialog").showModal(); $("editorsMessage").textContent=""; $("inviteResult").hidden=true; await loadEditorAccounts(); };
+$("closeEditors").onclick = () => $("editorsDialog").close();
+$("inviteEditorForm").onsubmit = async event => {
+  event.preventDefault(); const button=$("createEditorInvite"); button.disabled=true; $("editorsMessage").textContent="Creating one-time setup link…";
+  try { const data=await api("/api/cms-users",{method:"POST",body:JSON.stringify({action:"invite",name:$("newEditorName").value,email:$("newEditorEmail").value})}); showInviteLink(data.inviteUrl,data.expiresAt); $("editorsMessage").textContent="Invite created. Copy the link and share it directly."; event.currentTarget.reset(); await loadEditorAccounts(); }
+  catch(error) { $("editorsMessage").textContent=error.message; } finally { button.disabled=false; }
+};
+$("copyInviteLink").onclick = async () => { try { await navigator.clipboard.writeText($("inviteLink").value); $("copyInviteLink").textContent="Copied"; setTimeout(()=>$("copyInviteLink").textContent="Copy link",1400); } catch { $("inviteLink").select(); document.execCommand("copy"); } };
 
 $("refresh").onclick = loadArticles;
 $("refreshTop").onclick = loadArticles;
@@ -967,12 +1100,142 @@ function updatePublishReadiness() {
   $("publishArticle").disabled = !ready;
 }
 
+const seoStopWords = new Set("a an the and or but for nor on at to from by with in into of is are was were be been being this that these those what when where why how new latest says said after before as it its their his her they them he she we you your our about over under more most could should would will has have had not no yes up out off all any some than then also into across amid while who which its their".split(" "));
+function reviewWords(value) {
+  return String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]{3,}/g) || [];
+}
+function plainStoryText() {
+  return String(currentEditorBody() || "").replace(/!?(?:\[[^\]]*\])\([^)]*\)/g," ").replace(/https?:\/\/\S+/g," ").replace(/[`*_>#~]/g," ").replace(/\s+/g," ").trim();
+}
+function addReviewItem(text, good) {
+  const item = document.createElement("li");
+  item.classList.toggle("is-good",good);
+  item.textContent = text;
+  $("seoReviewItems").append(item);
+}
+async function loadSearchTrends() {
+  if (searchTrendPromise) return searchTrendPromise;
+  searchTrendPromise = fetch("/search-trends.json", {credentials:"same-origin",cache:"force-cache"})
+    .then(response => { if (!response.ok) throw new Error("Search trend data is unavailable"); return response.json(); })
+    .then(data => {
+      searchTrendTopics = Array.isArray(data.topics) ? data.topics : [];
+      searchTrendUpdatedAt = data.updatedAt || "";
+      $("trendUpdatedAt").textContent = searchTrendUpdatedAt
+        ? `Google Trends · ${new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dhaka"}).format(new Date(searchTrendUpdatedAt))} Dhaka`
+        : "Google Trends · last 24 hours";
+      return searchTrendTopics;
+    }).catch(() => {
+      searchTrendPromise = null;
+      $("trendUpdatedAt").textContent = "Live trend phrases unavailable";
+      return [];
+    });
+  return searchTrendPromise;
+}
+function renderTrendSuggestions(title, description, bodyText) {
+  const target = $("trendSuggestionList");
+  target.replaceChildren();
+  const allText = `${title} ${description} ${bodyText}`.toLowerCase();
+  const titleWords = new Set(reviewWords(title));
+  const descriptionWords = new Set(reviewWords(description));
+  const bodyWords = new Set(reviewWords(bodyText));
+  const matches = searchTrendTopics.map(topic => {
+    const term = String(topic.title || "").trim();
+    const words = reviewWords(term).filter(word => !seoStopWords.has(word));
+    if (!term || !words.length) return null;
+    const inCopy = bodyText.toLowerCase().includes(term.toLowerCase()) || description.toLowerCase().includes(term.toLowerCase());
+    const bodyHits = words.filter(word => bodyWords.has(word)).length;
+    const titleHits = words.filter(word => titleWords.has(word)).length;
+    const summaryHits = words.filter(word => descriptionWords.has(word)).length;
+    const enoughContext = inCopy || (words.length > 1 && bodyHits === words.length && (titleHits || summaryHits));
+    if (!enoughContext || (!titleHits && !summaryHits)) return null;
+    const evidenceSentence = bodyText.split(/(?<=[.!?])\s+/).find(sentence => sentence.toLowerCase().includes(term.toLowerCase())) || "";
+    let titleSuggestion = "";
+    if (evidenceSentence && !title.toLowerCase().includes(term.toLowerCase())) {
+      titleSuggestion = evidenceSentence.replace(/\s+/g," ").trim().replace(/[.!?]+$/g,"");
+      if (titleSuggestion.length > 105) titleSuggestion = titleSuggestion.slice(0,102).replace(/\s+\S*$/,"") + "…";
+    }
+    const relevance = titleHits * 4 + summaryHits * 3 + bodyHits;
+    return {topic,term,titleSuggestion,relevance};
+  }).filter(Boolean).sort((a,b) => b.relevance-a.relevance || (Number(b.topic.volumeValue)||0)-(Number(a.topic.volumeValue)||0)).slice(0,4);
+  if (!matches.length) {
+    const empty = document.createElement("div");
+    empty.className = "trend-suggestion-empty";
+    empty.textContent = allText.trim()
+      ? "No current high-interest search phrase closely matches this story. Keep the headline accurate; use the Trends link to research another phrase."
+      : "Add the story details to find current search phrases that also appear in your copy.";
+    target.append(empty);
+    return;
+  }
+  for (const match of matches) {
+    const card = document.createElement("article"); card.className = "trend-suggestion";
+    const top = document.createElement("div"); top.className = "trend-suggestion-top";
+    const phrase = document.createElement("strong"); phrase.textContent = match.term;
+    const volume = document.createElement("span"); volume.className="trend-volume"; volume.textContent = `${match.topic.volume || "Trending"} · ${match.topic.marketCount || match.topic.markets?.length || 0} markets`;
+    top.append(phrase,volume); card.append(top);
+    const reason = document.createElement("p"); reason.textContent = `Matches wording in your article${match.topic.category ? ` · ${match.topic.category}` : ""}. Treat the reported search volume as a trend signal, not a forecast.`; card.append(reason);
+    const actions = document.createElement("div"); actions.className="trend-suggestion-actions";
+    if (match.titleSuggestion) {
+      const apply = document.createElement("button"); apply.type="button"; apply.textContent="Use copy-based title idea";
+      apply.title = match.titleSuggestion;
+      apply.onclick = () => { $("articleTitle").value=match.titleSuggestion; updateHomepagePreview(); scheduleAutosave(); };
+      actions.append(apply);
+    }
+    const link = document.createElement("a"); link.href=`https://trends.google.com/trends/explore?date=now%201-d&geo=BD&q=${encodeURIComponent(match.term)}`; link.target="_blank"; link.rel="noopener noreferrer"; link.textContent="Check trend ↗"; actions.append(link);
+    card.append(actions); target.append(card);
+  }
+}
+async function updateSeoReview() {
+  const title = $("articleTitle").value.trim();
+  const description = $("articleDescription").value.trim();
+  const bodyText = plainStoryText();
+  const bodyWords = reviewWords(bodyText);
+  const titleWords = [...new Set(reviewWords(title).filter(word => !seoStopWords.has(word)))];
+  const searchableCopy = `${description} ${bodyText}`.toLowerCase();
+  const titleCoverage = titleWords.length ? titleWords.filter(word => searchableCopy.includes(word)).length / titleWords.length : 0;
+  const image = !!($("articleImage").value.trim() || localCoverPreviewUrl);
+  const alt = $("articleImageAlt").value.trim();
+  const headings = (currentEditorBody().match(/^#{2,3}\s+.+$/gm) || []).length;
+  let score = 0;
+  const notes = [];
+  const titleWordsCount = reviewWords(title).length;
+  const titleClear = !!title && title.length >= 25 && title.length <= 75 && titleWordsCount >= 4;
+  score += titleClear ? 2 : title ? 1 : 0;
+  notes.push([titleClear,"Headline has a clear, specific phrase. Keep the main subject near the start."]);
+  const descriptionReady = description.length >= 70 && description.length <= 160;
+  score += descriptionReady ? 2 : description ? 1 : 0;
+  notes.push([descriptionReady,descriptionReady ? "Search description is concise and has a useful length guide (70–160 characters)." : description ? "Tighten the search description; the current guide is 70–160 characters." : "Add a one- or two-sentence search description."]);
+  const bodyReady = bodyWords.length >= 100;
+  const structureReady = headings > 0;
+  score += (bodyReady ? 1 : 0) + (structureReady ? 1 : 0);
+  notes.push([bodyReady,bodyReady ? "Article copy gives readers enough context to understand the report." : "Add the key facts and context readers need; avoid padding the story to reach a word target."]);
+  notes.push([structureReady,structureReady ? "Subheadings make the story easier to scan." : "Consider adding a descriptive subheading where the story naturally changes topic."]);
+  const consistencyReady = titleCoverage >= .6;
+  score += consistencyReady ? 2 : titleCoverage > 0 ? 1 : 0;
+  notes.push([consistencyReady,consistencyReady ? "The headline’s key words also appear in the summary or story." : "Make sure the summary and opening paragraphs clearly cover the headline’s main subject."]);
+  score += image && alt.length >= 10 ? 2 : image || alt ? 1 : 0;
+  notes.push([image && alt.length >= 10,image && alt.length >= 10 ? "Cover image has descriptive alt text." : image ? "Add specific alt text that describes what readers see in the cover image." : "A relevant cover image can help visual discovery; add one if it supports this story."]);
+  $("seoScore").textContent = score;
+  $("seoScoreBar").style.width = `${score * 10}%`;
+  $("seoReviewSummary").textContent = !title && !bodyText ? "Add a headline and story text to get a review." : score >= 8 ? "Strong editorial SEO readiness. Check each suggestion against the facts before publishing." : score >= 5 ? "A few focused edits can make the story clearer in search and easier to scan." : "Add the missing story details, then review the suggestions again.";
+  $("seoReviewItems").replaceChildren();
+  notes.forEach(([good,text]) => addReviewItem(text,good));
+  await loadSearchTrends();
+  renderTrendSuggestions(title,description,bodyText);
+}
+function scheduleSeoReview() {
+  window.clearTimeout(seoReviewTimer);
+  seoReviewTimer = window.setTimeout(() => updateSeoReview(),180);
+}
+$("runSeoReview").onclick = updateSeoReview;
+
 function updateHomepagePreview() {
   const title = $("articleTitle").value.trim(), category = $("articleCategory").value || "World";
   document.querySelectorAll("[data-category]").forEach(button => button.classList.toggle("active", button.dataset.category === category));
   const summary = $("articleDescription").value.trim(), image = localCoverPreviewUrl || $("articleImage").value.trim();
+  $("clearCoverImage").hidden = !image;
   const isFeatured = category === "Featured Voices";
   const profileImage = localProfilePreviewUrl || $("profileImage").value.trim();
+  $("clearProfileImage").hidden = !profileImage;
   const previewImage = isFeatured ? (profileImage || image) : image;
   const profileName = $("profileName").value.trim();
   const profileTitle = $("profileTitle").value.trim();
@@ -994,6 +1257,7 @@ function updateHomepagePreview() {
   $("summaryCount").textContent = $("articleDescription").value.length + " / 360";
   updateSearchPreview();
   updatePublishReadiness();
+  scheduleSeoReview();
 }
 $("articleImage").oninput = () => { if (localCoverPreviewUrl) URL.revokeObjectURL(localCoverPreviewUrl); localCoverPreviewUrl = ""; updateHomepagePreview(); };
 $("articleImageCaption").addEventListener("input", updateHomepagePreview);
@@ -1042,28 +1306,33 @@ $("previewArticle").onclick = () => {
 $("closePreview").onclick = () => { $("articlePreviewDialog").close(); $("previewFrame").srcdoc = ""; };
 $("imageFile").onchange = async () => {
   const file = $("imageFile").files?.[0]; if (!file) return;
+  const uploadToken = ++coverUploadToken;
   if (localCoverPreviewUrl) URL.revokeObjectURL(localCoverPreviewUrl);
   localCoverPreviewUrl = URL.createObjectURL(file);
   updateHomepagePreview();
   setEditorMessage("Uploading image…", "pending");
-  try { const data = await uploadImage(file); $("articleImage").value = data.path; updateHomepagePreview(); scheduleAutosave(); setEditorMessage("Image uploaded and ready.", "success"); }
-  catch (e) { setEditorMessage(e.message, "error"); }
+  try { const data = await uploadImage(file); if (uploadToken !== coverUploadToken) return; $("articleImage").value = data.path; updateHomepagePreview(); scheduleAutosave(); setEditorMessage("Image uploaded and ready.", "success"); }
+  catch (e) { if (uploadToken === coverUploadToken) setEditorMessage(e.message, "error"); }
 };
 $("profileImageFile").onchange = async () => {
   const file = $("profileImageFile").files?.[0]; if (!file) return;
+  const uploadToken = ++profileUploadToken;
   if (localProfilePreviewUrl) URL.revokeObjectURL(localProfilePreviewUrl);
   localProfilePreviewUrl = URL.createObjectURL(file);
   updateHomepagePreview();
   setEditorMessage("Uploading profile photo…", "pending");
-  try { const data = await uploadImage(file); $("profileImage").value = data.path; updateHomepagePreview(); scheduleAutosave(); setEditorMessage("Profile photo uploaded.", "success"); }
-  catch (e) { setEditorMessage(e.message, "error"); }
+  try { const data = await uploadImage(file); if (uploadToken !== profileUploadToken) return; $("profileImage").value = data.path; updateHomepagePreview(); scheduleAutosave(); setEditorMessage("Profile photo uploaded.", "success"); }
+  catch (e) { if (uploadToken === profileUploadToken) setEditorMessage(e.message, "error"); }
 };
+$("clearCoverImage").onclick = () => { coverUploadToken++; if (localCoverPreviewUrl) URL.revokeObjectURL(localCoverPreviewUrl); localCoverPreviewUrl=""; $("imageFile").value=""; $("articleImage").value=""; updateHomepagePreview(); scheduleAutosave(); setEditorMessage("Cover image removed from this story. The uploaded file remains in the newsroom library."); };
+$("clearProfileImage").onclick = () => { profileUploadToken++; if (localProfilePreviewUrl) URL.revokeObjectURL(localProfilePreviewUrl); localProfilePreviewUrl=""; $("profileImageFile").value=""; $("profileImage").value=""; updateHomepagePreview(); scheduleAutosave(); setEditorMessage("Profile photo removed from this story. The uploaded file remains in the newsroom library."); };
 
 // Check whether an existing admin session is valid.
 (async () => {
   try {
+    if (inviteTokenFromHash()) { showLogin(); showInviteForm(); return; }
     const data = await api("/api/dashboard");
-    showApp();
+    showApp(data.user);
 
     articles = Array.isArray(data.articles) ? data.articles : [];
     $("total").textContent = data.total ?? articles.length;

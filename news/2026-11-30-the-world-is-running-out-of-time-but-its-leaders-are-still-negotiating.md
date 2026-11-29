@@ -2,7 +2,7 @@
 title: "The World Is Running Out of Time, but Its Leaders Are Still Negotiating"
 date: 2026-11-30
 publishedAt: "2026-11-29T18:38:44.415Z"
-dateModified: "2026-11-29T18:43:17.640Z"
+dateModified: "2026-11-29T18:44:44.308Z"
 category: "Editorial"
 description: "Climate promises mean little without action, as the failure to reach a global agreement at COP31 exposes the widening gap between political commitments and the urgency of the climate crisis."
 image: "/images/news/20261129-c164026b.webp"
@@ -74,6 +74,8 @@ Every year of delay makes adaptation more expensive, environmental damage more d
 History will not judge international leaders by the number of climate conferences they attended or the declarations they signed. It will judge them by what changed because of their decisions.
 
 <br>
-<br>
-**The planet does not need more promises.** 
-**It needs action, and the time to deliver it is running out.**
+##### 
+
+##### **The planet does not need more promises.** 
+
+##### **It needs action, and the time to deliver it is running out.**

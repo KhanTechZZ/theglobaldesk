@@ -206,10 +206,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .composer-body .toastui-editor-md-container textarea{font-size:18px!important;line-height:1.7!important;padding:18px!important}
   .editor-actions{padding:10px;gap:8px}
   .editor-actions button{min-height:54px;font-size:16px}
-  #richEditor [aria-label="Insert image"]:not(button){font-size:16px!important}
-  #richEditor [aria-label="Insert image"]:not(button){position:fixed!important;left:12px!important;right:12px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;max-height:88dvh!important;overflow:auto!important;z-index:10000!important;padding:18px!important;border:1px solid #d9e3ed!important;border-radius:16px!important;background:#fff!important;box-shadow:0 18px 65px #132b4566!important}
-  #richEditor [aria-label="Insert image"] input{width:100%!important;min-height:52px!important;margin:7px 0 12px!important;padding:12px!important;border:1px solid #d1dce8!important;border-radius:10px!important;font-size:16px!important}
-  #richEditor [aria-label="Insert image"] button{min-height:50px!important;padding:10px 16px!important;border-radius:10px!important;font-size:16px!important}
+  [data-cms-image-popup]{font-size:16px!important;position:fixed!important;left:12px!important;right:12px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;max-height:88dvh!important;overflow:auto!important;z-index:10000!important;padding:18px!important;border:1px solid #d9e3ed!important;border-radius:16px!important;background:#fff!important;box-shadow:0 18px 65px #132b4566!important}
+  [data-cms-image-popup] input{width:100%!important;min-height:52px!important;margin:7px 0 12px!important;padding:12px!important;border:1px solid #d1dce8!important;border-radius:10px!important;font-size:16px!important}
+  [data-cms-image-popup] button{min-height:50px!important;padding:10px 16px!important;border-radius:10px!important;font-size:16px!important}
 }
 </style>
 </head>
@@ -521,10 +520,11 @@ async function uploadImage(file) {
 }
 
 function enhanceImageInsertDialog() {
-  const popup = [...document.querySelectorAll('#richEditor [aria-label="Insert image"]')].find(element => element.querySelector("#toastuiAltTextInput"));
+  const popup = [...document.querySelectorAll('[aria-label="Insert image"]')].find(element => element.querySelector("#toastuiAltTextInput"));
   const altInput = popup?.querySelector("#toastuiAltTextInput");
   if (!popup || !altInput || popup.dataset.cmsImageFields === "ready") return;
   popup.dataset.cmsImageFields = "ready";
+  popup.dataset.cmsImagePopup = "true";
   const altLabel = popup.querySelector('label[for="toastuiAltTextInput"]');
   if (altLabel) altLabel.textContent = "Alt text";
   altInput.placeholder = "Describe what is visible in the image";
@@ -573,7 +573,7 @@ try {
       toolbarItems: window.innerWidth <= 720 ? [["strike", "hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]] : [["heading", "bold", "italic", "strike"], ["hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]],
       hooks: { addImageBlobHook: async (blob, callback) => {
         try {
-          const imagePopup = [...document.querySelectorAll('#richEditor [aria-label="Insert image"]')].find(element => element.querySelector("#toastuiAltTextInput"));
+          const imagePopup = [...document.querySelectorAll('[aria-label="Insert image"]')].find(element => element.querySelector("#toastuiAltTextInput"));
           const altText = imagePopup?.querySelector("#toastuiAltTextInput")?.value.trim();
           const caption = imagePopup?.querySelector("#cmsInlineImageCaption")?.value.trim();
           const data = await uploadImage(blob);

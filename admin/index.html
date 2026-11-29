@@ -174,19 +174,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 /* Large writing canvas and direct formatting controls for touch screens. */
 @media(max-width:720px){
-  .mobile-format-controls{display:grid;grid-template-columns:repeat(3,minmax(72px,1fr));gap:8px;align-items:center;padding:10px;background:linear-gradient(135deg,#edf5ff,#f7faff);border-bottom:1px solid #dbe7f4}
+  .mobile-format-drawer{border-bottom:1px solid #dbe7f4;background:#f6f9fd}
+  .mobile-format-drawer>summary{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 14px;color:#21496d;font-size:15px;font-weight:750;list-style:none;cursor:pointer;touch-action:manipulation}
+  .mobile-format-drawer>summary::-webkit-details-marker{display:none}
+  .mobile-format-drawer>summary:after{content:"＋";margin-left:auto;color:#517397;font-size:20px}
+  .mobile-format-drawer[open]>summary:after{content:"−"}
+  .mobile-format-controls{display:grid;grid-template-columns:repeat(3,minmax(72px,1fr));gap:8px;align-items:center;padding:10px;background:linear-gradient(135deg,#edf5ff,#f7faff);border-top:1px solid #e3ebf3}
   .mobile-format-label{grid-column:1/-1;color:#48627d;font-size:13px;font-weight:750}
   .mobile-format-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px 10px;border:1px solid #cfdeed;border-radius:12px;background:#fff;color:#21496d;box-shadow:0 3px 8px #163d5c10;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .mobile-format-button strong{display:grid;place-items:center;min-width:29px;height:29px;border-radius:8px;background:#e8f1fb;color:#174a78;font-size:16px}
   .mobile-format-button span{font-size:14px;font-weight:700}
   .mobile-format-button:active,.mobile-format-button:focus-visible{outline:2px solid #80add4;outline-offset:1px;background:#edf6ff}
-  #editorBody .toastui-editor-defaultUI{height:68vh!important;min-height:420px}
-  #editorBody .toastui-editor-ww-container,#editorBody .toastui-editor-md-container{min-height:360px}
+  .mobile-caption-field{grid-column:1/-1;display:grid;gap:7px;color:#355c7e;font-size:14px;font-weight:750}
+  .mobile-caption-field input{width:100%;min-height:50px;font-size:16px!important;padding:11px 12px!important;border:1px solid #cbd9e7;border-radius:10px}
+  .desktop-inline-caption{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:12px;color:#536b82}
+  .desktop-inline-caption input{width:240px;min-height:36px}
+  #editorBody .toastui-editor-defaultUI{height:74dvh!important;min-height:520px}
+  #editorBody .toastui-editor-ww-container,#editorBody .toastui-editor-md-container{min-height:440px}
+  #editorBody:not(.tools-open) .toastui-editor-toolbar{display:none!important}
   #editorBody .toastui-editor-toolbar{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   #editorBody .toastui-editor-toolbar-group{flex:0 0 auto}
   #editorBody .toastui-editor-toolbar-icons{min-width:46px;min-height:46px}
 }
-@media(min-width:721px){.mobile-format-controls{display:none}}
+@media(min-width:721px){.mobile-format-drawer{display:none}.desktop-inline-caption{display:flex}}
+@media(max-width:720px){.desktop-inline-caption{display:none}}
 </style>
 </head>
 <body class="auth-view">
@@ -241,7 +252,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <label class="toggle-row" title="Show this story in the homepage headline ticker"><input type="checkbox" id="articleJustIn"><span><strong>Just In</strong></span></label>
         </div></details>
       </section>
-      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><div class="mobile-format-controls" role="group" aria-label="Text formatting"><span class="mobile-format-label">Format</span><button type="button" class="mobile-format-button" data-format-command="heading" aria-label="Apply a section heading"><strong>H2</strong><span>Heading</span></button><button type="button" class="mobile-format-button" data-format-command="bold" aria-label="Make selected text bold"><strong>B</strong><span>Bold</span></button><button type="button" class="mobile-format-button" data-format-command="italic" aria-label="Make selected text italic"><strong><em>I</em></strong><span>Italic</span></button></div><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
+      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><label class="desktop-inline-caption">Caption for next image<input id="inlineImageCaptionDesktop" maxlength="240" placeholder="Add caption before inserting image"></label><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><details class="mobile-format-drawer" id="mobileFormatDrawer"><summary>Text tools and image caption</summary><div class="mobile-format-controls" role="group" aria-label="Text formatting"><button type="button" class="mobile-format-button" data-format-command="heading" aria-label="Apply a section heading"><strong>H2</strong><span>Heading</span></button><button type="button" class="mobile-format-button" data-format-command="bold" aria-label="Make selected text bold"><strong>B</strong><span>Bold</span></button><button type="button" class="mobile-format-button" data-format-command="italic" aria-label="Make selected text italic"><strong><em>I</em></strong><span>Italic</span></button><label class="mobile-caption-field">Caption for next image<input id="inlineImageCaption" maxlength="240" placeholder="Add a caption before inserting an image"></label></div></details><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
       <aside class="composer-preview"><div class="preview-rail-title"><span>HOMEPAGE PREVIEW</span><span class="live-dot">● LIVE</span></div><article class="homepage-card-preview"><div class="homepage-card-image" id="homepagePreviewImage"><span>Cover image preview</span></div><div class="homepage-card-copy"><div class="homepage-card-kicker"><span id="homepagePreviewCategory">WORLD</span><span id="homepagePreviewJustIn" hidden>JUST IN</span></div><div class="homepage-preview-profile" id="homepagePreviewProfile" hidden><img id="homepagePreviewProfileImage" alt=""><span><strong id="homepagePreviewProfileName"></strong><small id="homepagePreviewProfileTitle"></small></span></div><h3 id="homepagePreviewTitle">Your headline will appear here</h3><p id="homepagePreviewSummary">Your short summary will appear here in the homepage news card.</p><div class="homepage-card-meta" id="homepagePreviewMeta">THE GLOBAL DESK · TODAY</div></div></article><button type="button" class="open-preview-link" id="previewArticle">Open article preview ↗</button>
         <section class="publish-checklist" aria-labelledby="publishChecklistTitle"><h3 id="publishChecklistTitle">Ready to publish?</h3><ul><li id="checkTitle"><span>Headline</span><strong>Needed</strong></li><li id="checkSummary"><span>Story summary</span><strong>Needed</strong></li><li id="checkDate"><span>Publish date</span><strong>Needed</strong></li><li id="checkBody"><span>Story text</span><strong>Needed</strong></li><li id="checkFormat" hidden><span>Explainer type</span><strong>Needed</strong></li><li id="checkImage"><span>Cover image</span><strong>Optional</strong></li><li id="checkAlt"><span>Image description</span><strong>Optional</strong></li></ul><p id="checklistStatus" class="publish-checklist__status">Complete the required items to publish.</p><p class="checklist-help">A clear headline and accurate summary help readers understand the story before they open it.</p></section>
       </aside>
@@ -305,6 +316,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             <th>Date</th>
             <th>Status</th>
             <th>Views</th>
+            <th>Story rating</th>
             <th>Manage</th>
           </tr>
         </thead>
@@ -347,6 +359,7 @@ let localProfilePreviewUrl = "";
 let coverUploadToken = 0;
 let profileUploadToken = 0;
 let richEditor = null;
+const inlineImageCaptions = new Map();
 const autosaveKey = "tgd-cms-writing-recovery-v1";
 let editorReady = false;
 let editorDirty = false;
@@ -395,7 +408,12 @@ function clearAutosave() {
 }
 
 function currentEditorBody() {
-  return richEditor ? richEditor.getMarkdown() : $("articleBody").value;
+  const markdown = richEditor ? richEditor.getMarkdown() : $("articleBody").value;
+  return String(markdown || "").replace(/(!\[[^\]]*\]\()([^\s)]+)(\))/g, (whole, start, imagePath, end) => {
+    const caption = inlineImageCaptions.get(imagePath);
+    if (!caption || /\s["'][^"']*["']\)$/.test(whole)) return whole;
+    return `${start}${imagePath} "${caption.replace(/["\\]/g, "\\$&")}"${end}`;
+  });
 }
 
 function collectAutosave() {
@@ -494,11 +512,18 @@ async function uploadImage(file) {
 try {
   if (window.toastui?.Editor) {
     richEditor = new toastui.Editor({
-      el: $("richEditor"), height: window.innerWidth <= 720 ? `${Math.max(420, Math.round(window.innerHeight * 0.68))}px` : "350px", initialEditType: "wysiwyg", previewStyle: "vertical",
+      el: $("richEditor"), height: window.innerWidth <= 720 ? `${Math.max(520, Math.round(window.innerHeight * 0.74))}px` : "350px", initialEditType: "wysiwyg", previewStyle: "vertical",
       usageStatistics: false, placeholder: "Write the story. Use headings to structure longer articles.",
       toolbarItems: window.innerWidth <= 720 ? [["strike", "hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]] : [["heading", "bold", "italic", "strike"], ["hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]],
       hooks: { addImageBlobHook: async (blob, callback) => {
-        try { const data = await uploadImage(blob); callback(data.path, blob.name || "Article image"); }
+        try {
+          const data = await uploadImage(blob);
+          const caption = $(window.innerWidth <= 720 ? "inlineImageCaption" : "inlineImageCaptionDesktop").value.trim();
+          if (caption) inlineImageCaptions.set(data.path, caption);
+          callback(data.path, blob.name || "Article image");
+          if (caption) $(window.innerWidth <= 720 ? "inlineImageCaption" : "inlineImageCaptionDesktop").value = "";
+          scheduleAutosave();
+        }
         catch (e) { alert(e.message); }
       } }
     });
@@ -512,9 +537,15 @@ document.querySelectorAll(".mobile-format-button").forEach((button) => {
   button.addEventListener("click", () => {
     if (!richEditor) return;
     const command = button.dataset.formatCommand;
+    richEditor.focus();
     if (command === "heading") richEditor.exec("heading", { level: 2 });
     else richEditor.exec(command);
+    onEditorChange();
   });
+});
+
+$("mobileFormatDrawer")?.addEventListener("toggle", event => {
+  $("editorBody").classList.toggle("tools-open", event.currentTarget.open);
 });
 
 async function api(url, options = {}) {
@@ -758,7 +789,7 @@ function render() {
   if (!filtered.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 5;
+    td.colSpan = 6;
     td.textContent = articles.length
       ? "No articles match your filters."
       : "No news articles found. Use Add News / Draft to create one.";
@@ -800,6 +831,12 @@ function render() {
     viewBadge.textContent = new Intl.NumberFormat("en").format(viewCount);
     viewsCell.append(viewBadge);
 
+    const ratingCell = document.createElement("td");
+    ratingCell.dataset.label = "Story rating";
+    const rating = storyRating(a);
+    ratingCell.textContent = `${rating} / 10`;
+    ratingCell.title = "Editorial completeness rating based on headline, summary, story length, and image details. It is not reader feedback.";
+
     const manage = document.createElement("td");
     manage.dataset.label = "Actions";
     const edit = document.createElement("a");
@@ -816,7 +853,7 @@ function render() {
     remove.onclick = () => deleteArticle(a);
     manage.append(edit, remove);
 
-    tr.append(title, date, statusCell, viewsCell, manage);
+    tr.append(title, date, statusCell, viewsCell, ratingCell, manage);
     $("rows").append(tr);
   }
 
@@ -826,6 +863,16 @@ function render() {
   }
   renderOverview();
   if ($("editorPanel").hidden) updateRestoreNotice();
+}
+
+function storyRating(article) {
+  const title = String(article.title || "").trim();
+  const summaryLength = Number(article.descriptionLength) || 0;
+  const words = Number(article.bodyWordCount) || 0;
+  return (title.length >= 28 ? 2 : title.length >= 12 ? 1 : 0) +
+    (summaryLength >= 70 ? 2 : summaryLength >= 35 ? 1 : 0) +
+    (words >= 600 ? 4 : words >= 350 ? 3 : words >= 180 ? 2 : words >= 80 ? 1 : 0) +
+    (article.hasImage ? 1 : 0) + (article.hasImageAlt ? 1 : 0);
 }
 
 async function deleteArticle(article) {
@@ -852,19 +899,22 @@ function renderOverview() {
   $("pulseDrafts").textContent = drafts.length;
   $("todayCount").textContent = publishedToday;
   const counts = new Map();
-  for (const article of publishedArticles) if (article.category) counts.set(article.category, (counts.get(article.category) || 0) + 1);
-  const ordered = [...counts.entries()].sort((a,b) => b[1]-a[1]).slice(0,6);
+  for (const article of publishedArticles) if (article.category) {
+    const stats = counts.get(article.category) || {count:0, rating:0};
+    stats.count++; stats.rating += storyRating(article); counts.set(article.category, stats);
+  }
+  const ordered = [...counts.entries()].sort((a,b) => b[1].count-a[1].count).slice(0,6);
   const bars = $("sectionBars");
   bars.replaceChildren();
   if (!ordered.length) { const note = document.createElement("span"); note.className="help"; note.textContent="No published stories yet. Drafts will appear here after publishing."; bars.append(note); return; }
-  const max = ordered[0][1];
-  for (const [name,count] of ordered) {
+  const max = ordered[0][1].count;
+  for (const [name,stats] of ordered) {
     const row=document.createElement("div"); row.className="section-bar-row";
     const caption=document.createElement("div"); caption.className="section-bar-caption";
     const label=document.createElement("span"); label.textContent=name;
-    const total=document.createElement("span"); total.textContent=count;
+    const total=document.createElement("span"); total.textContent=`${stats.count} · ★ ${(stats.rating/stats.count).toFixed(1)}`; total.title="Published stories · average editorial completeness rating out of 10";
     const track=document.createElement("div"); track.className="section-bar-track";
-    const fill=document.createElement("div"); fill.className="section-bar-fill"; fill.style.width=(count/max*100)+"%";
+    const fill=document.createElement("div"); fill.className="section-bar-fill"; fill.style.width=(stats.count/max*100)+"%";
     caption.append(label,total); track.append(fill); row.append(caption,track); bars.append(row);
   }
 }
@@ -1047,7 +1097,7 @@ $("editor").onsubmit = async event => {
     image: $("articleImage").value,
     imageAlt: $("articleImageAlt").value,
     imageCaption: $("articleImageCaption").value,
-    body: richEditor ? richEditor.getMarkdown() : $("articleBody").value,
+    body: currentEditorBody(),
     format: $("articleFormat").value,
     profileName: $("profileName").value,
     profileTitle: $("profileTitle").value,

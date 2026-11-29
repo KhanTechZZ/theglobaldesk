@@ -106,6 +106,13 @@ module.exports = function (eleventyConfig) {
   // Keep the existing news and static-page JSON-LD templates compatible.
   eleventyConfig.addFilter("jsonify", (value) => JSON.stringify(value ?? ""));
 
+  // Repair Markdown emphasis left inside raw HTML blocks and display inline
+  // image titles as editorial captions on the published article page.
+  eleventyConfig.addNunjucksFilter("renderArticleBody", (html) => String(html || "")
+    .replace(/<p>(<img\b(?=[^>]*\btitle="([^"]+)")[^>]*\/?\s*>)<\/p>/gi, (_match, image, caption) =>
+      `<figure class="gd-inline-figure">${image}<figcaption>${caption}</figcaption></figure>`)
+    .replace(/\*\*([^*\n][^\n]*?)\*\*/g, "<strong>$1</strong>"));
+
   // News published within the last 48 hours
   eleventyConfig.addFilter("isRecent", (dateObj) => {
     const d = new Date(dateObj);

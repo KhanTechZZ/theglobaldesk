@@ -77,6 +77,9 @@
     .gd-article-body a{color:#00205F;text-decoration:underline}
     .gd-article-body blockquote{border-left:4px solid #DFA321;padding:.5rem 1.2rem;margin:1.5rem 0;color:#555}
     .gd-article-body img{height:auto;margin:1.5rem auto}
+    .gd-article-body .gd-inline-figure{margin:1.6rem 0 2rem}
+    .gd-article-body .gd-inline-figure img{display:block;width:100%;margin:0 auto}
+    .gd-article-body .gd-inline-figure figcaption{margin-top:.55rem;padding-left:.8rem;border-left:2px solid #dfa321;color:#536174;font: .84rem/1.55 var(--gd-font,Arial,sans-serif)}
     .gd-article-body ul,.gd-article-body ol{padding-left:1.5rem;list-style:revert;margin:0 0 1.3em}
     .gd-article-body li{margin:.4em 0}
     .gd-article-back{display:inline-block;margin-top:2.5rem;color:#00205F;font-size:.85rem;font-weight:800}
@@ -581,12 +584,13 @@
       {% endif %}
 
       <div class="gd-article-meta">
-        <span class="gd-article-author-byline"><img src="{{ profileImage or '/favicon.png' }}" alt="{{ profileName or author or 'The Global Desk' }}" loading="lazy"><span><strong>{{ profileName or author or 'The Global Desk' }}</strong>{% if profileTitle %}<small>{{ profileTitle }}</small>{% endif %}</span></span>
+        {% set bylineName = profileName or author or 'The Global Desk' %}
+        <span class="gd-article-author-byline">{% if profileImage and bylineName != 'The Global Desk' %}<img src="{{ profileImage }}" alt="{{ bylineName }}" loading="lazy">{% endif %}<span><strong>By {{ bylineName }}</strong>{% if profileTitle %}<small>{{ profileTitle }}</small>{% endif %}</span></span>
         {% if date %}<time datetime="{{ (publishedAt or date) | isoDate }}" data-relative-time data-date-only="{% if not publishedAt %}true{% else %}false{% endif %}" data-relative-prefix="Published ">Published {{ (publishedAt or date) | relativeDate }}</time>{% endif %}
       </div>
 
       <div class="gd-article-body">
-        {{ content | safe }}
+        {{ content | renderArticleBody | safe }}
       </div>
     </article>
 

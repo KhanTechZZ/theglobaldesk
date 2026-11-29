@@ -132,7 +132,9 @@ function draftSummary(row) {
   const description = getField(frontmatter, "description");
   const image = getField(frontmatter, "image");
   const imageAlt = getField(frontmatter, "imageAlt");
-  return { path: `draft:${row.id}`, sha: "", slug: `draft-${row.id}`, title, searchTitleLength: `${title} | The Global Desk`.length, date: getField(frontmatter, "date"), category: getField(frontmatter, "category"), createdBy: getField(frontmatter, "createdBy"), justIn: getField(frontmatter, "justIn").toLowerCase() === "true", published: false, status: "Draft", views: 0, hasDescription: !!description.trim(), descriptionLength: description.length, hasImage: !!image.trim(), hasImageAlt: !!imageAlt.trim() };
+  const body = String(row.content).replace(/^---\s*\r?\n[\s\S]*?\r?\n---\s*\r?\n/, "");
+  const bodyWordCount = body.replace(/!?(?:\[[^\]]*\])\([^)]*\)/g, " ").replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
+  return { path: `draft:${row.id}`, sha: "", slug: `draft-${row.id}`, title, searchTitleLength: `${title} | The Global Desk`.length, date: getField(frontmatter, "date"), category: getField(frontmatter, "category"), createdBy: getField(frontmatter, "createdBy"), justIn: getField(frontmatter, "justIn").toLowerCase() === "true", published: false, status: "Draft", views: 0, hasDescription: !!description.trim(), descriptionLength: description.length, hasImage: !!image.trim(), hasImageAlt: !!imageAlt.trim(), bodyWordCount };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -248,6 +250,8 @@ export async function onRequestGet({ request, env }) {
         const description = getField(frontmatter, "description");
         const image = getField(frontmatter, "image");
         const imageAlt = getField(frontmatter, "imageAlt");
+        const articleBody = raw.replace(/^---\s*\r?\n[\s\S]*?\r?\n---\s*\r?\n/, "");
+        const bodyWordCount = articleBody.replace(/!?(?:\[[^\]]*\])\([^)]*\)/g, " ").replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
 
         return {
           path: file.path,
@@ -262,6 +266,7 @@ export async function onRequestGet({ request, env }) {
           descriptionLength: description.length,
           hasImage: !!image.trim(),
           hasImageAlt: !!imageAlt.trim(),
+          bodyWordCount,
           justIn: getField(frontmatter, "justIn").toLowerCase() === "true",
           published,
           status: published ? "Published" : "Draft"

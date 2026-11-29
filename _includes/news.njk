@@ -48,7 +48,8 @@
         {% if category %}<span class="category-label">{{ category | upper }}</span>{% endif %}
         <h1 class="article-title">{{ title }}</h1>
         <div class="article-meta">
-            <span class="author-byline gd-article-author-byline"><img src="{{ profileImage or '/favicon.png' }}" alt="{{ profileName or author or 'The Global Desk' }}" loading="lazy"><span><strong>{{ profileName or author or 'The Global Desk' }}</strong>{% if profileTitle %}<small>{{ profileTitle }}</small>{% endif %}</span></span>
+            {% set bylineName = profileName or author or 'The Global Desk' %}
+            <span class="author-byline gd-article-author-byline">{% if profileImage and bylineName != 'The Global Desk' %}<img src="{{ profileImage }}" alt="{{ bylineName }}" loading="lazy">{% endif %}<span><strong>By {{ bylineName }}</strong>{% if profileTitle %}<small>{{ profileTitle }}</small>{% endif %}</span></span>
             <span class="meta-divider">|</span>
             <time class="time-ago" datetime="{{ (publishedAt or date) | isoDate }}" data-relative-time data-date-only="{% if not publishedAt %}true{% else %}false{% endif %}">{{ (publishedAt or date) | relativeDate }}</time>
             <span class="meta-divider">|</span>
@@ -67,7 +68,7 @@
         <figure class="article-hero"><img src="{% if image[0] !== '/' and image.slice(0, 4) !== 'http' %}/{{ image }}{% else %}{{ image }}{% endif %}" alt="{{ imageAlt or title }}" class="article-image">{% if imageCaption %}<figcaption>{{ imageCaption }}</figcaption>{% endif %}</figure>
         {% endif %}
 
-        <div class="article-body">{{ content | safe }}</div>
+        <div class="article-body">{{ content | renderArticleBody | safe }}</div>
         <div class="article-footer"><a href="/" class="read-link">← Back to Homepage</a></div>
     </article>
 

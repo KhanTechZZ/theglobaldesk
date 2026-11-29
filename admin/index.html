@@ -172,6 +172,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .tablewrap td{font-size:13px!important}.tablewrap td:first-child strong{font-size:15px!important}.tablewrap td:last-child .cms-btn{min-height:43px;font-size:13px}
   .editor-account-card strong{font-size:15px}.editor-account-card span{font-size:13px}.account-status{font-size:12px}.editors-message{font-size:13px}.editor-account-list{max-height:50vh}
 }
+/* A roomy, labeled writing toolbar makes formatting easier on touch screens. */
+@media(max-width:720px){
+  #editorBody .toastui-editor-toolbar{display:flex;align-items:center;gap:5px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;padding:8px 9px;background:linear-gradient(180deg,#f7faff,#eef4fa);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  #editorBody .toastui-editor-toolbar-group{display:flex;align-items:center;flex:0 0 auto;gap:4px;margin:0 3px;padding-right:7px;border-right:1px solid #d9e3ee}
+  #editorBody .toastui-editor-toolbar-group:last-child{border-right:0}
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons{position:relative;flex:0 0 52px;width:52px;height:56px;min-width:52px;min-height:56px;padding:0 2px 17px;border:1px solid #dce6f0;border-radius:11px;background-color:#fff!important;background-position:center 5px;box-shadow:0 2px 5px #183b5b0b;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons:active{background-color:#eaf3fc!important;transform:translateY(1px)}
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons:focus-visible{outline:3px solid #8db9e2;outline-offset:1px}
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.heading{flex-basis:74px;width:74px;min-width:74px}
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.heading:after,
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.bold:after,
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.italic:after{position:absolute;right:2px;bottom:3px;left:2px;color:#39536d;font:700 10px/13px Inter,Arial,sans-serif;letter-spacing:.01em;text-align:center;white-space:nowrap;pointer-events:none}
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.heading:after{content:"Heading"}
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.bold:after{content:"Bold"}
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.italic:after{content:"Italic"}
+  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.active{border-color:#76a8d4;background-color:#e8f3fd!important;box-shadow:0 0 0 2px #d8eafa}
+}
 </style>
 </head>
 <body class="auth-view">

@@ -185,10 +185,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .mobile-format-button strong{display:grid;place-items:center;min-width:29px;height:29px;border-radius:8px;background:#e8f1fb;color:#174a78;font-size:16px}
   .mobile-format-button span{font-size:14px;font-weight:700}
   .mobile-format-button:active,.mobile-format-button:focus-visible{outline:2px solid #80add4;outline-offset:1px;background:#edf6ff}
-  .mobile-caption-field{grid-column:1/-1;display:grid;gap:7px;color:#355c7e;font-size:14px;font-weight:750}
-  .mobile-caption-field input{width:100%;min-height:50px;font-size:16px!important;padding:11px 12px!important;border:1px solid #cbd9e7;border-radius:10px}
-  .desktop-inline-caption{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:12px;color:#536b82}
-  .desktop-inline-caption input{width:240px;min-height:36px}
   #editorBody .toastui-editor-defaultUI{height:74dvh!important;min-height:520px}
   #editorBody .toastui-editor-ww-container,#editorBody .toastui-editor-md-container{min-height:440px}
   #editorBody:not(.tools-open) .toastui-editor-toolbar{display:none!important}
@@ -196,8 +192,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   #editorBody .toastui-editor-toolbar-group{flex:0 0 auto}
   #editorBody .toastui-editor-toolbar-icons{min-width:46px;min-height:46px}
 }
-@media(min-width:721px){.mobile-format-drawer{display:none}.desktop-inline-caption{display:flex}}
-@media(max-width:720px){.desktop-inline-caption{display:none}}
+@media(min-width:721px){.mobile-format-drawer{display:none}}
+@media(max-width:720px){
+  body{font-size:16px;line-height:1.55}
+  #editorPanel{padding:10px;margin:8px -4px 20px;border-radius:16px}
+  #editorPanel .editor-top h2{font-size:25px!important}
+  .mobile-composer-nav{top:54px;padding:6px}
+  .mobile-composer-tab{min-height:52px;font-size:16px}
+  .composer-body .body-heading{min-height:56px;padding:12px 14px}
+  #editorBody .body-heading strong{font-size:18px}
+  .composer-body .toastui-editor-ww-container{font-size:19px!important;line-height:1.75!important}
+  .composer-body .toastui-editor-ww-container .ProseMirror{padding:20px 18px!important;min-height:440px}
+  .composer-body .toastui-editor-md-container textarea{font-size:18px!important;line-height:1.7!important;padding:18px!important}
+  .editor-actions{padding:10px;gap:8px}
+  .editor-actions button{min-height:54px;font-size:16px}
+  #richEditor [aria-label="Insert image"]:not(button){font-size:16px!important}
+  #richEditor [aria-label="Insert image"]:not(button){position:fixed!important;left:12px!important;right:12px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;max-height:88dvh!important;overflow:auto!important;z-index:10000!important;padding:18px!important;border:1px solid #d9e3ed!important;border-radius:16px!important;background:#fff!important;box-shadow:0 18px 65px #132b4566!important}
+  #richEditor [aria-label="Insert image"] input{width:100%!important;min-height:52px!important;margin:7px 0 12px!important;padding:12px!important;border:1px solid #d1dce8!important;border-radius:10px!important;font-size:16px!important}
+  #richEditor [aria-label="Insert image"] button{min-height:50px!important;padding:10px 16px!important;border-radius:10px!important;font-size:16px!important}
+}
 </style>
 </head>
 <body class="auth-view">
@@ -252,7 +265,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <label class="toggle-row" title="Show this story in the homepage headline ticker"><input type="checkbox" id="articleJustIn"><span><strong>Just In</strong></span></label>
         </div></details>
       </section>
-      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><label class="desktop-inline-caption">Caption for next image<input id="inlineImageCaptionDesktop" maxlength="240" placeholder="Add caption before inserting image"></label><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><details class="mobile-format-drawer" id="mobileFormatDrawer"><summary>Text tools and image caption</summary><div class="mobile-format-controls" role="group" aria-label="Text formatting"><button type="button" class="mobile-format-button" data-format-command="heading" aria-label="Apply a section heading"><strong>H2</strong><span>Heading</span></button><button type="button" class="mobile-format-button" data-format-command="bold" aria-label="Make selected text bold"><strong>B</strong><span>Bold</span></button><button type="button" class="mobile-format-button" data-format-command="italic" aria-label="Make selected text italic"><strong><em>I</em></strong><span>Italic</span></button><label class="mobile-caption-field">Caption for next image<input id="inlineImageCaption" maxlength="240" placeholder="Add a caption before inserting an image"></label></div></details><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
+      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><details class="mobile-format-drawer" id="mobileFormatDrawer"><summary>Text tools</summary><div class="mobile-format-controls" role="group" aria-label="Text formatting"><button type="button" class="mobile-format-button" data-format-command="heading" aria-label="Apply a section heading"><strong>H2</strong><span>Heading</span></button><button type="button" class="mobile-format-button" data-format-command="bold" aria-label="Make selected text bold"><strong>B</strong><span>Bold</span></button><button type="button" class="mobile-format-button" data-format-command="italic" aria-label="Make selected text italic"><strong><em>I</em></strong><span>Italic</span></button></div></details><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
       <aside class="composer-preview"><div class="preview-rail-title"><span>HOMEPAGE PREVIEW</span><span class="live-dot">● LIVE</span></div><article class="homepage-card-preview"><div class="homepage-card-image" id="homepagePreviewImage"><span>Cover image preview</span></div><div class="homepage-card-copy"><div class="homepage-card-kicker"><span id="homepagePreviewCategory">WORLD</span><span id="homepagePreviewJustIn" hidden>JUST IN</span></div><div class="homepage-preview-profile" id="homepagePreviewProfile" hidden><img id="homepagePreviewProfileImage" alt=""><span><strong id="homepagePreviewProfileName"></strong><small id="homepagePreviewProfileTitle"></small></span></div><h3 id="homepagePreviewTitle">Your headline will appear here</h3><p id="homepagePreviewSummary">Your short summary will appear here in the homepage news card.</p><div class="homepage-card-meta" id="homepagePreviewMeta">THE GLOBAL DESK · TODAY</div></div></article><button type="button" class="open-preview-link" id="previewArticle">Open article preview ↗</button>
         <section class="publish-checklist" aria-labelledby="publishChecklistTitle"><h3 id="publishChecklistTitle">Ready to publish?</h3><ul><li id="checkTitle"><span>Headline</span><strong>Needed</strong></li><li id="checkSummary"><span>Story summary</span><strong>Needed</strong></li><li id="checkDate"><span>Publish date</span><strong>Needed</strong></li><li id="checkBody"><span>Story text</span><strong>Needed</strong></li><li id="checkFormat" hidden><span>Explainer type</span><strong>Needed</strong></li><li id="checkImage"><span>Cover image</span><strong>Optional</strong></li><li id="checkAlt"><span>Image description</span><strong>Optional</strong></li></ul><p id="checklistStatus" class="publish-checklist__status">Complete the required items to publish.</p><p class="checklist-help">A clear headline and accurate summary help readers understand the story before they open it.</p></section>
       </aside>
@@ -507,6 +520,49 @@ async function uploadImage(file) {
   return data;
 }
 
+function enhanceImageInsertDialog() {
+  const popup = [...document.querySelectorAll('#richEditor [aria-label="Insert image"]')].find(element => element.querySelector("#toastuiAltTextInput"));
+  const altInput = popup?.querySelector("#toastuiAltTextInput");
+  if (!popup || !altInput || popup.dataset.cmsImageFields === "ready") return;
+  popup.dataset.cmsImageFields = "ready";
+  const altLabel = popup.querySelector('label[for="toastuiAltTextInput"]');
+  if (altLabel) altLabel.textContent = "Alt text";
+  altInput.placeholder = "Describe what is visible in the image";
+  altInput.setAttribute("aria-label", "Image alt text");
+
+  const captionLabel = document.createElement("label");
+  captionLabel.htmlFor = "cmsInlineImageCaption";
+  captionLabel.textContent = "Caption / photo credit";
+  captionLabel.style.cssText = "display:block;margin-top:12px;font-weight:700";
+  const captionInput = document.createElement("input");
+  captionInput.id = "cmsInlineImageCaption";
+  captionInput.type = "text";
+  captionInput.maxLength = 240;
+  captionInput.placeholder = "Caption shown below the image";
+  captionInput.setAttribute("aria-label", "Image caption or photo credit");
+  altInput.insertAdjacentElement("afterend", captionLabel);
+  captionLabel.insertAdjacentElement("afterend", captionInput);
+
+  const ok = popup.querySelector(".toastui-editor-ok-button") || [...popup.querySelectorAll("button")].find(button => button.textContent.trim().toLowerCase() === "ok");
+  ok?.addEventListener("click", () => {
+    const urlInput = popup.querySelector("#toastuiImageUrlInput");
+    const imageUrl = urlInput?.value.trim();
+    const caption = captionInput.value.trim();
+    if (!imageUrl || !caption || window.getComputedStyle(urlInput.parentElement).display === "none") return;
+    window.setTimeout(() => {
+      const markdown = richEditor?.getMarkdown() || "";
+      const images = [...markdown.matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\)/g)];
+      const found = images.find(image => image[1] === imageUrl) || images[images.length - 1];
+      if (found) {
+        inlineImageCaptions.set(found[1], caption);
+        scheduleAutosave();
+      }
+    }, 120);
+  }, {once:true});
+}
+
+new MutationObserver(enhanceImageInsertDialog).observe(document.body, {childList:true, subtree:true});
+
 // Rich editor is optional for sign-in. If the CDN or editor fails, the rest of
 // the dashboard still initializes and a plain article field remains available.
 try {
@@ -517,11 +573,12 @@ try {
       toolbarItems: window.innerWidth <= 720 ? [["strike", "hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]] : [["heading", "bold", "italic", "strike"], ["hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]],
       hooks: { addImageBlobHook: async (blob, callback) => {
         try {
+          const imagePopup = [...document.querySelectorAll('#richEditor [aria-label="Insert image"]')].find(element => element.querySelector("#toastuiAltTextInput"));
+          const altText = imagePopup?.querySelector("#toastuiAltTextInput")?.value.trim();
+          const caption = imagePopup?.querySelector("#cmsInlineImageCaption")?.value.trim();
           const data = await uploadImage(blob);
-          const caption = $(window.innerWidth <= 720 ? "inlineImageCaption" : "inlineImageCaptionDesktop").value.trim();
           if (caption) inlineImageCaptions.set(data.path, caption);
-          callback(data.path, blob.name || "Article image");
-          if (caption) $(window.innerWidth <= 720 ? "inlineImageCaption" : "inlineImageCaptionDesktop").value = "";
+          callback(data.path, altText || blob.name || "Article image");
           scheduleAutosave();
         }
         catch (e) { alert(e.message); }

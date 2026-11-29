@@ -129,7 +129,10 @@ async function ensureDraftStore(env) {
 function draftSummary(row) {
   const frontmatter = (String(row.content).match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
   const title = getField(frontmatter, "title") || "Untitled draft";
-  return { path: `draft:${row.id}`, sha: "", slug: `draft-${row.id}`, title, date: getField(frontmatter, "date"), category: getField(frontmatter, "category"), justIn: getField(frontmatter, "justIn").toLowerCase() === "true", published: false, status: "Draft", views: 0 };
+  const description = getField(frontmatter, "description");
+  const image = getField(frontmatter, "image");
+  const imageAlt = getField(frontmatter, "imageAlt");
+  return { path: `draft:${row.id}`, sha: "", slug: `draft-${row.id}`, title, searchTitleLength: `${title} | The Global Desk`.length, date: getField(frontmatter, "date"), category: getField(frontmatter, "category"), justIn: getField(frontmatter, "justIn").toLowerCase() === "true", published: false, status: "Draft", views: 0, hasDescription: !!description.trim(), descriptionLength: description.length, hasImage: !!image.trim(), hasImageAlt: !!imageAlt.trim() };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -235,14 +238,22 @@ export async function onRequestGet({ request, env }) {
         const publishedValue = getField(frontmatter, "published").toLowerCase();
         const published = ["true", "yes", "1"].includes(publishedValue);
         const date = getField(frontmatter, "date") || (dateMatch ? dateMatch[0] : "");
+        const description = getField(frontmatter, "description");
+        const image = getField(frontmatter, "image");
+        const imageAlt = getField(frontmatter, "imageAlt");
 
         return {
           path: file.path,
           sha: file.sha,
           slug,
           title,
+          searchTitleLength: `${title} | The Global Desk`.length,
           date,
           category: getField(frontmatter, "category"),
+          hasDescription: !!description.trim(),
+          descriptionLength: description.length,
+          hasImage: !!image.trim(),
+          hasImageAlt: !!imageAlt.trim(),
           justIn: getField(frontmatter, "justIn").toLowerCase() === "true",
           published,
           status: published ? "Published" : "Draft"
@@ -253,8 +264,13 @@ export async function onRequestGet({ request, env }) {
           sha: file.sha,
           slug,
           title: fallbackTitle,
+          searchTitleLength: `${fallbackTitle} | The Global Desk`.length,
           date: dateMatch ? dateMatch[0] : "",
           category: "",
+          hasDescription: false,
+          descriptionLength: 0,
+          hasImage: false,
+          hasImageAlt: false,
           published: false,
           status: "Unknown"
         };

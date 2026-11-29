@@ -100,6 +100,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:420px){.dashboard-top{align-items:flex-start;flex-direction:column;gap:10px}.dashboard-actions{align-self:stretch}.dashboard-actions .new-story{flex:1}.stats .card{font-size:9px;padding:9px}.stats .stat{font-size:22px}.news-heading p{max-width:205px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
+<style>
+[hidden]{display:none!important}#deleteCurrentArticle[hidden]{display:none!important}
+.stats{grid-template-columns:repeat(7,minmax(0,1fr))}.stats .card:nth-child(6){--card-tint:#e7f7f5}.stats .card:nth-child(7){--card-tint:#fff0e4}
+.overview-grid{grid-template-columns:minmax(0,1.2fr) minmax(215px,.75fr) minmax(235px,.9fr)}
+.profile-fields{padding:12px!important;border:1px solid #d8d9fa!important;border-left:4px solid #7764c5!important;border-radius:10px!important;background:linear-gradient(135deg,#f0f4ff 0%,#f8f0ff 100%)!important;box-shadow:0 4px 14px #5446a00d}.profile-fields-heading{padding:8px 9px;border-radius:7px;background:#fff9; color:#4d4389}.profile-fields-heading strong{font-size:12px}.profile-fields .help{color:#71699a}.profile-fields>label{color:#514b7c!important}.profile-fields input{border-color:#dfdcf3!important;background:#fff!important}
+.seo-health{background:linear-gradient(145deg,#fff,#f7faff)}.seo-health-badge{padding:5px 8px;border-radius:99px;background:#e8f6ed;color:#24734b;font-size:9px;font-weight:800;white-space:nowrap}.seo-health-badge.has-issues{background:#fff0e3;color:#9a5d17}.seo-health-score{display:flex;align-items:baseline;gap:6px;padding:5px 0 9px;color:#6f7e91;font-size:10px}.seo-health-score strong{font-size:25px;color:#264a70}.seo-health-row{display:flex;justify-content:space-between;gap:9px;padding:7px 0;border-top:1px solid #edf1f5;color:#65758a;font-size:10px}.seo-health-row strong{color:#283f58}.seo-health-note{margin:7px 0 0;color:#8995a5;font-size:9px;line-height:1.45}
+.article-view-count{display:inline-flex;justify-content:center;min-width:40px;padding:5px 8px;border-radius:7px;background:#eef4ff;color:#355b8b;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}.article-seo-badge{display:inline-flex;padding:5px 8px;border-radius:99px;font-size:9px;font-weight:800}.article-seo-badge.seo-ready{background:#e8f6ed;color:#23744b}.article-seo-badge.needs-work{background:#fff1e4;color:#965817}.article-seo-badge.seo-draft{background:#f0eff7;color:#6f6687}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.overview-grid{grid-template-columns:minmax(0,1fr) minmax(230px,.8fr)}.seo-health{grid-column:1/-1}}
+@media(max-width:720px){.overview-grid{grid-template-columns:1fr}.seo-health{grid-column:auto}.tablewrap td:nth-child(4),.tablewrap td:nth-child(5){min-height:33px}.tablewrap tr{grid-template-columns:1fr 1fr}.tablewrap td:first-child,.tablewrap td:last-child{grid-column:1/-1}.tablewrap td:first-child{display:block}.tablewrap td:last-child{display:flex}}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body class="auth-view">
 
@@ -173,9 +184,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <div class="stat" id="drafts">—</div>
     </div>
     <div class="card justin-stat-card" data-dashboard-filter="just-in" role="button" tabindex="0" aria-label="Show Just In articles"><span>Just In</span><div class="stat" id="justInCount">0</div><small>Live ticker stories</small></div>
+    <div class="card today-stat-card" data-dashboard-filter="today" role="button" tabindex="0" aria-label="Show stories published today"><span>Published today</span><div class="stat" id="publishedTodayCount">0</div><small>Dhaka time</small></div>
+    <div class="card seo-stat-card" data-dashboard-filter="seo" role="button" tabindex="0" aria-label="Show stories needing SEO attention"><span>SEO checks</span><div class="stat" id="seoIssueCount">0</div><small>Stories to review</small></div>
   </div>
 
-  <section class="overview-grid"><div class="panel section-panel"><div class="panel-heading"><div><h2>Section activity</h2><p class="muted">Published stories by section</p></div><span class="period-label">ALL TIME</span></div><div id="sectionBars" class="section-bars"></div></div><div class="panel desk-pulse"><div class="panel-heading"><div><h2>Desk pulse</h2><p class="muted">A quick editorial snapshot</p></div><span class="pulse-indicator">● LIVE</span></div><div class="pulse-row"><span>Published today</span><strong id="todayCount">0</strong></div><div class="pulse-row"><span>Drafts to finish</span><strong id="pulseDrafts">0</strong></div><div class="pulse-row"><span>Just In ticker</span><strong id="pulseJustIn">0 active</strong></div><button type="button" class="text-action" id="openDrafts">Review drafts →</button></div></section>
+  <section class="overview-grid"><div class="panel section-panel"><div class="panel-heading"><div><h2>Section activity</h2><p class="muted">Published stories by section</p></div><span class="period-label">ALL TIME</span></div><div id="sectionBars" class="section-bars"></div></div><div class="panel desk-pulse"><div class="panel-heading"><div><h2>Desk pulse</h2><p class="muted">A quick editorial snapshot</p></div><span class="pulse-indicator">● LIVE</span></div><div class="pulse-row"><span>Published today</span><strong id="todayCount">0</strong></div><div class="pulse-row"><span>Drafts to finish</span><strong id="pulseDrafts">0</strong></div><div class="pulse-row"><span>Just In ticker</span><strong id="pulseJustIn">0 active</strong></div><button type="button" class="text-action" id="openDrafts">Review drafts →</button></div><div class="panel seo-health"><div class="panel-heading"><div><h2>SEO health</h2><p class="muted">Newsroom metadata checks</p></div><span id="seoHealthBadge" class="seo-health-badge">Checking</span></div><div class="seo-health-score"><strong id="seoReadyCount">0</strong><span>stories ready</span></div><div class="seo-health-row"><span>Long search titles</span><strong id="seoLongTitle">0</strong></div><div class="seo-health-row"><span>Missing search descriptions</span><strong id="seoMissingDescription">0</strong></div><div class="seo-health-row"><span>Long descriptions</span><strong id="seoLongDescription">0</strong></div><div class="seo-health-row"><span>Images missing alt text</span><strong id="seoMissingAlt">0</strong></div><button type="button" class="text-action" id="openSeoIssues">Review SEO stories →</button><p class="seo-health-note">Length checks are guidelines; Google indexing and rankings are not measured here.</p></div></section>
 
   <section class="panel" id="newsManagement">
     <div class="news-heading"><div><h2>Newsroom stories</h2>
@@ -197,7 +210,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <option value="Draft">Draft</option>
       </select>
       <select id="categoryFilter" aria-label="Filter by section"><option value="all">All sections</option></select>
-      <select id="sortOrder" aria-label="Sort stories"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select>
+      <select id="sortOrder" aria-label="Sort stories"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="views">Most viewed</option><option value="title">Title A–Z</option></select>
       <button id="clearFilters" type="button" class="quiet-action">Clear filters</button>
     </div>
 
@@ -210,6 +223,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             <th>Article</th>
             <th>Date</th>
             <th>Status</th>
+            <th>Views</th>
+            <th>SEO</th>
             <th>Manage</th>
           </tr>
         </thead>
@@ -563,6 +578,10 @@ function setComposerStep(step) {
   });
 }
 
+function articleNeedsSeo(article) {
+  return Number(article.searchTitleLength) > 60 || !article.hasDescription || Number(article.descriptionLength) > 160 || (article.hasImage && !article.hasImageAlt);
+}
+
 function render() {
   const q = $("search").value.trim().toLowerCase();
   const from = $("from").value;
@@ -570,6 +589,7 @@ function render() {
   const wantedStatus = $("statusFilter").value;
   const wantedCategory = $("categoryFilter").value;
   const quickFilter = $("newsManagement").dataset.quickFilter || "";
+  const todayDhaka = dhakaDateValue();
 
   const filtered = articles.filter(a => {
     const title = String(a.title || "").toLowerCase();
@@ -582,11 +602,15 @@ function render() {
       (!to || (d && d <= to)) &&
       (wantedStatus === "all" || status === wantedStatus) &&
       (wantedCategory === "all" || a.category === wantedCategory) &&
-      (quickFilter !== "just-in" || (!!a.justIn && status === "Published"));
+      (quickFilter !== "just-in" || (!!a.justIn && status === "Published")) &&
+      (quickFilter !== "today" || (a.published && dateValue(a.date) === todayDhaka)) &&
+      (quickFilter !== "seo" || (a.published && articleNeedsSeo(a)));
   });
   const sort = $("sortOrder").value;
   filtered.sort((a, b) => sort === "title"
     ? String(a.title || "").localeCompare(String(b.title || ""))
+    : sort === "views"
+      ? (Number(b.views) || 0) - (Number(a.views) || 0)
     : sort === "oldest"
       ? dateValue(a.date).localeCompare(dateValue(b.date))
       : dateValue(b.date).localeCompare(dateValue(a.date)));
@@ -597,7 +621,7 @@ function render() {
   if (!filtered.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 4;
+    td.colSpan = 6;
     td.textContent = articles.length
       ? "No articles match your filters."
       : "No news articles found. Use Add News / Draft to create one.";
@@ -630,6 +654,22 @@ function render() {
     badge.textContent = statusText;
     statusCell.append(badge);
 
+    const viewsCell = document.createElement("td");
+    viewsCell.dataset.label = "Views";
+    const viewCount = Number(a.views) || 0;
+    viewsCell.setAttribute("aria-label", `${viewCount} article views`);
+    const viewBadge = document.createElement("span");
+    viewBadge.className = "article-view-count";
+    viewBadge.textContent = new Intl.NumberFormat("en").format(viewCount);
+    viewsCell.append(viewBadge);
+
+    const seoCell = document.createElement("td");
+    seoCell.dataset.label = "SEO";
+    const seoBadge = document.createElement("span");
+    seoBadge.className = "article-seo-badge " + (a.published ? (articleNeedsSeo(a) ? "needs-work" : "seo-ready") : "seo-draft");
+    seoBadge.textContent = a.published ? (articleNeedsSeo(a) ? "Review" : "Ready") : "Draft";
+    seoCell.append(seoBadge);
+
     const manage = document.createElement("td");
     manage.dataset.label = "Actions";
     const edit = document.createElement("a");
@@ -644,7 +684,7 @@ function render() {
     remove.onclick = () => deleteArticle(a);
     manage.append(edit, remove);
 
-    tr.append(title, date, statusCell, manage);
+    tr.append(title, date, statusCell, viewsCell, seoCell, manage);
     $("rows").append(tr);
   }
 
@@ -673,10 +713,25 @@ function renderOverview() {
   const justInArticles = publishedArticles.filter(article => article.justIn);
   const drafts = articles.filter(article => !article.published);
   const localDate = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const publishedToday = publishedArticles.filter(article => dateValue(article.date) === localDate).length;
+  const seoIssues = publishedArticles.filter(articleNeedsSeo);
+  const longTitles = publishedArticles.filter(article => Number(article.searchTitleLength) > 60).length;
+  const missingDescriptions = publishedArticles.filter(article => !article.hasDescription).length;
+  const longDescriptions = publishedArticles.filter(article => article.hasDescription && Number(article.descriptionLength) > 160).length;
+  const missingAlt = publishedArticles.filter(article => article.hasImage && !article.hasImageAlt).length;
+  $("publishedTodayCount").textContent = publishedToday;
+  $("seoIssueCount").textContent = seoIssues.length;
+  $("seoReadyCount").textContent = publishedArticles.length - seoIssues.length;
+  $("seoLongTitle").textContent = longTitles;
+  $("seoMissingDescription").textContent = missingDescriptions;
+  $("seoLongDescription").textContent = longDescriptions;
+  $("seoMissingAlt").textContent = missingAlt;
+  $("seoHealthBadge").textContent = seoIssues.length ? `${seoIssues.length} to review` : "Looking good";
+  $("seoHealthBadge").classList.toggle("has-issues", seoIssues.length > 0);
   $("justInCount").textContent = justInArticles.length;
   $("pulseJustIn").textContent = justInArticles.length + " active";
   $("pulseDrafts").textContent = drafts.length;
-  $("todayCount").textContent = publishedArticles.filter(article => dateValue(article.date) === localDate).length;
+  $("todayCount").textContent = publishedToday;
   const counts = new Map();
   for (const article of publishedArticles) if (article.category) counts.set(article.category, (counts.get(article.category) || 0) + 1);
   const ordered = [...counts.entries()].sort((a,b) => b[1]-a[1]).slice(0,6);
@@ -848,7 +903,7 @@ document.querySelectorAll("[data-dashboard-filter]").forEach(card => {
     const filter = card.dataset.dashboardFilter;
     $("search").value = ""; $("from").value = ""; $("to").value = ""; $("categoryFilter").value = "all";
     $("sortOrder").value = "newest";
-    $("newsManagement").dataset.quickFilter = filter === "just-in" ? "just-in" : "";
+    $("newsManagement").dataset.quickFilter = ["just-in", "today", "seo"].includes(filter) ? filter : "";
     $("statusFilter").value = ["Published", "Draft"].includes(filter) ? filter : "all";
     render();
     $("newsManagement").scrollIntoView({behavior:"smooth",block:"start"});
@@ -856,6 +911,7 @@ document.querySelectorAll("[data-dashboard-filter]").forEach(card => {
   card.addEventListener("click", applyFilter);
   card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); applyFilter(); } });
 });
+$("openSeoIssues").onclick = () => document.querySelector('[data-dashboard-filter="seo"]').click();
 $("togglePassword").onclick = () => {
   const visible = $("password").type === "password";
   $("password").type = visible ? "text" : "password";

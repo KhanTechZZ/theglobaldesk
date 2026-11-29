@@ -172,23 +172,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .tablewrap td{font-size:13px!important}.tablewrap td:first-child strong{font-size:15px!important}.tablewrap td:last-child .cms-btn{min-height:43px;font-size:13px}
   .editor-account-card strong{font-size:15px}.editor-account-card span{font-size:13px}.account-status{font-size:12px}.editors-message{font-size:13px}.editor-account-list{max-height:50vh}
 }
-/* A roomy, labeled writing toolbar makes formatting easier on touch screens. */
+/* Large writing canvas and direct formatting controls for touch screens. */
 @media(max-width:720px){
-  #editorBody .toastui-editor-toolbar{display:flex;align-items:center;gap:5px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;padding:8px 9px;background:linear-gradient(180deg,#f7faff,#eef4fa);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-  #editorBody .toastui-editor-toolbar-group{display:flex;align-items:center;flex:0 0 auto;gap:4px;margin:0 3px;padding-right:7px;border-right:1px solid #d9e3ee}
-  #editorBody .toastui-editor-toolbar-group:last-child{border-right:0}
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons{position:relative;flex:0 0 52px;width:52px;height:56px;min-width:52px;min-height:56px;padding:0 2px 17px;border:1px solid #dce6f0;border-radius:11px;background-color:#fff!important;background-position:center 5px;box-shadow:0 2px 5px #183b5b0b;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons:active{background-color:#eaf3fc!important;transform:translateY(1px)}
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons:focus-visible{outline:3px solid #8db9e2;outline-offset:1px}
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.heading{flex-basis:74px;width:74px;min-width:74px}
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.heading:after,
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.bold:after,
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.italic:after{position:absolute;right:2px;bottom:3px;left:2px;color:#39536d;font:700 10px/13px Inter,Arial,sans-serif;letter-spacing:.01em;text-align:center;white-space:nowrap;pointer-events:none}
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.heading:after{content:"Heading"}
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.bold:after{content:"Bold"}
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.italic:after{content:"Italic"}
-  #editorBody .toastui-editor-toolbar button.toastui-editor-toolbar-icons.active{border-color:#76a8d4;background-color:#e8f3fd!important;box-shadow:0 0 0 2px #d8eafa}
+  .mobile-format-controls{display:grid;grid-template-columns:repeat(3,minmax(72px,1fr));gap:8px;align-items:center;padding:10px;background:linear-gradient(135deg,#edf5ff,#f7faff);border-bottom:1px solid #dbe7f4}
+  .mobile-format-label{grid-column:1/-1;color:#48627d;font-size:13px;font-weight:750}
+  .mobile-format-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px 10px;border:1px solid #cfdeed;border-radius:12px;background:#fff;color:#21496d;box-shadow:0 3px 8px #163d5c10;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .mobile-format-button strong{display:grid;place-items:center;min-width:29px;height:29px;border-radius:8px;background:#e8f1fb;color:#174a78;font-size:16px}
+  .mobile-format-button span{font-size:14px;font-weight:700}
+  .mobile-format-button:active,.mobile-format-button:focus-visible{outline:2px solid #80add4;outline-offset:1px;background:#edf6ff}
+  #editorBody .toastui-editor-defaultUI{height:68vh!important;min-height:420px}
+  #editorBody .toastui-editor-ww-container,#editorBody .toastui-editor-md-container{min-height:360px}
+  #editorBody .toastui-editor-toolbar{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  #editorBody .toastui-editor-toolbar-group{flex:0 0 auto}
+  #editorBody .toastui-editor-toolbar-icons{min-width:46px;min-height:46px}
 }
+@media(min-width:721px){.mobile-format-controls{display:none}}
 </style>
 </head>
 <body class="auth-view">
@@ -243,7 +241,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <label class="toggle-row" title="Show this story in the homepage headline ticker"><input type="checkbox" id="articleJustIn"><span><strong>Just In</strong></span></label>
         </div></details>
       </section>
-      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
+      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><div class="mobile-format-controls" role="group" aria-label="Text formatting"><span class="mobile-format-label">Format</span><button type="button" class="mobile-format-button" data-format-command="heading" aria-label="Apply a section heading"><strong>H2</strong><span>Heading</span></button><button type="button" class="mobile-format-button" data-format-command="bold" aria-label="Make selected text bold"><strong>B</strong><span>Bold</span></button><button type="button" class="mobile-format-button" data-format-command="italic" aria-label="Make selected text italic"><strong><em>I</em></strong><span>Italic</span></button></div><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
       <aside class="composer-preview"><div class="preview-rail-title"><span>HOMEPAGE PREVIEW</span><span class="live-dot">● LIVE</span></div><article class="homepage-card-preview"><div class="homepage-card-image" id="homepagePreviewImage"><span>Cover image preview</span></div><div class="homepage-card-copy"><div class="homepage-card-kicker"><span id="homepagePreviewCategory">WORLD</span><span id="homepagePreviewJustIn" hidden>JUST IN</span></div><div class="homepage-preview-profile" id="homepagePreviewProfile" hidden><img id="homepagePreviewProfileImage" alt=""><span><strong id="homepagePreviewProfileName"></strong><small id="homepagePreviewProfileTitle"></small></span></div><h3 id="homepagePreviewTitle">Your headline will appear here</h3><p id="homepagePreviewSummary">Your short summary will appear here in the homepage news card.</p><div class="homepage-card-meta" id="homepagePreviewMeta">THE GLOBAL DESK · TODAY</div></div></article><button type="button" class="open-preview-link" id="previewArticle">Open article preview ↗</button>
         <section class="seo-preview" aria-labelledby="seoPreviewHeading"><span class="seo-preview__label" id="seoPreviewHeading">SEARCH RESULT PREVIEW</span><span class="seo-preview__url" id="seoPreviewUrl">thegdesk.com › news › your-story</span><strong class="seo-preview__title" id="seoPreviewTitle">Your headline will appear here</strong><p class="seo-preview__description" id="seoPreviewDescription">Your summary will appear here as the search description.</p><div class="seo-preview__counts"><span id="seoTitleCount">Title · 0 / 60</span><span id="seoDescriptionCount">Description · 0 / 160</span></div></section>
         <section class="publish-checklist" aria-labelledby="publishChecklistTitle"><h3 id="publishChecklistTitle">Ready to publish?</h3><ul><li id="checkTitle"><span>Headline</span><strong>Needed</strong></li><li id="checkSummary"><span>Search description</span><strong>Needed</strong></li><li id="checkDate"><span>Publish date</span><strong>Needed</strong></li><li id="checkBody"><span>Story text</span><strong>Needed</strong></li><li id="checkFormat" hidden><span>Explainer type</span><strong>Needed</strong></li><li id="checkImage"><span>Cover image</span><strong>Optional</strong></li><li id="checkAlt"><span>Image description</span><strong>Optional</strong></li></ul><p id="checklistStatus" class="publish-checklist__status">Complete the required items to publish.</p><p class="checklist-help">A clear headline and accurate summary help readers understand the story before they open it.</p></section>
@@ -504,9 +502,9 @@ async function uploadImage(file) {
 try {
   if (window.toastui?.Editor) {
     richEditor = new toastui.Editor({
-      el: $("richEditor"), height: window.innerWidth <= 720 ? "285px" : "350px", initialEditType: "wysiwyg", previewStyle: "vertical",
+      el: $("richEditor"), height: window.innerWidth <= 720 ? `${Math.max(420, Math.round(window.innerHeight * 0.68))}px` : "350px", initialEditType: "wysiwyg", previewStyle: "vertical",
       usageStatistics: false, placeholder: "Write the story. Use headings to structure longer articles.",
-      toolbarItems: [["heading", "bold", "italic", "strike"], ["hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]],
+      toolbarItems: window.innerWidth <= 720 ? [["strike", "hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]] : [["heading", "bold", "italic", "strike"], ["hr", "quote"], ["ul", "ol", "task"], ["table", "link", "image"], ["code", "codeblock"]],
       hooks: { addImageBlobHook: async (blob, callback) => {
         try { const data = await uploadImage(blob); callback(data.path, blob.name || "Article image"); }
         catch (e) { alert(e.message); }
@@ -516,6 +514,16 @@ try {
 } catch (error) {
   console.error("Rich editor did not initialize:", error);
 }
+
+document.querySelectorAll(".mobile-format-button").forEach((button) => {
+  button.addEventListener("mousedown", (event) => event.preventDefault());
+  button.addEventListener("click", () => {
+    if (!richEditor) return;
+    const command = button.dataset.formatCommand;
+    if (command === "heading") richEditor.exec("heading", { level: 2 });
+    else richEditor.exec(command);
+  });
+});
 
 async function api(url, options = {}) {
   const controller = new AbortController();

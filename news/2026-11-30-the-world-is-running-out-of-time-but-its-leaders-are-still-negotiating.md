@@ -2,7 +2,7 @@
 title: "The World Is Running Out of Time, but Its Leaders Are Still Negotiating"
 date: 2026-11-30
 publishedAt: "2026-11-29T18:38:44.415Z"
-dateModified: "2026-11-29T18:38:44.415Z"
+dateModified: "2026-11-29T18:41:30.366Z"
 category: "Editorial"
 description: "Climate promises mean little without action, as the failure to reach a global agreement at COP31 exposes the widening gap between political commitments and the urgency of the climate crisis."
 image: "/images/news/20261129-c164026b.webp"
@@ -27,6 +27,7 @@ The latest United Nations climate conference, COP31, held in Antalya, Türkiye, 
 <br>
 Although the conference produced agreements on several technical issues, including climate finance, adaptation and a just transition, the absence of a broader agreement raises serious questions about the ability of international diplomacy to match the urgency of the climate emergency.
 
+<br>
 **The problem is no longer a lack of promises. It is a lack of delivery.**
 
 For years, governments have announced ambitious environmental targets, signed international agreements and promised to accelerate the transition towards cleaner energy. But commitments on paper cannot protect a coastal community from rising seas, restore farmland destroyed by drought or rebuild homes lost to catastrophic flooding.
@@ -39,6 +40,7 @@ Countries that have contributed relatively little to historical greenhouse gas e
 <br>
 Bangladesh illustrates this challenge. Its low-lying geography, extensive river systems and densely populated coastal regions make climate adaptation a critical national priority. For millions of people, climate change is not an abstract international debate. It is a question of whether their homes, farmland and livelihoods will survive the next major disaster.
 
+<br>
 <br>
 Yet countries facing these risks cannot be expected to manage the crisis alone.
 
@@ -72,5 +74,5 @@ Every year of delay makes adaptation more expensive, environmental damage more d
 History will not judge international leaders by the number of climate conferences they attended or the declarations they signed. It will judge them by what changed because of their decisions.
 
 <br>
->  **"The planet does not need more promises.** 
+> **"The planet does not need more promises.**
 > **It needs action, and the time to deliver it is running out."**

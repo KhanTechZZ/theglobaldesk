@@ -158,6 +158,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .seo-review-items li{font-size:15px;line-height:1.55}.trend-suggestions{padding:14px}.seo-copy-card{padding:14px}
 }
 @media(max-width:390px){.quick-categories button{font-size:13px}.mobile-composer-tab{font-size:13px}.mobile-composer-tab .step-number{margin-right:3px}}
+@media(max-width:720px){
+  #login{margin:12px auto;border-radius:15px}#login .login-story{padding:22px!important}.login-logo-wrap{max-width:250px;margin-bottom:18px}
+  .login-story h2{font-size:29px!important}.login-story p{font-size:14px!important}.login-form-panel h2{font-size:29px!important}
+  .login-form-panel .password-label{font-size:14px}.login-form-panel #loginEmail,.login-form-panel .password-wrap input{height:50px;font-size:16px}
+  .login-form-panel #loginButton{height:50px;font-size:15px}.forgot-link{font-size:14px}.forgot-help{font-size:13px;line-height:1.55}
+  .stats .card{font-size:12px}.stats .stat{font-size:26px}.panel-heading h2{font-size:16px}.panel-heading .muted{font-size:13px}
+  .section-bar-caption{font-size:12px}.pulse-row,.seo-health-row{font-size:13px}.pulse-row strong,.seo-health-row strong{font-size:14px}.text-action{font-size:14px;min-height:42px}
+  .news-heading h2{font-size:19px}.news-heading p{font-size:14px}.toolbar input[type=search],.toolbar input[type=date],.toolbar select{min-height:48px;font-size:15px!important}
+  .tablewrap td{font-size:13px!important}.tablewrap td:first-child strong{font-size:15px!important}.tablewrap td:last-child .cms-btn{min-height:43px;font-size:13px}
+  .editor-account-card strong{font-size:15px}.editor-account-card span{font-size:13px}.account-status{font-size:12px}.editors-message{font-size:13px}.editor-account-list{max-height:50vh}
+}
 </style>
 </head>
 <body class="auth-view">
@@ -1184,7 +1195,10 @@ function makeDescriptionSuggestion(bodyText) {
 let seoCopySuggestions={title:"",description:""};
 function updateSeoCopySuggestions(title,bodyText) {
   const headlineLimit=Math.max(32,60-" | The Global Desk".length);
-  const titleCandidate=title ? (title.length>headlineLimit ? fitText(title,headlineLimit) : title) : fitText((String(bodyText||"").match(/[^.!?]+[.!?]?/)||[""])[0],headlineLimit);
+  const bodyLead=(String(bodyText||"").match(/[^.!?]+[.!?]?/)||[""])[0];
+  const titleTerms=new Set(reviewWords(title).filter(word=>!seoStopWords.has(word)));
+  const needsHeadlineHelp=!title || title.length>headlineLimit || titleTerms.size<2;
+  const titleCandidate=needsHeadlineHelp ? fitText(bodyLead,headlineLimit) : title;
   const descriptionCandidate=makeDescriptionSuggestion(bodyText);
   seoCopySuggestions={title:titleCandidate,description:descriptionCandidate};
   $("seoTitleSuggestion").textContent=titleCandidate||"Add a headline and story text to prepare an accurate option.";

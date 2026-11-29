@@ -192,7 +192,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <h2>Sign in</h2>
   <p class="muted">Enter your newsroom password.</p>
   <form id="loginForm">
-    <label class="password-label" for="loginEmail">Email or admin</label><input id="loginEmail" type="text" placeholder="Type admin or enter your editor email" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label class="password-label" for="loginEmail">Email or admin</label><input id="loginEmail" type="text" placeholder="Type admin or enter your editor email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
     <label class="password-label" for="password">Password</label><div class="password-wrap"><input id="password" type="password"
       placeholder="Enter your password" required
       autocomplete="current-password"><button type="button" class="eye-toggle" id="togglePassword" aria-label="Show password" title="Show password"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg id="eyeOffIcon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"/></svg></button></div>
@@ -1207,7 +1207,7 @@ function assessStoryQuality(bodyText){
   const varied=!substantive.length||unique.size/Math.max(1,substantive.length)>=.28;
   return {words,substantive,unique,sentences,ready:words.length>=30&&unique.size>=12&&sentences.length>=2&&varied,complete:words.length>=80&&unique.size>=24&&sentences.length>=3&&varied};
 }
-function headlineIsGeneric(title){const terms=reviewWords(title).filter(word=>!seoStopWords.has(word));return terms.length<2||terms.some(word=>genericHeadlineTerms.has(word));}
+function headlineIsGeneric(title){const terms=reviewWords(title).filter(word=>!seoStopWords.has(word));return terms.length<2||terms.every(word=>genericHeadlineTerms.has(word))||terms.some(word=>["xyz","test","example","sample","untitled","lorem","ipsum","placeholder"].includes(word));}
 let seoCopySuggestions={title:"",description:""};
 function makeDescriptionSuggestion(title,bodyText,topics=[]){
   const quality=assessStoryQuality(bodyText);if(!quality.ready)return "";
@@ -1246,7 +1246,7 @@ function renderTrendSuggestions(title,description,bodyText){
   const target=$("trendSuggestionList");target.replaceChildren();const quality=assessStoryQuality(bodyText),allText=(title+" "+description+" "+bodyText).toLowerCase();
   if(!quality.ready){const empty=document.createElement("div");empty.className="trend-suggestion-empty";empty.textContent="Add a complete factual story before worldwide search-interest matches are shown. Repeated or placeholder copy cannot produce reliable topic matches.";target.append(empty);return;}
   const titleWords=new Set(reviewWords(title)),descriptionWords=new Set(reviewWords(description)),bodyWords=new Set(reviewWords(bodyText));
-  const matches=searchTrendTopics.map(topic=>{const term=String(topic.title||"").trim(),words=[...new Set(reviewWords(term).filter(word=>!seoStopWords.has(word)))];if(!term||words.length<2||words.some(word=>genericHeadlineTerms.has(word)))return null;
+  const matches=searchTrendTopics.map(topic=>{const term=String(topic.title||"").trim(),words=[...new Set(reviewWords(term).filter(word=>!seoStopWords.has(word)))];if(!term||words.length<2||headlineIsGeneric(term))return null;
     const inCopy=bodyText.toLowerCase().includes(term.toLowerCase())||description.toLowerCase().includes(term.toLowerCase()),bodyHits=words.filter(word=>bodyWords.has(word)).length,titleHits=words.filter(word=>titleWords.has(word)).length,summaryHits=words.filter(word=>descriptionWords.has(word)).length;
     if(!(inCopy||(bodyHits===words.length&&(titleHits||summaryHits))))return null;
     const evidence=bodyText.split(/(?<=[.!?])\s+/).find(sentence=>sentence.toLowerCase().includes(term.toLowerCase()))||"";let titleSuggestion="";

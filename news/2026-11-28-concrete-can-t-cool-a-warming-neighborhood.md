@@ -2,7 +2,7 @@
 title: "Concrete Can’t Cool a Warming Neighborhood"
 date: 2026-11-28
 publishedAt: "2026-11-28T10:17:59.187Z"
-dateModified: "2026-11-28T11:05:57.745Z"
+dateModified: "2026-11-29T18:05:22.779Z"
 category: "Editorial"
 description: "Unchecked concrete development and shrinking green spaces are turning neighborhoods into dangerous heat traps. Reversing rising temperatures and health risks requires prioritizing trees, cool roofs, and sustainable urban planning over gray infrastructure."
 image: "/images/news/20261128-a8122764.jpg"
@@ -11,7 +11,8 @@ imageCaption: "Dense concrete and heat-trapping asphalt surround a lone tree, il
 author: "The Global Desk"
 profileName: "M. Zikrullah"
 profileTitle: "CEO The Global Desk"
-profileImage: "/images/news/20261128-2229bcf4.jpg"
+profileImage: "/images/news/20261129-b9b94744.jpg"
+createdBy: "admin"
 published: true
 justIn: true
 layout: article.njk

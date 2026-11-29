@@ -80,6 +80,8 @@ body.auth-view header{display:none}body.auth-view{background:#edf0f4}
 .editor-top-actions{display:flex;align-items:center;gap:6px}
 @media(max-width:720px){ #login{width:calc(100% - 24px);margin:12px auto;grid-template-columns:1fr}.login-story{padding:22px 24px!important}.login-logo-wrap{width:min(100%,250px);margin-bottom:18px}.login-story h2{font-size:26px;margin:8px 0 5px}.login-form-panel{padding:25px!important}}
 .profile-fields[hidden]{display:none!important}.profile-fields{display:grid;gap:7px;padding:9px;border:1px solid #e5e8ec;border-radius:5px;background:#fafbfc}.profile-fields-heading{display:grid;gap:1px;font-size:11px}.profile-fields>label{display:grid;gap:4px;font-size:11px!important}.profile-fields input[type=file]{width:100%;font-size:10px;padding:5px}.meta-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.meta-pair label{min-width:0}.meta-pair input{width:100%;min-width:0;font-size:11px!important}.delete-btn{margin-left:5px;background:#fff!important;color:#9c2939!important;border:1px solid #e4c7cc!important}.editor-message{display:none;margin:0;padding:8px 10px;border-top:1px solid #e9edf0;font-size:11px}.editor-message:not(:empty){display:block}.editor-message.is-success{background:#edf8f0;color:#176a39}.editor-message.is-pending{background:#f6f8fa;color:#536477}.editor-message.is-error{background:#fff1f0;color:#a62435}.homepage-preview-profile{display:flex;align-items:center;gap:6px;padding:5px 0 0}.homepage-preview-profile img{width:27px;height:27px;object-fit:cover;border-radius:50%;border:1px solid #ead8a4}.homepage-preview-profile span{display:grid;gap:1px}.homepage-preview-profile strong{font-size:9px;color:#263c52}.homepage-preview-profile small{font-size:8px;color:#768393}.homepage-card-preview.is-voice .homepage-card-image{width:78px;height:78px;min-height:0;margin:10px auto 0;border-radius:50%;border:3px solid #f1e4c3}.homepage-card-preview.is-voice #homepagePreviewProfileImage{display:none}.homepage-card-preview.is-voice .homepage-card-copy{text-align:center}.homepage-card-preview.is-voice .homepage-card-copy>p{display:none}.homepage-card-preview.is-voice .homepage-preview-profile{justify-content:center}.homepage-card-preview.is-voice .homepage-card-meta{text-align:left}
+ .autosave-status{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:4px;background:#f1f5f8;color:#667689;font-size:10px;font-weight:600}.autosave-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#9aa8b7}.autosave-status.is-saving:before{background:#d59b28}.autosave-status.is-saved{background:#edf8f0;color:#257046}.autosave-status.is-saved:before{background:#36a269}.autosave-status.is-recovered{background:#fff5df;color:#765515}.autosave-note{margin:0;padding:7px 9px;background:#f7f9fb;border-radius:4px;color:#758397;font-size:10px;line-height:1.45}.restore-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid #e9d7a8;border-radius:8px;background:#fffaf0;color:#594921}.restore-notice[hidden]{display:none}.restore-notice p{margin:2px 0 0;font-size:11px;color:#766b4f}.restore-actions{display:flex;gap:6px;flex-shrink:0}.restore-actions button{font-size:11px;padding:7px 10px}.restore-actions .quiet{background:transparent;color:#657287;border:1px solid #d9dfe6}.seo-preview{margin-top:11px;padding:11px;border:1px solid #e3e8ee;border-radius:6px;background:#fff}.seo-preview__label{display:block;margin-bottom:7px;color:#788597;font-size:9px;font-weight:800;letter-spacing:.08em}.seo-preview__url{display:block;overflow:hidden;color:#26713e;font:10px/1.4 Arial,sans-serif;text-overflow:ellipsis;white-space:nowrap}.seo-preview__title{display:block;margin:2px 0;color:#1a0dab;font:18px/1.3 Arial,sans-serif}.seo-preview__description{margin:0;color:#4d5156;font:11px/1.5 Arial,sans-serif}.seo-preview__counts{display:flex;justify-content:space-between;gap:5px;margin-top:8px;color:#8a95a3;font-size:9px}.publish-checklist{margin-top:10px;padding:11px;border:1px solid #e3e8ee;border-radius:6px;background:#f9fafb}.publish-checklist h3{margin:0 0 7px;color:#33445a;font-size:11px}.publish-checklist ul{display:grid;gap:5px;margin:0;padding:0;list-style:none}.publish-checklist li{display:flex;justify-content:space-between;gap:7px;color:#647286;font-size:10px}.publish-checklist li strong{color:#a86b19;font-size:9px;font-weight:700}.publish-checklist li.is-ready strong{color:#288052}.publish-checklist .checklist-help{margin:8px 0 0;color:#8290a0;font-size:9px;line-height:1.4}.publish-checklist__status{padding:7px 8px;margin-top:8px;border-radius:4px;background:#fff2e4;color:#85541c;font-size:10px;font-weight:650}.publish-checklist__status.is-ready{background:#edf8f0;color:#257046}
+ @media(max-width:720px){.restore-notice{align-items:flex-start;flex-direction:column}.restore-actions{width:100%}.restore-actions button{flex:1}.seo-preview__title{font-size:16px}}
 </style>
 </head>
 <body class="auth-view">
@@ -110,6 +112,8 @@ body.auth-view header{display:none}body.auth-view{background:#edf0f4}
 <main id="app" hidden>
   <section class="dashboard-top"><div><div class="overline">NEWSROOM <span>/</span> OVERVIEW</div><h1>Editorial desk</h1><p class="muted">Publishing activity and latest stories in one place.</p></div><div class="dashboard-actions"><button class="cms-btn new-story" id="newArticle"><span>＋</span> New story</button><button class="icon-action" id="refreshTop" aria-label="Refresh newsroom" title="Refresh newsroom">↻</button></div></section>
 
+  <aside id="restoreNotice" class="restore-notice" aria-live="polite" hidden><div><strong>Unfinished story saved in this tab</strong><p id="restoreSummary">Restore your recent writing and continue where you left off.</p></div><div class="restore-actions"><button type="button" id="restoreAutosave">Restore writing</button><button type="button" class="quiet" id="discardAutosave">Discard</button></div></aside>
+
   <section class="panel" id="editorPanel" hidden>
     <div class="editor-top"><div><h2 id="editorHeading">New article</h2><p class="muted">Drafts stay private. Published stories appear on the site after the newsroom build.</p></div><div class="editor-top-actions"><button type="button" class="cms-btn small-btn delete-btn" id="deleteCurrentArticle" hidden>Delete story</button><button type="button" class="cms-btn gray small-btn" id="backToDesk">← Back to desk</button></div></div>
     <form id="editor" class="composer-grid">
@@ -124,8 +128,11 @@ body.auth-view header{display:none}body.auth-view{background:#edf0f4}
         <section class="profile-fields" id="profileFields" hidden><div class="profile-fields-heading"><strong id="profileFieldsTitle">Contributor profile</strong><span class="help">Shown with this section’s story.</span></div><label id="profileNameLabel">Name<input id="profileName" maxlength="100" placeholder="Editor or contributor name"></label><label>Position / role<input id="profileTitle" maxlength="120" placeholder="Editor, columnist, correspondent…"></label><label>Profile photo<input id="profileImageFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="profileImage" type="text" placeholder="Choose a photo or add image URL" aria-label="Profile image path or URL"><span class="help">Use a clear headshot; Featured Voices shows it as a circle.</span></label></section>
         <label class="toggle-row"><input type="checkbox" id="articleJustIn"><span><strong>Just In</strong><small>Show this story in the homepage headline ticker.</small></span></label>
       </section>
-      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="help">Headings · bold · italic · lists · quotes · links</span></div><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
-      <aside class="composer-preview"><div class="preview-rail-title"><span>HOMEPAGE PREVIEW</span><span class="live-dot">● LIVE</span></div><article class="homepage-card-preview"><div class="homepage-card-image" id="homepagePreviewImage"><span>Cover image preview</span></div><div class="homepage-card-copy"><div class="homepage-card-kicker"><span id="homepagePreviewCategory">WORLD</span><span id="homepagePreviewJustIn" hidden>JUST IN</span></div><div class="homepage-preview-profile" id="homepagePreviewProfile" hidden><img id="homepagePreviewProfileImage" alt=""><span><strong id="homepagePreviewProfileName"></strong><small id="homepagePreviewProfileTitle"></small></span></div><h3 id="homepagePreviewTitle">Your headline will appear here</h3><p id="homepagePreviewSummary">Your short summary will appear here in the homepage news card.</p><div class="homepage-card-meta" id="homepagePreviewMeta">THE GLOBAL DESK · TODAY</div></div></article><button type="button" class="open-preview-link" id="previewArticle">Open article preview ↗</button></aside>
+      <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p class="autosave-note">Auto-save helps recover this story in the same browser tab. Choose <strong>Save draft</strong> to keep it in the newsroom.</p><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
+      <aside class="composer-preview"><div class="preview-rail-title"><span>HOMEPAGE PREVIEW</span><span class="live-dot">● LIVE</span></div><article class="homepage-card-preview"><div class="homepage-card-image" id="homepagePreviewImage"><span>Cover image preview</span></div><div class="homepage-card-copy"><div class="homepage-card-kicker"><span id="homepagePreviewCategory">WORLD</span><span id="homepagePreviewJustIn" hidden>JUST IN</span></div><div class="homepage-preview-profile" id="homepagePreviewProfile" hidden><img id="homepagePreviewProfileImage" alt=""><span><strong id="homepagePreviewProfileName"></strong><small id="homepagePreviewProfileTitle"></small></span></div><h3 id="homepagePreviewTitle">Your headline will appear here</h3><p id="homepagePreviewSummary">Your short summary will appear here in the homepage news card.</p><div class="homepage-card-meta" id="homepagePreviewMeta">THE GLOBAL DESK · TODAY</div></div></article><button type="button" class="open-preview-link" id="previewArticle">Open article preview ↗</button>
+        <section class="seo-preview" aria-labelledby="seoPreviewHeading"><span class="seo-preview__label" id="seoPreviewHeading">SEARCH RESULT PREVIEW</span><span class="seo-preview__url" id="seoPreviewUrl">thegdesk.com › news › your-story</span><strong class="seo-preview__title" id="seoPreviewTitle">Your headline will appear here</strong><p class="seo-preview__description" id="seoPreviewDescription">Your summary will appear here as the search description.</p><div class="seo-preview__counts"><span id="seoTitleCount">Title · 0 / 60</span><span id="seoDescriptionCount">Description · 0 / 160</span></div></section>
+        <section class="publish-checklist" aria-labelledby="publishChecklistTitle"><h3 id="publishChecklistTitle">Ready to publish?</h3><ul><li id="checkTitle"><span>Headline</span><strong>Needed</strong></li><li id="checkSummary"><span>Search description</span><strong>Needed</strong></li><li id="checkDate"><span>Publish date</span><strong>Needed</strong></li><li id="checkBody"><span>Story text</span><strong>Needed</strong></li><li id="checkImage"><span>Cover image</span><strong>Optional</strong></li><li id="checkAlt"><span>Image description</span><strong>Optional</strong></li></ul><p id="checklistStatus" class="publish-checklist__status">Complete the required items to publish.</p><p class="checklist-help">A clear headline and accurate summary help readers understand the story before they open it.</p></section>
+      </aside>
     </form>
     <dialog id="articlePreviewDialog"><div class="dialog-head"><strong>Article page preview</strong><button type="button" id="closePreview">Close</button></div><iframe class="preview-frame" id="previewFrame" title="Article preview" sandbox=""></iframe></dialog>
   </section>
@@ -214,6 +221,124 @@ for (const [label, value] of categoryEntries) {
 }
 let localProfilePreviewUrl = "";
 let richEditor = null;
+const autosaveKey = "tgd-cms-writing-recovery-v1";
+let editorReady = false;
+let editorDirty = false;
+let autosaveTimer = 0;
+
+function dhakaDateValue(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function readAutosave() {
+  try {
+    const item = JSON.parse(sessionStorage.getItem(autosaveKey) || "null");
+    if (!item || !item.savedAt || Date.now() - item.savedAt > 24 * 60 * 60 * 1000) return null;
+    return item;
+  } catch { return null; }
+}
+
+function showAutosaveStatus(text, state = "") {
+  const status = $("autosaveStatus");
+  if (!status) return;
+  status.textContent = text;
+  status.className = "autosave-status" + (state ? " is-" + state : "");
+}
+
+function updateRestoreNotice() {
+  const notice = $("restoreNotice");
+  const snapshot = readAutosave();
+  if (!notice) return;
+  notice.hidden = !snapshot || !$("editorPanel").hidden;
+  if (!snapshot) return;
+  const title = String(snapshot.title || "").trim();
+  const saved = new Intl.DateTimeFormat("en-GB", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Dhaka"}).format(snapshot.savedAt);
+  $("restoreSummary").textContent = `${title || "Untitled story"} · saved at ${saved}. Restore it or discard it before starting something new.`;
+}
+
+function clearAutosave() {
+  window.clearTimeout(autosaveTimer);
+  try { sessionStorage.removeItem(autosaveKey); } catch {}
+  editorDirty = false;
+  showAutosaveStatus("Saved in this tab", "saved");
+  updateRestoreNotice();
+}
+
+function currentEditorBody() {
+  return richEditor ? richEditor.getMarkdown() : $("articleBody").value;
+}
+
+function collectAutosave() {
+  return {
+    savedAt: Date.now(),
+    path: $("articlePath").value,
+    sha: $("articleSha").value,
+    title: $("articleTitle").value,
+    category: $("articleCategory").value,
+    format: $("articleFormat").value,
+    date: $("articleDate").value,
+    publishedAt: $("articlePublishedAt").value,
+    author: $("articleAuthor").value,
+    description: $("articleDescription").value,
+    image: $("articleImage").value,
+    imageAlt: $("articleImageAlt").value,
+    imageCaption: $("articleImageCaption").value,
+    profileName: $("profileName").value,
+    profileTitle: $("profileTitle").value,
+    profileImage: $("profileImage").value,
+    body: currentEditorBody(),
+    justIn: $("articleJustIn").checked
+  };
+}
+
+function scheduleAutosave() {
+  if (!editorReady || $("editorPanel").hidden) return;
+  editorDirty = true;
+  showAutosaveStatus("Saving in this tab…", "saving");
+  window.clearTimeout(autosaveTimer);
+  autosaveTimer = window.setTimeout(() => {
+    try {
+      sessionStorage.setItem(autosaveKey, JSON.stringify(collectAutosave()));
+      const saved = new Intl.DateTimeFormat("en-GB", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Dhaka"}).format(Date.now());
+      showAutosaveStatus(`Auto-saved · ${saved}`, "saved");
+      updateRestoreNotice();
+    } catch {
+      showAutosaveStatus("Auto-save unavailable", "");
+    }
+  }, 700);
+}
+
+function applyAutosave(snapshot) {
+  if (!snapshot) return;
+  $("articlePath").value = snapshot.path || "";
+  $("articleSha").value = snapshot.sha || "";
+  $("articleTitle").value = snapshot.title || "";
+  $("articleCategory").value = snapshot.category || "World";
+  $("articleFormat").value = snapshot.format || "";
+  $("articleDate").value = snapshot.date || dhakaDateValue();
+  $("articlePublishedAt").value = snapshot.publishedAt || "";
+  $("articleAuthor").value = snapshot.author || "The Global Desk";
+  $("articleDescription").value = snapshot.description || "";
+  $("articleImage").value = snapshot.image || "";
+  $("articleImageAlt").value = snapshot.imageAlt || "";
+  $("articleImageCaption").value = snapshot.imageCaption || "";
+  $("profileName").value = snapshot.profileName || "";
+  $("profileTitle").value = snapshot.profileTitle || "";
+  $("profileImage").value = snapshot.profileImage || "";
+  $("articleJustIn").checked = !!snapshot.justIn;
+  if (richEditor) richEditor.setMarkdown(snapshot.body || "");
+  else $("articleBody").value = snapshot.body || "";
+  $("formatWrap").hidden = $("articleCategory").value !== "Explainer";
+  updateProfileFields();
+  updateHomepagePreview();
+  editorDirty = true;
+  editorReady = true;
+  showAutosaveStatus("Recovered unsaved writing", "recovered");
+}
 
 async function uploadImage(file) {
   let upload = file;
@@ -314,7 +439,9 @@ function dateValue(value) {
   return match ? match[0] : "";
 }
 
-function openEditor(article) {
+function openEditor(article, restoreData = null) {
+  editorReady = false;
+  editorDirty = false;
   $("app").classList.add("is-editing");
   const panel = $("editorPanel");
   panel.hidden = false;
@@ -329,7 +456,7 @@ function openEditor(article) {
   $("editor").reset();
   $("articlePath").value = article?.path || "";
   $("articleSha").value = article?.sha || "";
-  $("articleDate").value = dateValue(article?.date) || new Date().toISOString().slice(0, 10);
+  $("articleDate").value = dateValue(article?.date) || dhakaDateValue();
   $("articlePublishedAt").value = "";
   $("articleAuthor").value = "The Global Desk";
   $("articlePublished").checked = !!article?.published;
@@ -370,7 +497,17 @@ function openEditor(article) {
       updateHomepagePreview();
       $("articleSha").value = data.sha;
       setEditorMessage("");
-    }).catch(error => setEditorMessage(error.message, "error"));
+      if (restoreData) applyAutosave(restoreData);
+      else { editorReady = true; showAutosaveStatus("No unsaved changes", ""); }
+    }).catch(error => {
+      setEditorMessage(error.message, "error");
+      if (restoreData) applyAutosave(restoreData);
+    });
+  } else if (restoreData) {
+    applyAutosave(restoreData);
+  } else {
+    editorReady = true;
+    showAutosaveStatus("No unsaved changes", "");
   }
   updateProfileFields();
   updateHomepagePreview();
@@ -387,8 +524,11 @@ function updateProfileFields() {
 }
 
 function closeEditor() {
+  if (editorDirty && !window.confirm("This story is auto-saved in this browser tab. Close the editor and continue later?")) return;
+  editorReady = false;
   $("editorPanel").hidden = true;
   $("app").classList.remove("is-editing");
+  updateRestoreNotice();
 }
 
 function render() {
@@ -467,6 +607,7 @@ function render() {
       `Showing ${filtered.length} of ${articles.length} articles.`;
   }
   renderOverview();
+  if ($("editorPanel").hidden) updateRestoreNotice();
 }
 
 async function deleteArticle(article) {
@@ -563,6 +704,8 @@ $("loginForm").onsubmit = async e => {
 };
 
 $("logout").onclick = async () => {
+  if ((editorDirty || readAutosave()) && !window.confirm("Log out and discard this unfinished story from this browser tab?")) return;
+  clearAutosave();
   $("logout").disabled = true;
 
   try {
@@ -583,7 +726,17 @@ $("logout").onclick = async () => {
 $("refresh").onclick = loadArticles;
 $("refreshTop").onclick = loadArticles;
 $("openDrafts").onclick = () => { $("statusFilter").value = "Draft"; render(); document.querySelector(".tablewrap").scrollIntoView({behavior:"smooth",block:"start"}); };
-$("newArticle").onclick = () => openEditor();
+$("newArticle").onclick = () => {
+  const snapshot = readAutosave();
+  if (snapshot) {
+    if (!window.confirm("There is unfinished writing saved in this tab. Start a new story and replace that recovery copy? Choose Cancel to restore it.")) {
+      restorePendingAutosave();
+      return;
+    }
+    clearAutosave();
+  }
+  openEditor();
+};
 $("deleteCurrentArticle").onclick = () => {
   const article = articles.find(item => item.path === $("articlePath").value);
   if (article) deleteArticle(article);
@@ -619,6 +772,7 @@ $("editor").onsubmit = async event => {
   };
   try {
     const result = await api("/api/dashboard", {method:"POST", body:JSON.stringify(payload)});
+    clearAutosave();
     setEditorMessage(published ? "✓ Published and sent to the site build." : "✓ Draft saved privately.", "success");
     if (result.path) $("articlePath").value = result.path;
     if (result.sha) $("articleSha").value = result.sha;
@@ -627,6 +781,7 @@ $("editor").onsubmit = async event => {
     setEditorMessage(error.message, "error");
   } finally {
     buttons.forEach(button => button.disabled = false);
+    updatePublishReadiness();
   }
 };
 $("search").oninput = render;
@@ -644,6 +799,51 @@ $("togglePassword").onclick = () => {
 };
 $("articleCategory").onchange = () => { $("formatWrap").hidden = $("articleCategory").value !== "Explainer"; if ($("formatWrap").hidden) $("articleFormat").value = ""; document.querySelectorAll("[data-category]").forEach(button => button.classList.toggle("active", button.dataset.category === $("articleCategory").value)); updateProfileFields(); updateHomepagePreview(); };
 document.querySelectorAll("[data-category]").forEach(button => button.onclick = () => { $("articleCategory").value = button.dataset.category; $("articleCategory").dispatchEvent(new Event("change")); });
+function updateSearchPreview() {
+  const title = $("articleTitle").value.trim();
+  const description = $("articleDescription").value.trim();
+  const savedPath = $("articlePath").value;
+  const filename = savedPath && !savedPath.startsWith("draft:") ? savedPath.split("/").pop().replace(/\.md$/i, "").replace(/^\d{4}-\d{2}-\d{2}-/, "") : "";
+  const slug = filename || title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "your-story";
+  const searchTitle = title ? `${title} | The Global Desk` : "Your headline will appear here | The Global Desk";
+  $("seoPreviewUrl").textContent = `thegdesk.com › news › ${slug}`;
+  $("seoPreviewTitle").textContent = searchTitle;
+  $("seoPreviewDescription").textContent = description || "Your summary will appear here as the search description.";
+  $("seoTitleCount").textContent = `Title · ${searchTitle.length} / 60`;
+  $("seoDescriptionCount").textContent = `Description · ${description.length} / 160`;
+}
+
+function setChecklistItem(id, ready, text) {
+  const item = $(id);
+  item.classList.toggle("is-ready", ready);
+  item.querySelector("strong").textContent = text;
+}
+
+function updatePublishReadiness() {
+  const titleLength = $("articleTitle").value.trim().length;
+  const summaryLength = $("articleDescription").value.trim().length;
+  const titleReady = titleLength > 0 && titleLength <= 180;
+  const summaryReady = summaryLength > 0 && summaryLength <= 360;
+  const date = $("articleDate").value;
+  const parsedDate = date ? new Date(`${date}T00:00:00Z`) : null;
+  const dateReady = !!parsedDate && Number.isFinite(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
+  const bodyReady = currentEditorBody().trim().length >= 20;
+  const hasImage = !!($("articleImage").value.trim() || localCoverPreviewUrl);
+  const hasAlt = !!$("articleImageAlt").value.trim();
+  setChecklistItem("checkTitle", titleReady, titleLength > 180 ? "Max 180 characters" : titleReady ? "Ready" : "Add a headline");
+  setChecklistItem("checkSummary", summaryReady, summaryLength > 360 ? "Max 360 characters" : summaryReady ? "Ready" : "Add a summary");
+  setChecklistItem("checkDate", dateReady, dateReady ? "Ready" : "Choose a valid date");
+  setChecklistItem("checkBody", bodyReady, bodyReady ? "Ready" : "Add at least 20 characters");
+  setChecklistItem("checkImage", hasImage, hasImage ? "Added" : "Optional");
+  setChecklistItem("checkAlt", hasAlt || !hasImage, hasAlt ? "Added" : hasImage ? "Recommended" : "Optional");
+  const ready = titleReady && summaryReady && dateReady && bodyReady && !!$("articleCategory").value;
+  const status = $("checklistStatus");
+  status.textContent = ready ? "Ready to save or publish." : "Complete the required items to save or publish.";
+  status.classList.toggle("is-ready", ready);
+  $("saveDraft").disabled = !ready;
+  $("publishArticle").disabled = !ready;
+}
+
 function updateHomepagePreview() {
   const title = $("articleTitle").value.trim(), category = $("articleCategory").value || "World";
   document.querySelectorAll("[data-category]").forEach(button => button.classList.toggle("active", button.dataset.category === category));
@@ -669,12 +869,40 @@ function updateHomepagePreview() {
   imageBox.firstElementChild.hidden = !!previewImage;
   $("titleCount").textContent = $("articleTitle").value.length + " / 180";
   $("summaryCount").textContent = $("articleDescription").value.length + " / 360";
+  updateSearchPreview();
+  updatePublishReadiness();
 }
 $("articleImage").oninput = () => { if (localCoverPreviewUrl) URL.revokeObjectURL(localCoverPreviewUrl); localCoverPreviewUrl = ""; updateHomepagePreview(); };
 $("articleImageCaption").addEventListener("input", updateHomepagePreview);
 $("profileImage").oninput = () => { if (localProfilePreviewUrl) URL.revokeObjectURL(localProfilePreviewUrl); localProfilePreviewUrl = ""; updateHomepagePreview(); };
 for (const id of ["articleTitle", "articleDescription", "articleAuthor", "articleDate", "profileName", "profileTitle"]) $(id).addEventListener("input", updateHomepagePreview);
 $("articleJustIn").onchange = updateHomepagePreview;
+function onEditorChange() {
+  if (!editorReady || $("editorPanel").hidden) return;
+  scheduleAutosave();
+  updateHomepagePreview();
+}
+$("editor").addEventListener("input", onEditorChange);
+$("editor").addEventListener("change", onEditorChange);
+if (richEditor) richEditor.on("change", onEditorChange);
+
+function restorePendingAutosave() {
+  const snapshot = readAutosave();
+  if (!snapshot) { updateRestoreNotice(); return; }
+  const article = snapshot.path ? articles.find(item => item.path === snapshot.path) : null;
+  $("restoreNotice").hidden = true;
+  openEditor(article || null, snapshot);
+}
+
+$("restoreAutosave").onclick = restorePendingAutosave;
+$("discardAutosave").onclick = () => {
+  if (window.confirm("Discard the unfinished writing saved in this browser tab?")) clearAutosave();
+};
+window.addEventListener("beforeunload", event => {
+  if (!editorDirty || $("editorPanel").hidden) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
 function escapePreview(value) { return String(value || "").replace(/[&<>\"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch])); }
 $("previewArticle").onclick = () => {
   const title = $("articleTitle").value.trim() || "Untitled story";
@@ -695,7 +923,7 @@ $("imageFile").onchange = async () => {
   localCoverPreviewUrl = URL.createObjectURL(file);
   updateHomepagePreview();
   setEditorMessage("Uploading image…", "pending");
-  try { const data = await uploadImage(file); $("articleImage").value = data.path; updateHomepagePreview(); setEditorMessage("Image uploaded and ready.", "success"); }
+  try { const data = await uploadImage(file); $("articleImage").value = data.path; updateHomepagePreview(); scheduleAutosave(); setEditorMessage("Image uploaded and ready.", "success"); }
   catch (e) { setEditorMessage(e.message, "error"); }
 };
 $("profileImageFile").onchange = async () => {
@@ -704,7 +932,7 @@ $("profileImageFile").onchange = async () => {
   localProfilePreviewUrl = URL.createObjectURL(file);
   updateHomepagePreview();
   setEditorMessage("Uploading profile photo…", "pending");
-  try { const data = await uploadImage(file); $("profileImage").value = data.path; updateHomepagePreview(); setEditorMessage("Profile photo uploaded.", "success"); }
+  try { const data = await uploadImage(file); $("profileImage").value = data.path; updateHomepagePreview(); scheduleAutosave(); setEditorMessage("Profile photo uploaded.", "success"); }
   catch (e) { setEditorMessage(e.message, "error"); }
 };
 

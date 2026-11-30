@@ -8807,3 +8807,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .gd-trending-row { grid-template-columns:minmax(0,1fr) auto!important; gap:.6rem; padding:.82rem .7rem; }
   .gd-trending-row__volume-cell { grid-column:2; grid-row:1; align-self:center; }
 }
+
+/* Keep mobile reading typography consistent and use the device's dependable system fonts. */
+@media (max-width:760px) {
+  body :not(svg):not(svg *),
+  button,input,select,textarea {
+    font-family:Arial,Helvetica,sans-serif!important;
+  }
+}

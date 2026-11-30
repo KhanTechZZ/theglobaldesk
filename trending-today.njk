@@ -15,7 +15,7 @@ description: "A live overview of the topics people are searching for around the 
       <time class="gd-trending-updated" data-trending-updated>Checking update time…</time>
     </div>
   </div>
-  <div class="gd-trending-page__meta"><p data-trending-count>Loading news topics…</p><span>Google Trends estimates · start time is when a topic first appeared in the available trend feed</span></div>
+  <div class="gd-trending-page__meta"><p data-trending-count>Loading news topics…</p><span>Estimated volume · start time is first seen in the trend feed</span></div>
   <ol data-trend-coverage-candidates hidden>
     {% for post in collections.publishedNews | take(100) %}
     <li data-trend-description="{{ post.data.description | escape }}"><h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3></li>

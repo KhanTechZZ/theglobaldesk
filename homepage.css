@@ -8842,7 +8842,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (max-width:760px) {
   .gd-home .gd-lead-story__content { gap:.3rem!important; padding:.65rem 1rem 1rem!important; }
   .gd-home .gd-lead-story__content .gd-hero-category { margin:0 0 .08rem!important; }
-  .gd-home .gd-lead-story__content h1 { margin:0 0 .08rem!important; }
+  .gd-home .gd-lead-story__content h1 { margin:0 0 .08rem!important; font-family:var(--gd-font-serif)!important; }
   .gd-home .gd-lead-story__content .gd-hero-date { margin:.08rem 0 .12rem!important; }
   .gd-home .gd-lead-story__content > p { display:block!important; overflow:visible!important; max-height:none!important; -webkit-line-clamp:unset!important; }
 }

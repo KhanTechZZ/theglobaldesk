@@ -11,6 +11,11 @@ description: "A live overview of the topics people are searching for around the 
     <label class="gd-trending-filter"><span>Country</span><select data-trending-country><option value="">Worldwide</option></select></label>
     <label class="gd-trending-filter"><span>Topic</span><select data-trending-category><option value="">All topics</option></select></label>
   </div>
+  <ol data-trend-coverage-candidates hidden>
+    {% for post in collections.publishedNews | take(100) %}
+    <li data-trend-description="{{ post.data.description | escape }}"><h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3></li>
+    {% endfor %}
+  </ol>
   <div class="gd-trending-table" role="table" aria-label="Trending searches">
     <div class="gd-trending-table__head" role="row">
       <span role="columnheader">Topic</span>
@@ -22,14 +27,15 @@ description: "A live overview of the topics people are searching for around the 
   </div>
 </section>
 
+<script src="/trend-editorial.js?v=20261130-editorial-clusters-v1"></script>
 <script>
   (function () {
     var list = document.querySelector('[data-trending-page-list]');
     var countryFilter = document.querySelector('[data-trending-country]');
     var categoryFilter = document.querySelector('[data-trending-category]');
-    if (!list || !countryFilter || !categoryFilter) return;
+    if (!list || !countryFilter || !categoryFilter || !window.GDEditorialTrends) return;
     var allTopics = [];
-    var compactNumber = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+    var publishedStories = Array.from(document.querySelectorAll('[data-trend-coverage-candidates] li'));
     var categories = ['Global conflicts', 'Politics & elections', 'Economy & business', 'Weather & disasters', 'Health & medicine', 'Technology & AI', 'Science & space', 'Law & justice', 'Social issues'];
     var editorialSignals = {
       'Global conflicts': /\b(war|conflict|invasion|attack|airstrike|ceasefire|hostage|military|refugee|sanction|nuclear|palestin|gaza|ukraine|russia|iran|israel|sudan|myanmar|congo|yemen|haiti|lebanon|syria|afghanistan|taiwan|hamas|hezbollah|houthi|taliban|libya|missile|bombing|peace talks)\b/i,
@@ -84,15 +90,41 @@ description: "A live overview of the topics people are searching for around the 
       trendCell.setAttribute('role', 'cell');
       var title = document.createElement('span');
       title.className = 'gd-trending-row__title';
-      title.textContent = topic.title;
-      trendCell.appendChild(title);
+      title.textContent = topic.displayTitle;
+      var category = document.createElement('span');
+      category.className = 'gd-trending-row__category';
+      category.textContent = topic.category;
+      trendCell.append(category, title);
+      if (topic.variants.length) {
+        var related = document.createElement('details');
+        related.className = 'gd-trending-row__extra';
+        var relatedLabel = document.createElement('summary');
+        relatedLabel.textContent = 'Related searches';
+        var relatedText = document.createElement('span');
+        relatedText.textContent = topic.variants.join(' · ');
+        related.append(relatedLabel, relatedText);
+        trendCell.appendChild(related);
+      }
+      var coverage = window.GDEditorialTrends.findCoverage(topic, publishedStories);
+      if (coverage) {
+        var context = document.createElement('details');
+        context.className = 'gd-trending-row__extra gd-trending-row__extra--context';
+        var contextLabel = document.createElement('summary');
+        contextLabel.textContent = 'Why it matters';
+        var contextText = document.createElement('span');
+        contextText.textContent = coverage.description || coverage.title;
+        var contextLink = document.createElement('a');
+        contextLink.href = coverage.href;
+        contextLink.textContent = 'Read our coverage';
+        context.append(contextLabel, contextText, contextLink);
+        trendCell.appendChild(context);
+      }
       var volumeCell = document.createElement('div');
       volumeCell.className = 'gd-trending-row__volume-cell';
       volumeCell.setAttribute('role', 'cell');
       var volume = document.createElement('strong');
       volume.className = 'gd-trending-row__volume';
-      var selectedVolume = country ? (topic.marketVolumes || {})[country] : topic.volumeValue;
-      volume.textContent = compactNumber.format(Number(selectedVolume) || 0) + '+';
+      volume.textContent = topic.volume;
       volumeCell.appendChild(volume);
       item.append(trendCell, volumeCell);
       return item;
@@ -101,19 +133,13 @@ description: "A live overview of the topics people are searching for around the 
       if (!Array.isArray(data.topics)) throw new Error('No trends returned');
       allTopics = data.topics;
       if (countryFilter.options.length === 1) addOptions(countryFilter, (data.sourcesAvailable || []).slice().sort(function (a, b) { return a.localeCompare(b); }));
-      var available = categories.filter(function (category) { return allTopics.some(function (topic) { return topic.category === category && isImportantTopic(topic, ''); }); });
-      if (categoryFilter.options.length === 1) addOptions(categoryFilter, available);
+      if (categoryFilter.options.length === 1) addOptions(categoryFilter, categories);
       drawTopics();
     }
     function drawTopics() {
       var country = countryFilter.value;
       var category = categoryFilter.value;
-      filteredTopics = allTopics.filter(function (topic) { return isImportantTopic(topic, country) && (!category || topic.category === category); });
-      filteredTopics.sort(function (a, b) {
-        var aVolume = country ? ((a.marketVolumes || {})[country] || 0) : (a.volumeValue || 0);
-        var bVolume = country ? ((b.marketVolumes || {})[country] || 0) : (b.volumeValue || 0);
-        return bVolume - aVolume;
-      });
+      filteredTopics = window.GDEditorialTrends.select(allTopics, country).filter(function (topic) { return !category || topic.category === category; });
       if (renderObserver && sentinel) renderObserver.unobserve(sentinel);
       list.replaceChildren();
       renderedCount = 0;

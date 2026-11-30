@@ -293,7 +293,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="meta-pair"><label>Publish date<input id="articleDate" type="date" required></label><label>Byline<input id="articleAuthor" value="The Global Desk" maxlength="100"></label></div>
         <div class="field-group"><label>Cover image</label><div class="image-input-row"><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" id="clearCoverImage" class="image-clear" aria-label="Remove selected cover image" title="Remove selected image" hidden>×</button></div><input id="articleImage" type="text" placeholder="Optional image URL" aria-label="Image path or URL"><label class="alt-label" title="Describe what is visible in the photo">Image alt text<input id="articleImageAlt" maxlength="180" placeholder="Describe the image"></label><label class="alt-label" title="Caption shown beneath the image">Photo caption<input id="articleImageCaption" maxlength="240" placeholder="Photo caption or credit"></label></div>
         <section class="profile-fields" id="profileFields" hidden><div class="profile-fields-heading"><strong id="profileFieldsTitle">Contributor profile</strong></div><label id="profileNameLabel">Name<input id="profileName" maxlength="100" placeholder="Editor or contributor name"></label><label>Position / role<input id="profileTitle" maxlength="120" placeholder="Editor, columnist, correspondent…"></label><label>Profile photo<div class="image-input-row"><input id="profileImageFile" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" id="clearProfileImage" class="image-clear" aria-label="Remove selected profile image" title="Remove selected image" hidden>×</button></div><input id="profileImage" type="text" placeholder="Choose a photo or add image URL" aria-label="Profile image path or URL"></label></section>
-        <label class="toggle-row" title="Show this story in the homepage headline ticker"><input type="checkbox" id="articleJustIn"><span><strong>Just In</strong></span></label>
+        <label class="toggle-row" title="Show in the homepage Just In ticker for up to 6 hours after publication"><input type="checkbox" id="articleJustIn"><span><strong>Just In</strong><small>Shown in the ticker for up to 6 hours after publishing</small></span></label>
         </div></details>
       </section>
       <section class="composer-body" id="editorBody"><div class="body-heading"><strong>Article body</strong><span class="autosave-status" id="autosaveStatus" aria-live="polite">Saved in this tab</span></div><div id="richEditor"></div><textarea id="articleBody" hidden></textarea><div class="editor-actions" id="editorActions"><button type="submit" id="saveDraft" data-publish="false">Save draft</button><button type="submit" id="publishArticle" data-publish="true">Publish now</button><button type="button" class="cms-btn gray" id="cancelEdit">Cancel</button></div><p id="editorMessage" class="editor-message" role="status" aria-live="polite"></p></section>
@@ -775,7 +775,9 @@ function openEditor(article, restoreData = null) {
       $("articleImageAlt").value = field("imageAlt");
       $("articleAuthor").value = field("author") || "The Global Desk";
       $("articlePublished").checked = String(field("published")).toLowerCase() === "true";
-      $("articleJustIn").checked = String(field("justIn")).toLowerCase() === "true";
+      const justInEnabled = ["true", "yes", "1"].includes(String(field("justIn")).toLowerCase());
+      const justInAt = Date.parse(field("justInAt") || field("publishedAt") || field("date"));
+      $("articleJustIn").checked = justInEnabled && Number.isFinite(justInAt) && justInAt <= Date.now() && Date.now() - justInAt < 6 * 60 * 60 * 1000;
       $("articleImageCaption").value = field("imageCaption");
       $("profileName").value = field("profileName");
       $("profileTitle").value = field("profileTitle");

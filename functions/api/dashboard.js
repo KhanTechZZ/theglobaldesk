@@ -175,6 +175,12 @@ function draftSummary(row) {
   return { path: `draft:${row.id}`, sha: "", slug: `draft-${row.id}`, title, searchTitleLength: `${title} | The Global Desk`.length, date: getField(frontmatter, "date"), category: getField(frontmatter, "category"), createdBy: getField(frontmatter, "createdBy"), justIn: getField(frontmatter, "justIn").toLowerCase() === "true", published: false, status: "Draft", views: 0, hasDescription: !!description.trim(), descriptionLength: description.length, hasImage: !!image.trim(), hasImageAlt: !!imageAlt.trim(), bodyWordCount };
 }
 
+const JUST_IN_WINDOW_MS = 6 * 60 * 60 * 1000;
+function justInIsActive(enabled, timestamp, now = Date.now()) {
+  const publishedAt = Date.parse(timestamp || "");
+  return enabled && Number.isFinite(publishedAt) && publishedAt <= now && now - publishedAt < JUST_IN_WINDOW_MS;
+}
+
 export async function onRequestGet({ request, env }) {
   try {
     const user = await getSessionUser(request, env);
@@ -325,7 +331,10 @@ export async function onRequestGet({ request, env }) {
           hasImage: !!image.trim(),
           hasImageAlt: !!imageAlt.trim(),
           bodyWordCount,
-          justIn: getField(frontmatter, "justIn").toLowerCase() === "true",
+          justIn: justInIsActive(
+            ["true", "yes", "1"].includes(getField(frontmatter, "justIn").toLowerCase()),
+            getField(frontmatter, "justInAt") || getField(frontmatter, "publishedAt") || date
+          ),
           published,
           status: published ? "Published" : "Draft"
         };
@@ -511,6 +520,7 @@ export async function onRequestPost({ request, env }) {
     let createdBy = user.id;
     let existingDraftPath = "";
     let previousLiveContent = "";
+    let existingFrontmatter = "";
     if (existingPath) {
       if (user.role !== "admin" && !isExistingDraft) return json({error:"Editors can only save their own drafts."},403);
       let existingContent = "";
@@ -525,7 +535,7 @@ export async function onRequestPost({ request, env }) {
         existingContent = String((await current.json()).content || "");
         previousLiveContent = existingContent;
       }
-      const existingFrontmatter = (existingContent.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
+      existingFrontmatter = (existingContent.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
       const owner = getField(existingFrontmatter,"createdBy");
       if (user.role !== "admin" && owner !== user.id) return json({error:"This draft belongs to another editor."},403);
       if (owner) createdBy = owner;
@@ -537,6 +547,12 @@ export async function onRequestPost({ request, env }) {
     const publishedAt = published
       ? (isExistingDraft || !existingPath ? now : (Number.isFinite(parsedPublishedAt) ? new Date(parsedPublishedAt).toISOString() : now))
       : (Number.isFinite(parsedPublishedAt) ? new Date(parsedPublishedAt).toISOString() : "");
+    const wasPublished = ["true", "yes", "1"].includes(getField(existingFrontmatter, "published").toLowerCase());
+    const wasJustIn = ["true", "yes", "1"].includes(getField(existingFrontmatter, "justIn").toLowerCase());
+    const previousJustInAt = getField(existingFrontmatter, "justInAt") || getField(existingFrontmatter, "publishedAt") || getField(existingFrontmatter, "date");
+    const justInAt = published && justIn
+      ? (justInIsActive(wasPublished && wasJustIn, previousJustInAt, Date.parse(now)) ? new Date(Date.parse(previousJustInAt)).toISOString() : now)
+      : "";
     const slug = slugify(title);
     if (!slug) return json({ error: "The title needs at least one English letter or number." }, 400);
     const metadata = [
@@ -557,6 +573,7 @@ export async function onRequestPost({ request, env }) {
       `createdBy: ${JSON.stringify(createdBy)}`,
       `published: ${published ? "true" : "false"}`,
       `justIn: ${justIn ? "true" : "false"}`,
+      ...(justInAt ? [`justInAt: ${JSON.stringify(justInAt)}`] : []),
       ...(format ? [`format: ${JSON.stringify(format)}`] : []),
       "layout: article.njk"
     ].join("\n");
@@ -650,6 +667,7 @@ export async function onRequestDelete({ request, env }) {
 
       let draftFrontmatter = setFrontmatterField(frontmatter, "published", "false");
       draftFrontmatter = setFrontmatterField(draftFrontmatter, "justIn", "false");
+      draftFrontmatter = draftFrontmatter.replace(/^[\t ]*justInAt\s*:.*(?:\r?\n|$)/gmi, "");
       draftFrontmatter = draftFrontmatter.replace(/^[\t ]*(?:publishedAt|dateModified)\s*:.*(?:\r?\n|$)/gmi, "");
       const draftContent = `---\n${draftFrontmatter.trim()}\n---\n\n${match[2].trimStart()}`;
       const draftId = crypto.randomUUID();

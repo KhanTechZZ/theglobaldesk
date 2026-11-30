@@ -73,7 +73,7 @@
   </div>
   <div class="gd-breaking__slider" role="region" aria-label="Just In headlines" aria-live="off">
     {% for post in collections.headlineNews | take(4) %}
-    <a href="{{ post.url }}" class="gd-breaking__item{% if loop.index0 == 0 %} is-active{% endif %}">{{ post.data.title }}</a>
+    <a href="{{ post.url }}" class="gd-breaking__item{% if loop.index0 == 0 %} is-active{% endif %}" data-just-in-at="{{ post.data.justInAt or post.data.publishedAt or post.data.date }}">{{ post.data.title }}</a>
     {% endfor %}
   </div>
   <div class="gd-breaking__controls" aria-label="Headline controls">
@@ -154,7 +154,7 @@
       <div class="gd-trending-panel__intro">
         <div class="gd-trending-panel__heading">
           <h2 id="gd-trending-title">Trending Today</h2>
-          <div class="gd-home-trending-live"><span class="gd-trending-live__status"><i aria-hidden="true"></i>Live trends</span></div>
+          <div class="gd-home-trending-live"><span class="gd-trending-live__status gd-trending-live__status--global">Google Trends · worldwide</span><time data-trending-updated></time></div>
         </div>
         <a class="gd-trending-more" href="/trending-today/">View more <span aria-hidden="true">→</span></a>
       </div>
@@ -323,7 +323,7 @@
     <div class="gd-trending-panel__intro">
       <div class="gd-trending-panel__heading">
         <h2 id="gd-trending-title">Trending Today</h2>
-        <div class="gd-home-trending-live"><span class="gd-trending-live__status"><i aria-hidden="true"></i>Live trends</span></div>
+        <div class="gd-home-trending-live"><span class="gd-trending-live__status gd-trending-live__status--global">Google Trends · worldwide</span><time data-trending-updated></time></div>
       </div>
       <a class="gd-trending-more" href="/trending-today/">View more <span aria-hidden="true">→</span></a>
     </div>
@@ -385,14 +385,43 @@ document.addEventListener('click', function(e) {
   // 3. Rotate Just In headlines and allow manual desktop navigation
   (function() {
     const ticker = document.querySelector('.gd-breaking');
-    const tickerItems = Array.from(document.querySelectorAll('.gd-breaking__item'));
-    if (!ticker || tickerItems.length < 2) return;
+    if (!ticker) return;
+    let tickerItems = Array.from(ticker.querySelectorAll('.gd-breaking__item'));
 
     const previousButton = ticker.querySelector('[data-ticker-prev]');
     const nextButton = ticker.querySelector('[data-ticker-next]');
     let activeIndex = tickerItems.findIndex(item => item.classList.contains('is-active'));
     let rotationTimer;
+    let expiryTimer;
     if (activeIndex < 0) activeIndex = 0;
+
+    function expireOldHeadlines() {
+      tickerItems.forEach(function(item) {
+        const timestamp = Date.parse(item.dataset.justInAt || '');
+        if (!Number.isFinite(timestamp) || timestamp > Date.now() || Date.now() - timestamp >= 6 * 60 * 60 * 1000) {
+          item.remove();
+        }
+      });
+      tickerItems = tickerItems.filter(item => item.isConnected);
+      const activeItemIndex = tickerItems.findIndex(item => item.classList.contains('is-active'));
+      activeIndex = Math.max(0, activeItemIndex);
+      if (tickerItems.length && activeItemIndex < 0) tickerItems[0].classList.add('is-active');
+      if (!tickerItems.length) {
+        window.clearTimeout(rotationTimer);
+        window.clearInterval(expiryTimer);
+        ticker.hidden = true;
+      } else if (tickerItems.length < 2) {
+        window.clearTimeout(rotationTimer);
+        ticker.querySelector('.gd-breaking__controls').hidden = true;
+      }
+    }
+    expireOldHeadlines();
+    if (!tickerItems.length) return;
+    expiryTimer = window.setInterval(expireOldHeadlines, 60000);
+    if (tickerItems.length < 2) {
+      ticker.querySelector('.gd-breaking__controls').hidden = true;
+      return;
+    }
 
     function showHeadline(nextIndex) {
       tickerItems[activeIndex].classList.remove('is-active');
@@ -537,6 +566,7 @@ document.addEventListener('click', function(e) {
   (function () {
     var list = document.querySelector('[data-trending-list]');
     if (!list) return;
+    var updatedLabel = document.querySelector('[data-trending-updated]');
     var refreshMs = 60 * 60 * 1000;
     var allTopics = [];
     var svgNamespace = 'http://www.w3.org/2000/svg';
@@ -579,6 +609,14 @@ document.addEventListener('click', function(e) {
     function render(data) {
       if (!Array.isArray(data.topics)) throw new Error('No trends returned');
       allTopics = data.topics;
+      if (updatedLabel && data.updatedAt) {
+        var updatedAt = new Date(data.updatedAt).getTime();
+        if (Number.isFinite(updatedAt)) {
+          var minutesAgo = Math.max(0, Math.floor((Date.now() - updatedAt) / 60000));
+          updatedLabel.textContent = minutesAgo < 1 ? 'Updated just now' : minutesAgo < 60 ? 'Updated ' + minutesAgo + 'm ago' : 'Updated ' + Math.floor(minutesAgo / 60) + 'h ago';
+          updatedLabel.dateTime = new Date(updatedAt).toISOString();
+        }
+      }
       renderTopics();
     }
 

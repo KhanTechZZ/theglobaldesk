@@ -6,6 +6,11 @@ const isPlaceholderHeadline = (item) => {
   return /^(?:\d+(?:st|nd|rd|th)?\s+news|test(?:\b|\s)|untitled\b|placeholder\b|sample\b|\[?demo\]?\b)/i.test(title) ||
     /lorem ipsum|placeholder text|sample report for testing|not real news|layout testing/i.test(description);
 };
+const JUST_IN_WINDOW_MS = 6 * 60 * 60 * 1000;
+const isActiveJustIn = (item, now = Date.now()) => {
+  const timestamp = Date.parse(item?.data?.justInAt || item?.data?.publishedAt || item?.data?.date || item?.date || "");
+  return Number.isFinite(timestamp) && timestamp <= now && now - timestamp < JUST_IN_WINDOW_MS;
+};
 
 module.exports = function (eleventyConfig) {
 
@@ -227,6 +232,7 @@ module.exports = function (eleventyConfig) {
     return collectionApi.getFilteredByGlob("./news/*.md")
       .filter(item => item.data.published === true &&
         item.data.justIn === true &&
+        isActiveJustIn(item) &&
         item.data.source !== "DEMO CONTENT - NOT FOR PUBLICATION" &&
         !String(item.data.title || "").startsWith("[DEMO]") &&
         !["2026-10-26-223", "2026-10-26-test-news1"].includes(item.fileSlug) &&

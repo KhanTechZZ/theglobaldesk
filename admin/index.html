@@ -222,8 +222,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 </style>
 <style>
-/* Respect the mobile step controls, and keep the editor toolbar out of the
-   bottom action area so writing and publishing never overlap. */
+/* Respect the mobile step controls and keep the writing toolbar in reach. */
 .editor-actions[hidden]{display:none!important}
 @media(max-width:720px){
   .mobile-composer-nav{position:static!important;top:auto!important;z-index:auto!important}
@@ -232,7 +231,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   #editorBody .toastui-editor-ww-container{height:auto!important;min-height:58vh!important;overflow:visible!important}
   #editorBody .toastui-editor-ww-container .ProseMirror{height:auto!important;min-height:58vh!important;overflow:visible!important}
   #editorBody .toastui-editor-md-container{height:60vh!important;min-height:360px!important}
-  #editorBody .toastui-editor-toolbar{position:static!important;inset:auto!important;z-index:auto!important;width:100%!important;height:58px!important;margin:0!important}
+  #editorBody .toastui-editor-toolbar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:120!important;width:100%!important;height:58px!important;margin:0!important;background:#fff!important;box-shadow:0 4px 14px #142b4422!important}
   .editor-actions{position:static!important;box-shadow:none!important}
   #editor[data-mobile-step="preview"] .editor-actions{position:sticky!important;bottom:env(safe-area-inset-bottom,0px)!important;z-index:14!important;box-shadow:0 -5px 16px #152b3d18!important}
 }

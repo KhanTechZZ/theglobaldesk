@@ -19,6 +19,8 @@
 <style>
 .table-category{display:block;color:#7c8796;font-size:11px;margin-top:2px}
 #formatWrap[hidden]{display:none!important}
+.seo-preview{display:grid;gap:4px;padding:11px;border:1px solid #e4e8ed;border-radius:6px;background:#fff}.seo-preview strong{color:#1a0dab;font-size:15px;font-weight:500}.seo-preview span{color:#188038;font-size:11px;overflow-wrap:anywhere}.seo-preview p{margin:0;color:#4d5156;font-size:11px}
+button[hidden],a[hidden]{display:none!important}
 #editor.composer-grid{grid-template-columns:minmax(255px,.84fr) minmax(400px,1.4fr) minmax(220px,.76fr);gap:11px;align-items:start;margin:12px 0}
 .composer-meta,.composer-body,.composer-preview{min-width:0;border:1px solid #dfe4e9;border-radius:7px;background:#fff;padding:12px}
 .composer-meta{display:flex;flex-direction:column;gap:9px}
@@ -284,6 +286,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="field-group"><label>Section</label><div class="quick-categories" aria-label="Sections"><button type="button" data-nav-section="World" title="Regions, conflicts, health, climate and diplomacy" aria-label="World section: regions, conflicts, health, climate and diplomacy">World</button><button type="button" data-nav-section="Explainer" title="1-minute explainers and Why It Matters" aria-label="Explainer section: 1-minute explainers and Why It Matters">Explainer</button><button type="button" data-nav-section="Opinion" title="Editorials and Perspectives" aria-label="Opinion section: Editorials and Perspectives">Opinion</button><button type="button" data-nav-section="Explore" title="Economy, politics, innovation, Earth, research and voices" aria-label="Explore section: economy, politics, innovation, Earth, research and voices">Explore</button></div><label for="articleCategory" class="category-select-label" title="Choose a category within the selected section">Category</label><select id="articleCategory" required aria-label="Category"></select></div>
         <label id="formatWrap" class="explainer-format" hidden title="Select the format that fits this explainer">Explainer type<select id="articleFormat"><option value="">Choose format</option><option value="1-minute">1-minute explainer</option><option value="why-it-matters">Why It Matters</option></select></label>
         <label title="A short summary shown with the story on the homepage and in search results">Story summary<textarea id="articleDescription" rows="3" maxlength="360" required placeholder="Summarise the key development in 1–2 sentences."></textarea><span class="field-foot"><span></span><span id="summaryCount">0 / 360</span></span></label>
+        <details class="editor-toolbox seo-toolbox"><summary><span class="toolbox-icon" aria-hidden="true">⌕</span><span><strong>Search & sharing</strong><span class="help">Optional overrides for Google and social previews</span></span><span class="toolbox-chevron" aria-hidden="true">⌄</span></summary><div class="editor-toolbox-content"><label>Search title<input id="articleSeoTitle" maxlength="80" placeholder="Uses the headline if left blank"><span class="field-foot"><span>Keep it clear and specific</span><span id="seoTitleCount">0 / 80</span></span></label><label>Search description<textarea id="articleSeoDescription" rows="2" maxlength="180" placeholder="Uses the story summary if left blank"></textarea><span class="field-foot"><span>Summarise why the story matters</span><span id="seoDescriptionCount">0 / 180</span></span></label><div class="seo-preview" aria-live="polite"><strong id="seoPreviewTitle">Search title preview</strong><span id="seoPreviewUrl">thegdesk.com</span><p id="seoPreviewDescription">Search description preview</p></div><p class="help">Canonical URL, indexing rules, social cards and NewsArticle data are added automatically. No keyword field is needed.</p></div></details>
         <details class="editor-toolbox" id="editorToolbox" open><summary title="Publish date, byline, image, profile and ticker options"><span class="toolbox-icon" aria-hidden="true">⚙</span><span><strong>Story toolbox</strong></span><span class="toolbox-chevron" aria-hidden="true">⌄</span></summary><div class="editor-toolbox-content">
         <div class="meta-pair"><label>Publish date<input id="articleDate" type="date" required></label><label>Byline<input id="articleAuthor" value="The Global Desk" maxlength="100"></label></div>
         <div class="field-group"><label>Cover image</label><div class="image-input-row"><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" id="clearCoverImage" class="image-clear" aria-label="Remove selected cover image" title="Remove selected image" hidden>×</button></div><input id="articleImage" type="text" placeholder="Optional image URL" aria-label="Image path or URL"><label class="alt-label" title="Describe what is visible in the photo">Image alt text<input id="articleImageAlt" maxlength="180" placeholder="Describe the image"></label><label class="alt-label" title="Caption shown beneath the image">Photo caption<input id="articleImageCaption" maxlength="240" placeholder="Photo caption or credit"></label></div>
@@ -463,6 +466,8 @@ function collectAutosave() {
     title: $("articleTitle").value,
     category: $("articleCategory").value,
     format: $("articleFormat").value,
+    seoTitle: $("articleSeoTitle").value,
+    seoDescription: $("articleSeoDescription").value,
     date: $("articleDate").value,
     publishedAt: $("articlePublishedAt").value,
     author: $("articleAuthor").value,
@@ -502,6 +507,8 @@ function applyAutosave(snapshot) {
   $("articleTitle").value = snapshot.title || "";
   setComposerGroup(groupForCategory(snapshot.category || "World").name,snapshot.category || "World");
   $("articleFormat").value = snapshot.format || "";
+  $("articleSeoTitle").value = snapshot.seoTitle || "";
+  $("articleSeoDescription").value = snapshot.seoDescription || "";
   $("articleDate").value = snapshot.date || dhakaDateValue();
   $("articlePublishedAt").value = snapshot.publishedAt || "";
   $("articleAuthor").value = snapshot.author || "The Global Desk";
@@ -733,6 +740,7 @@ function openEditor(article, restoreData = null) {
   $("articleFormat").value = ""; $("formatWrap").hidden = true; $("articleFormat").required = false; $("checkFormat").hidden = true;
   $("articleImage").value = ""; $("articleImageAlt").value = ""; $("articleImageCaption").value = "";
   $("profileName").value = ""; $("profileTitle").value = ""; $("profileImage").value = "";
+  $("articleSeoTitle").value = ""; $("articleSeoDescription").value = "";
   if (richEditor) richEditor.setMarkdown("");
   else $("articleBody").hidden = false;
   if (article) {
@@ -754,6 +762,8 @@ function openEditor(article, restoreData = null) {
       $("articleDate").value = dateValue(field("date") || article.date);
       $("articlePublishedAt").value = field("publishedAt");
       $("articleDescription").value = field("description");
+      $("articleSeoTitle").value = field("seoTitle");
+      $("articleSeoDescription").value = field("seoDescription");
       $("articleImage").value = field("image");
       $("articleImageAlt").value = field("imageAlt");
       $("articleAuthor").value = field("author") || "The Global Desk";
@@ -943,7 +953,13 @@ function render() {
     remove.textContent = "Delete";
     remove.hidden = currentUser?.role !== "admin";
     remove.onclick = () => deleteArticle(a);
-    manage.append(edit, remove);
+    const unpublish = document.createElement("button");
+    unpublish.type = "button";
+    unpublish.className = "cms-btn small-btn gray";
+    unpublish.textContent = "Unpublish";
+    unpublish.hidden = currentUser?.role !== "admin" || !a.published;
+    unpublish.onclick = () => unpublishArticle(a, unpublish);
+    manage.append(edit, unpublish, remove);
 
     tr.append(title, date, statusCell, viewsCell, ratingCell, manage);
     $("rows").append(tr);
@@ -976,6 +992,19 @@ async function deleteArticle(article) {
     if (!$("editorPanel").hidden) closeEditor();
   } catch (error) {
     $("message").textContent = "Could not delete article: " + error.message;
+  }
+}
+
+async function unpublishArticle(article, button) {
+  if (!window.confirm(`Unpublish “${article.title || "Untitled"}”? It will leave the public site and be kept as a private draft. You can publish it again later.`)) return;
+  button.disabled = true;
+  try {
+    await api("/api/dashboard", {method:"DELETE", body:JSON.stringify({action:"unpublish", path:article.path, sha:article.sha, title:article.title || "Untitled"})});
+    $("message").textContent = "Story unpublished and saved as a private draft.";
+    await loadArticles();
+  } catch (error) {
+    $("message").textContent = "Could not unpublish story: " + error.message;
+    button.disabled = false;
   }
 }
 
@@ -1186,6 +1215,8 @@ $("editor").onsubmit = async event => {
     publishedAt: $("articlePublishedAt").value,
     author: $("articleAuthor").value,
     description: $("articleDescription").value,
+    seoTitle: $("articleSeoTitle").value,
+    seoDescription: $("articleSeoDescription").value,
     image: $("articleImage").value,
     imageAlt: $("articleImageAlt").value,
     imageCaption: $("articleImageCaption").value,
@@ -1321,12 +1352,19 @@ function updateHomepagePreview() {
   imageBox.firstElementChild.hidden = !!previewImage;
   $("titleCount").textContent = $("articleTitle").value.length + " / 180";
   $("summaryCount").textContent = $("articleDescription").value.length + " / 360";
+  const seoTitle = $("articleSeoTitle").value.trim() || title || "Search title preview";
+  const seoDescription = $("articleSeoDescription").value.trim() || summary || "Search description preview";
+  $("seoTitleCount").textContent = $("articleSeoTitle").value.length + " / 80";
+  $("seoDescriptionCount").textContent = $("articleSeoDescription").value.length + " / 180";
+  $("seoPreviewTitle").textContent = seoTitle;
+  $("seoPreviewUrl").textContent = "thegdesk.com/news/" + (title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "your-story") + "/";
+  $("seoPreviewDescription").textContent = seoDescription;
   updatePublishReadiness();
 }
 $("articleImage").oninput = () => { if (localCoverPreviewUrl) URL.revokeObjectURL(localCoverPreviewUrl); localCoverPreviewUrl = ""; updateHomepagePreview(); };
 $("articleImageCaption").addEventListener("input", updateHomepagePreview);
 $("profileImage").oninput = () => { if (localProfilePreviewUrl) URL.revokeObjectURL(localProfilePreviewUrl); localProfilePreviewUrl = ""; updateHomepagePreview(); };
-for (const id of ["articleTitle", "articleDescription", "articleAuthor", "articleDate", "profileName", "profileTitle"]) $(id).addEventListener("input", updateHomepagePreview);
+for (const id of ["articleTitle", "articleDescription", "articleSeoTitle", "articleSeoDescription", "articleAuthor", "articleDate", "profileName", "profileTitle"]) $(id).addEventListener("input", updateHomepagePreview);
 $("articleJustIn").onchange = updateHomepagePreview;
 function onEditorChange() {
   if (!editorReady || $("editorPanel").hidden) return;

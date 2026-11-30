@@ -53,6 +53,13 @@ function getField(frontmatter, name) {
   return match ? match[1].replace(/^["']|["']$/g, "").trim() : "";
 }
 
+function setFrontmatterField(frontmatter, name, value) {
+  const expression = new RegExp(`^[\\t ]*${name}\\s*:.*$`, "mi");
+  return expression.test(frontmatter)
+    ? frontmatter.replace(expression, `${name}: ${value}`)
+    : `${frontmatter.trimEnd()}\n${name}: ${value}`;
+}
+
 const ARTICLE_CATEGORIES = new Set([
   "World", "Asia", "Europe", "Middle East", "Africa", "Americas", "Asia-Pacific", "Earth",
   "United Nations", "Global Conflicts", "Environment", "Global Health", "Diplomacy",
@@ -363,6 +370,8 @@ export async function onRequestPost({ request, env }) {
     const category = String(input.category || "").trim();
     const date = String(input.date || "").trim();
     const description = String(input.description || "").trim();
+    const seoTitle = String(input.seoTitle || "").trim();
+    const seoDescription = String(input.seoDescription || "").trim();
     const image = safeImage(input.image);
     const imageAlt = String(input.imageAlt || "").trim();
     const imageCaption = String(input.imageCaption || "").trim();
@@ -375,7 +384,7 @@ export async function onRequestPost({ request, env }) {
     const justIn = input.justIn === true;
     const published = input.published === true;
     if (user.role !== "admin" && published) return json({error:"Editors can save drafts. An admin must review and publish the story."},403);
-    if (!title || title.length > 180 || !ARTICLE_CATEGORIES.has(category) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !description || description.length > 360 || image === null || imageAlt.length > 180 || imageCaption.length > 240 || profileName.length > 100 || profileTitle.length > 120 || profileImage === null || author.length > 100 || body.length < 20 || body.length > 100000 || !ARTICLE_FORMATS.has(format) || (format && category !== "Explainer")) {
+    if (!title || title.length > 180 || seoTitle.length > 80 || seoDescription.length > 180 || !ARTICLE_CATEGORIES.has(category) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !description || description.length > 360 || image === null || imageAlt.length > 180 || imageCaption.length > 240 || profileName.length > 100 || profileTitle.length > 120 || profileImage === null || author.length > 100 || body.length < 20 || body.length > 100000 || !ARTICLE_FORMATS.has(format) || (format && category !== "Explainer")) {
       return json({ error: "Please check the title, category, date, summary, image URL, author, and article text." }, 400);
     }
 
@@ -384,13 +393,15 @@ export async function onRequestPost({ request, env }) {
     const isExistingDraft = existingPath.startsWith("draft:");
     await ensureDraftStore(env);
     let createdBy = user.id;
+    let existingDraftPath = "";
     if (existingPath) {
       if (user.role !== "admin" && !isExistingDraft) return json({error:"Editors can only save their own drafts."},403);
       let existingContent = "";
       if (isExistingDraft) {
-        const savedDraft = await env.DB.prepare("SELECT content FROM cms_drafts WHERE id = ?").bind(existingPath.slice(6)).first();
+        const savedDraft = await env.DB.prepare("SELECT content, path FROM cms_drafts WHERE id = ?").bind(existingPath.slice(6)).first();
         if (!savedDraft) return json({error:"Draft not found. Refresh the newsroom and try again."},404);
         existingContent = String(savedDraft.content || "");
+        existingDraftPath = String(savedDraft.path || "");
       } else {
         const current = await getArticleFile(existingPath,env);
         if (!current.ok) return current;
@@ -416,6 +427,8 @@ export async function onRequestPost({ request, env }) {
       ...(publishedAt ? [`publishedAt: ${JSON.stringify(publishedAt)}`, `dateModified: ${JSON.stringify(published ? now : publishedAt)}`] : []),
       `category: ${JSON.stringify(category)}`,
       `description: ${JSON.stringify(description)}`,
+      ...(seoTitle ? [`seoTitle: ${JSON.stringify(seoTitle)}`] : []),
+      ...(seoDescription ? [`seoDescription: ${JSON.stringify(seoDescription)}`] : []),
       `image: ${JSON.stringify(image)}`,
       `imageAlt: ${JSON.stringify(imageAlt || title)}`,
       `imageCaption: ${JSON.stringify(imageCaption)}`,
@@ -434,7 +447,8 @@ export async function onRequestPost({ request, env }) {
 
     if (!published) {
       const id = isExistingDraft ? existingPath.slice(6) : crypto.randomUUID();
-      await env.DB.prepare(`INSERT INTO cms_drafts (id, path, content, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET path = excluded.path, content = excluded.content, updated_at = excluded.updated_at`).bind(id, `news/${date}-${slug}.md`, content, new Date().toISOString()).run();
+      const draftPath = isExistingDraft && isArticlePath(existingDraftPath) ? existingDraftPath : `news/${date}-${slug}.md`;
+      await env.DB.prepare(`INSERT INTO cms_drafts (id, path, content, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET path = excluded.path, content = excluded.content, updated_at = excluded.updated_at`).bind(id, draftPath, content, new Date().toISOString()).run();
       if (existingPath && !isExistingDraft) {
         if (!env.GITHUB_TOKEN) return json({ error: "GITHUB_TOKEN is missing; the draft was saved, but the live article could not be unpublished." }, 500);
         if (!input.sha) return json({ error: "Article version is missing. Draft was saved, but the live article could not be unpublished." }, 409);
@@ -447,7 +461,7 @@ export async function onRequestPost({ request, env }) {
 
     if (!env.GITHUB_TOKEN) return json({ error: "GITHUB_TOKEN is missing" }, 500);
     const publishingDraftId = isExistingDraft ? existingPath.slice(6) : "";
-    const path = isExistingDraft ? `news/${date}-${slug}.md` : (existingPath || `news/${date}-${slug}.md`);
+    const path = isExistingDraft ? (isArticlePath(existingDraftPath) ? existingDraftPath : `news/${date}-${slug}.md`) : (existingPath || `news/${date}-${slug}.md`);
     const payload = { message: `Publish: ${title}`, content: toBase64(content), branch: BRANCH };
     if (existingPath && !isExistingDraft) {
       if (!input.sha) return json({ error: "Article version is missing. Reload it before saving." }, 409);
@@ -487,6 +501,47 @@ export async function onRequestDelete({ request, env }) {
   try {
     const input = await request.json();
     const path = typeof input.path === "string" ? input.path : "";
+    if (input.action === "unpublish") {
+      if (!isArticlePath(path)) return json({ error: "Invalid article path" }, 400);
+      if (!input.sha || typeof input.sha !== "string" || input.sha.length > 80) return json({ error: "Article version is missing. Refresh the newsroom and try again." }, 409);
+      if (!env.DB) return json({ error: "D1 binding DB is missing" }, 500);
+      if (!env.GITHUB_TOKEN) return json({ error: "GITHUB_TOKEN is missing" }, 500);
+
+      const currentResponse = await getArticleFile(path, env);
+      if (!currentResponse.ok) return currentResponse;
+      const current = await currentResponse.json();
+      if (current.sha !== input.sha) return json({ error: "This story changed since the newsroom loaded it. Refresh and try again." }, 409);
+
+      const match = String(current.content || "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
+      if (!match) return json({ error: "This story has an unsupported format and cannot be unpublished safely." }, 422);
+      const frontmatter = match[1];
+      if (!["true", "yes", "1"].includes(getField(frontmatter, "published").toLowerCase())) {
+        return json({ error: "This story is already unpublished." }, 409);
+      }
+
+      let draftFrontmatter = setFrontmatterField(frontmatter, "published", "false");
+      draftFrontmatter = setFrontmatterField(draftFrontmatter, "justIn", "false");
+      draftFrontmatter = draftFrontmatter.replace(/^[\t ]*(?:publishedAt|dateModified)\s*:.*(?:\r?\n|$)/gmi, "");
+      const draftContent = `---\n${draftFrontmatter.trim()}\n---\n\n${match[2].trimStart()}`;
+      const draftId = crypto.randomUUID();
+      await ensureDraftStore(env);
+      await env.DB.prepare("INSERT INTO cms_drafts (id, path, content, updated_at) VALUES (?, ?, ?, ?)")
+        .bind(draftId, path, draftContent, new Date().toISOString()).run();
+
+      const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+      const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedPath}`, {
+        method: "DELETE",
+        headers: { ...githubHeaders(env), "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `Unpublish: ${String(getField(frontmatter, "title") || input.title || "Untitled").slice(0, 180)}`, sha: current.sha, branch: BRANCH })
+      });
+      if (!response.ok) {
+        await env.DB.prepare("DELETE FROM cms_drafts WHERE id = ?").bind(draftId).run().catch(() => {});
+        if (response.status === 404 || response.status === 409) return json({ error: "This story changed or is already unpublished. Refresh the newsroom and try again." }, 409);
+        return json({ error: "The story was not unpublished because GitHub could not update it." }, 502);
+      }
+      return json({ ok: true, path: `draft:${draftId}`, published: false, message: "Story unpublished and saved as a private draft." });
+    }
+
     if (/^draft:[A-Za-z0-9-]{8,80}$/.test(path)) {
       if (!env.DB) return json({ error: "D1 binding DB is missing" }, 500);
       await ensureDraftStore(env);

@@ -588,7 +588,7 @@ document.addEventListener('click', function(e) {
 
     function renderTopics() {
       list.replaceChildren();
-      var visibleTopics = allTopics.slice(0, 3);
+      var visibleTopics = allTopics.slice(0, 4);
       if (!visibleTopics.length) {
         var empty = document.createElement('p');
         empty.className = 'gd-trending-loading';

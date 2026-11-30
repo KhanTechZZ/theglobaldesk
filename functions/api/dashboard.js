@@ -137,6 +137,24 @@ async function ensureRevisionStore(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS cms_revisions (id TEXT PRIMARY KEY, path TEXT NOT NULL, title TEXT NOT NULL, action TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL)`).run();
 }
 
+async function ensureTrashStore(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS cms_trash (id TEXT PRIMARY KEY, source_path TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL, deleted_at TEXT NOT NULL, deleted_by TEXT NOT NULL, was_published INTEGER NOT NULL DEFAULT 0)`).run();
+}
+
+async function purgeExpiredTrash(env) {
+  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  await env.DB.prepare("DELETE FROM cms_trash WHERE deleted_at <= ?").bind(cutoff).run();
+}
+
+async function moveToTrash(env, { sourcePath, title, content, deletedBy, wasPublished }) {
+  const id = crypto.randomUUID();
+  await ensureTrashStore(env);
+  await purgeExpiredTrash(env);
+  await env.DB.prepare("INSERT INTO cms_trash (id,source_path,title,content,deleted_at,deleted_by,was_published) VALUES (?,?,?,?,?,?,?)")
+    .bind(id, sourcePath, title || "Untitled", content, new Date().toISOString(), deletedBy || "admin", wasPublished ? 1 : 0).run();
+  return id;
+}
+
 async function saveRevision(env, path, content, action) {
   const frontmatter = (String(content).match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
   const id = crypto.randomUUID();
@@ -172,6 +190,15 @@ export async function onRequestGet({ request, env }) {
       const result = await env.DB.prepare("SELECT id,title,action,created_at FROM cms_revisions WHERE path = ? ORDER BY created_at DESC LIMIT 30").bind(requestedHistory).all();
       return json({ ok: true, revisions: result.results || [] });
     }
+    if (query.get("trash") === "1") {
+      if (user.role !== "admin") return json({ error: "Unauthorized" }, 401);
+      if (!env.DB) return json({ error: "D1 binding DB is missing" }, 500);
+      await ensureTrashStore(env);
+      await purgeExpiredTrash(env);
+      const result = await env.DB.prepare("SELECT id,source_path,title,deleted_at,was_published FROM cms_trash ORDER BY deleted_at DESC").all();
+      const now = Date.now();
+      return json({ ok: true, items: (result.results || []).map(item => ({ ...item, daysLeft: Math.max(0, 30 - Math.floor((now - Date.parse(item.deleted_at)) / 86400000)) })) });
+    }
     const requestedDraft = query.get("draft");
     if (requestedDraft) {
       if (!/^[A-Za-z0-9-]{8,80}$/.test(requestedDraft)) return json({ error: "Invalid draft id" }, 400);
@@ -200,6 +227,8 @@ export async function onRequestGet({ request, env }) {
       return json({ error: "D1 binding DB is missing" }, 500);
     }
     await ensureDraftStore(env);
+    await ensureTrashStore(env);
+    await purgeExpiredTrash(env);
     if (!env.GITHUB_TOKEN) return json({ error: "GITHUB_TOKEN is missing" }, 500);
 
     const response = await fetch(
@@ -388,6 +417,41 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const input = await request.json();
+    if (input.action === "restore_trash") {
+      if (user.role !== "admin") return json({ error: "Unauthorized" }, 401);
+      const trashId = typeof input.id === "string" ? input.id : "";
+      if (!/^[A-Za-z0-9-]{8,80}$/.test(trashId)) return json({ error: "Invalid recycle bin item" }, 400);
+      await ensureTrashStore(env);
+      await purgeExpiredTrash(env);
+      const item = await env.DB.prepare("SELECT id,source_path,content,was_published FROM cms_trash WHERE id = ?").bind(trashId).first();
+      if (!item) return json({ error: "This story expired or is no longer in the recycle bin." }, 404);
+      if (!item.was_published) {
+        await ensureDraftStore(env);
+        const draftId = crypto.randomUUID();
+        const draftPath = isArticlePath(item.source_path) ? item.source_path : "news/restored-story.md";
+        await env.DB.prepare("INSERT INTO cms_drafts (id,path,content,updated_at) VALUES (?,?,?,?)").bind(draftId,draftPath,item.content,new Date().toISOString()).run();
+        await env.DB.prepare("DELETE FROM cms_trash WHERE id = ?").bind(trashId).run();
+        return json({ ok: true, path: `draft:${draftId}`, message: "Story restored to drafts." });
+      }
+      if (!isArticlePath(item.source_path)) return json({ error: "The original story path is invalid; it cannot be restored safely." }, 422);
+      if (!env.GITHUB_TOKEN) return json({ error: "GITHUB_TOKEN is missing" }, 500);
+      const currentResponse = await getArticleFile(item.source_path, env);
+      if (currentResponse.ok) return json({ error: "A story now uses the original URL. Rename or remove that story before restoring this one." }, 409);
+      if (currentResponse.status !== 404) return currentResponse;
+      const match = String(item.content || "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
+      if (!match) return json({ error: "This story has an unsupported format and cannot be restored safely." }, 422);
+      let frontmatter = setFrontmatterField(match[1], "published", "true");
+      frontmatter = setFrontmatterField(frontmatter, "dateModified", JSON.stringify(new Date().toISOString()));
+      const content = `---\n${frontmatter.trim()}\n---\n\n${match[2].trimStart()}`;
+      const encodedPath = item.source_path.split("/").map(encodeURIComponent).join("/");
+      const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedPath}`, {
+        method: "PUT", headers: { ...githubHeaders(env), "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `Restore from recycle bin: ${String(getField(frontmatter,"title") || "Story").slice(0,180)}`, content: toBase64(content), branch: BRANCH })
+      });
+      if (!response.ok) return json({ error: response.status === 409 || response.status === 422 ? "This URL is already in use. Refresh the newsroom and try again." : "GitHub could not restore this story." }, response.status === 409 || response.status === 422 ? 409 : 502);
+      await env.DB.prepare("DELETE FROM cms_trash WHERE id = ?").bind(trashId).run();
+      return json({ ok: true, path: item.source_path, message: "Story restored to the public site." });
+    }
     if (input.action === "restore_revision") {
       if (user.role !== "admin") return json({ error: "Unauthorized" }, 401);
       const path = typeof input.path === "string" ? input.path : "";
@@ -558,6 +622,14 @@ export async function onRequestDelete({ request, env }) {
   try {
     const input = await request.json();
     const path = typeof input.path === "string" ? input.path : "";
+    if (input.action === "purge_trash") {
+      const trashId = typeof input.id === "string" ? input.id : "";
+      if (!/^[A-Za-z0-9-]{8,80}$/.test(trashId)) return json({ error: "Invalid recycle bin item" }, 400);
+      await ensureTrashStore(env);
+      const result = await env.DB.prepare("DELETE FROM cms_trash WHERE id = ?").bind(trashId).run();
+      if (!result.meta?.changes) return json({ error: "This story is no longer in the recycle bin." }, 404);
+      return json({ ok: true, message: "Story permanently deleted." });
+    }
     if (input.action === "unpublish") {
       if (!isArticlePath(path)) return json({ error: "Invalid article path" }, 400);
       if (!input.sha || typeof input.sha !== "string" || input.sha.length > 80) return json({ error: "Article version is missing. Refresh the newsroom and try again." }, 409);
@@ -604,23 +676,44 @@ export async function onRequestDelete({ request, env }) {
       if (!env.DB) return json({ error: "D1 binding DB is missing" }, 500);
       await ensureDraftStore(env);
       const id = path.slice(6);
+      const draft = await env.DB.prepare("SELECT id,path,content FROM cms_drafts WHERE id = ?").bind(id).first();
+      if (!draft) return json({ error: "Draft not found" }, 404);
+      const frontmatter = (String(draft.content || "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
+      const trashId = await moveToTrash(env, {sourcePath:draft.path,title:getField(frontmatter,"title"),content:draft.content,deletedBy:(await getSessionUser(request,env))?.id,wasPublished:false});
       const result = await env.DB.prepare("DELETE FROM cms_drafts WHERE id = ?").bind(id).run();
-      if (!result.meta?.changes) return json({ error: "Draft not found" }, 404);
-      return json({ ok: true, message: "Draft deleted." });
+      if (!result.meta?.changes) {
+        await env.DB.prepare("DELETE FROM cms_trash WHERE id = ?").bind(trashId).run();
+        return json({ error: "Draft changed. Refresh the newsroom and try again." }, 409);
+      }
+      return json({ ok: true, message: "Draft moved to the recycle bin." });
     }
 
     if (!isArticlePath(path)) return json({ error: "Invalid article path" }, 400);
     if (!input.sha || typeof input.sha !== "string" || input.sha.length > 80) return json({ error: "Article version is missing. Reload and try again." }, 409);
     if (!env.GITHUB_TOKEN) return json({ error: "GITHUB_TOKEN is missing" }, 500);
+    if (!env.DB) return json({ error: "D1 binding DB is missing" }, 500);
+    const currentResponse = await getArticleFile(path, env);
+    if (!currentResponse.ok) return currentResponse;
+    const current = await currentResponse.json();
+    if (current.sha !== input.sha) return json({ error: "This story changed. Refresh the newsroom and try again." }, 409);
+    const frontmatter = (String(current.content || "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
+    const trashId = await moveToTrash(env, {sourcePath:path,title:getField(frontmatter,"title") || input.title,content:current.content,deletedBy:(await getSessionUser(request,env))?.id,wasPublished:true});
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
     const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedPath}`, {
       method: "DELETE",
       headers: { ...githubHeaders(env), "Content-Type": "application/json" },
       body: JSON.stringify({ message: `Delete article: ${String(input.title || "Untitled").slice(0, 180)}`, sha: input.sha, branch: BRANCH })
     });
-    if (response.status === 404 || response.status === 409) return json({ error: "Article changed or is already deleted. Refresh the newsroom and try again." }, 409);
-    if (!response.ok) return json({ error: "GitHub could not delete this article." }, 502);
-    return json({ ok: true, message: "Article deleted from the newsroom." });
+    if (response.status === 404 || response.status === 409) {
+      await env.DB.prepare("DELETE FROM cms_trash WHERE id = ?").bind(trashId).run();
+      return json({ error: "Article changed or is already deleted. Refresh the newsroom and try again." }, 409);
+    }
+    if (!response.ok) {
+      await env.DB.prepare("DELETE FROM cms_trash WHERE id = ?").bind(trashId).run();
+      return json({ error: "GitHub could not move this story to the recycle bin." }, 502);
+    }
+    await saveRevision(env, path, String(current.content || ""), "Before recycle bin").catch(() => {});
+    return json({ ok: true, message: "Story moved to the recycle bin." });
   } catch (error) {
     return json({ error: "Could not delete article", details: error.message }, 500);
   }

@@ -21,7 +21,8 @@
 #formatWrap[hidden]{display:none!important}
 .seo-preview{display:grid;gap:4px;padding:11px;border:1px solid #e4e8ed;border-radius:6px;background:#fff}.seo-preview strong{color:#1a0dab;font-size:15px;font-weight:500}.seo-preview span{color:#188038;font-size:11px;overflow-wrap:anywhere}.seo-preview p{margin:0;color:#4d5156;font-size:11px}
 button[hidden],a[hidden]{display:none!important}
-.revision-dialog{width:min(620px,calc(100vw - 24px));max-height:82vh;border:0;border-radius:12px;padding:0;box-shadow:0 18px 60px #10182844}.revision-dialog::backdrop{background:#10182888}.revision-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid #e5e9ef}.revision-head h2{margin:0}.revision-list{display:grid;gap:8px;padding:14px 18px;max-height:60vh;overflow:auto}.revision-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid #e5e9ef;border-radius:8px}.revision-item div{display:grid;gap:3px}.revision-item small{color:#718095}.revision-note{margin:0;padding:0 18px 14px;color:#718095;font-size:12px}
+@media(max-width:600px){.trash-item{align-items:stretch;flex-direction:column}.trash-item__actions{width:100%}.trash-item__actions button{flex:1;min-height:42px}}
+.revision-dialog{width:min(620px,calc(100vw - 24px));max-height:82vh;border:0;border-radius:12px;padding:0;box-shadow:0 18px 60px #10182844}.revision-dialog::backdrop{background:#10182888}.revision-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid #e5e9ef}.revision-head h2{margin:0}.revision-list{display:grid;gap:8px;padding:14px 18px;max-height:60vh;overflow:auto}.revision-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid #e5e9ef;border-radius:8px}.revision-item div{display:grid;gap:3px}.revision-item small{color:#718095}.revision-note{margin:0;padding:0 18px 14px;color:#718095;font-size:12px}.trash-dialog{width:min(720px,calc(100vw - 24px));max-height:84vh;border:0;border-radius:12px;padding:0;box-shadow:0 18px 60px #10182844}.trash-dialog::backdrop{background:#10182888}.trash-list{display:grid;gap:8px;padding:14px 18px;max-height:63vh;overflow:auto}.trash-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid #e5e9ef;border-radius:8px}.trash-item__info{display:grid;gap:4px;min-width:0}.trash-item__info strong{overflow-wrap:anywhere}.trash-item__info small{color:#718095}.trash-item__actions{display:flex;gap:6px;flex-shrink:0}.trash-item .purge-trash{background:#fff;color:#a52235;border:1px solid #e2c5cb}.trash-empty{padding:26px;text-align:center;color:#718095}.recycle-button{background:#fff;color:#183653;border:1px solid #d8e1eb;display:inline-flex;align-items:center;gap:7px}.recycle-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#eef3f8;color:#36516b;font-size:10px}
 #editor.composer-grid{grid-template-columns:minmax(255px,.84fr) minmax(400px,1.4fr) minmax(220px,.76fr);gap:11px;align-items:start;margin:12px 0}
 .composer-meta,.composer-body,.composer-preview{min-width:0;border:1px solid #dfe4e9;border-radius:7px;background:#fff;padding:12px}
 .composer-meta{display:flex;flex-direction:column;gap:9px}
@@ -273,12 +274,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 
 <main id="app" hidden>
-  <section class="dashboard-top"><div><h1>Editorial desk</h1></div><div class="dashboard-actions"><button class="cms-btn new-story" id="newArticle"><span>＋</span> New story</button><button class="icon-action" id="refreshTop" aria-label="Refresh newsroom" title="Refresh newsroom">↻</button></div></section>
+  <section class="dashboard-top"><div><h1>Editorial desk</h1></div><div class="dashboard-actions"><button type="button" class="cms-btn recycle-button" id="openRecycleBin" hidden>Recycle bin <span class="recycle-count" id="recycleBinCount">0</span></button><button class="cms-btn new-story" id="newArticle"><span>＋</span> New story</button><button class="icon-action" id="refreshTop" aria-label="Refresh newsroom" title="Refresh newsroom">↻</button></div></section>
 
   <aside id="restoreNotice" class="restore-notice" aria-live="polite" hidden><div><strong>Unfinished story saved in this tab</strong><p id="restoreSummary">Restore your recent writing and continue where you left off.</p></div><div class="restore-actions"><button type="button" id="restoreAutosave">Restore writing</button><button type="button" class="quiet" id="discardAutosave">Discard</button></div></aside>
 
   <section class="panel" id="editorPanel" hidden>
-    <div class="editor-top"><div><h2 id="editorHeading">New article</h2></div><div class="editor-top-actions"><button type="button" class="cms-btn small-btn delete-btn" id="deleteCurrentArticle" hidden>Delete story</button><button type="button" class="cms-btn gray small-btn" id="backToDesk">← Back to desk</button></div></div>
+    <div class="editor-top"><div><h2 id="editorHeading">New article</h2></div><div class="editor-top-actions"><button type="button" class="cms-btn small-btn delete-btn" id="deleteCurrentArticle" hidden>Move to recycle bin</button><button type="button" class="cms-btn gray small-btn" id="backToDesk">← Back to desk</button></div></div>
     <nav class="mobile-composer-nav" aria-label="Editor steps"><button type="button" class="mobile-composer-tab is-active" data-editor-step="details" aria-current="step"><span class="step-number">1</span>Details</button><button type="button" class="mobile-composer-tab" data-editor-step="write"><span class="step-number">2</span>Write</button><button type="button" class="mobile-composer-tab" data-editor-step="preview"><span class="step-number">3</span>Preview</button></nav>
     <form id="editor" class="composer-grid">
       <input type="hidden" id="articlePath"><input type="hidden" id="articleSha"><input type="hidden" id="articlePublishedAt"><input type="checkbox" id="articlePublished" hidden>
@@ -304,6 +305,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   </section>
 
   <dialog id="revisionHistoryDialog" class="revision-dialog"><div class="revision-head"><h2>Story history</h2><button type="button" class="cms-btn gray small-btn" onclick="document.getElementById('revisionHistoryDialog').close()">Close</button></div><div id="revisionHistoryList" class="revision-list" aria-live="polite"></div><p class="revision-note">Up to 30 previous versions are kept. Restoring a version publishes it immediately and preserves the current version in this history.</p></dialog>
+  <dialog id="recycleBinDialog" class="trash-dialog"><div class="revision-head"><div><h2>Recycle bin</h2><span class="help">Deleted stories stay here for 30 days</span></div><button type="button" class="cms-btn gray small-btn" id="closeRecycleBin">Close</button></div><div id="recycleBinList" class="trash-list" aria-live="polite"></div></dialog>
 
   <dialog id="editorsDialog" class="account-dialog"><div class="account-dialog-head"><div><span class="login-eyebrow">NEWSROOM ACCESS</span><h2>Manage editors</h2><p>Editors can write and save their own drafts. Only admins can publish or delete.</p></div><button type="button" id="closeEditors" class="icon-action" aria-label="Close editor management">×</button></div><form id="inviteEditorForm" class="invite-editor-form"><label>Editor name<input id="newEditorName" maxlength="100" required placeholder="Name"></label><label>Work email<input id="newEditorEmail" type="email" maxlength="254" required placeholder="name@example.com"></label><button type="submit" id="createEditorInvite">Create invite link</button></form><section id="inviteResult" class="invite-result" hidden><div><strong>One-time setup link</strong><p id="inviteExpiry">Expires in 48 hours. Share it directly with this editor.</p></div><div class="invite-copy-row"><input id="inviteLink" readonly aria-label="Editor invitation link"><button type="button" id="copyInviteLink">Copy link</button></div></section><p id="editorsMessage" role="status" class="editors-message"></p><div id="editorAccountList" class="editor-account-list"><p class="muted">Loading editor accounts…</p></div></dialog>
 
@@ -674,6 +676,7 @@ function showApp(user = currentUser) {
   $("userBadge").textContent = `${currentUser?.name || "Newsroom"} · ${admin ? "Admin" : "Editor"}`;
   $("userBadge").hidden = false;
   $("manageEditors").hidden = !admin;
+  $("openRecycleBin").hidden = !admin;
   $("newArticle").innerHTML = admin ? "<span>＋</span> New story" : "<span>＋</span> New draft";
   $("publishArticle").hidden = !admin;
 }
@@ -684,6 +687,7 @@ function showLogin() {
   $("login").hidden = false;
   $("logout").hidden = true;
   $("manageEditors").hidden = true;
+  $("openRecycleBin").hidden = true;
   $("userBadge").hidden = true;
   $("loginForm").hidden = false;
   $("inviteForm").hidden = true;
@@ -950,12 +954,6 @@ function render() {
     edit.textContent = a.path?.startsWith("draft:") ? "Edit draft" : "Edit";
     edit.hidden = currentUser?.role === "editor" && !!a.published;
     edit.onclick = event => { event.preventDefault(); openEditor(a); };
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "cms-btn small-btn delete-btn";
-    remove.textContent = "Delete";
-    remove.hidden = currentUser?.role !== "admin";
-    remove.onclick = () => deleteArticle(a);
     const unpublish = document.createElement("button");
     unpublish.type = "button";
     unpublish.className = "cms-btn small-btn gray";
@@ -968,7 +966,7 @@ function render() {
     history.textContent = "History";
     history.hidden = currentUser?.role !== "admin" || !a.published;
     history.onclick = () => showArticleHistory(a);
-    manage.append(edit, history, unpublish, remove);
+    manage.append(edit, history, unpublish);
 
     tr.append(title, date, statusCell, viewsCell, ratingCell, manage);
     $("rows").append(tr);
@@ -993,15 +991,101 @@ function storyRating(article) {
 }
 
 async function deleteArticle(article) {
-  if (!window.confirm(`Delete “${article.title || "Untitled"}”? This removes it from the site and newsroom.`)) return;
+  if (!window.confirm(`Move “${article.title || "Untitled"}” to the recycle bin? It will be removed from the public site now and permanently deleted after 30 days.`)) return;
   try {
     await api("/api/dashboard", {method:"DELETE", body:JSON.stringify({path:article.path, sha:article.sha, title:article.title || "Untitled"})});
-    $("message").textContent = "Article deleted.";
+    $("message").textContent = "Story moved to the recycle bin. It can be restored for 30 days.";
     await loadArticles();
     if (!$("editorPanel").hidden) closeEditor();
   } catch (error) {
-    $("message").textContent = "Could not delete article: " + error.message;
+    $("message").textContent = "Could not move story to the recycle bin: " + error.message;
   }
+}
+
+async function loadRecycleBin() {
+  const list = $("recycleBinList");
+  list.replaceChildren();
+  const loading = document.createElement("p");
+  loading.className = "trash-empty";
+  loading.textContent = "Loading deleted stories…";
+  list.append(loading);
+  try {
+    const data = await api("/api/dashboard?trash=1");
+    list.replaceChildren();
+    const items = Array.isArray(data.items) ? data.items : [];
+    $("recycleBinCount").textContent = items.length;
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "trash-empty";
+      empty.textContent = "Recycle bin is empty.";
+      list.append(empty);
+      return;
+    }
+    for (const item of items) {
+      const row = document.createElement("article");
+      row.className = "trash-item";
+      const info = document.createElement("div");
+      info.className = "trash-item__info";
+      const title = document.createElement("strong");
+      title.textContent = item.title || "Untitled story";
+      const deletedAt = new Date(item.deleted_at);
+      const timeLeft = item.daysLeft <= 1 ? "Less than 2 days left" : `${item.daysLeft} days left`;
+      const meta = document.createElement("small");
+      meta.textContent = `${item.was_published ? "Published story" : "Draft"} · Deleted ${new Intl.DateTimeFormat("en-GB", {dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Dhaka"}).format(deletedAt)} · ${timeLeft}`;
+      info.append(title, meta);
+      const actions = document.createElement("div");
+      actions.className = "trash-item__actions";
+      const restore = document.createElement("button");
+      restore.type = "button";
+      restore.className = "cms-btn small-btn";
+      restore.textContent = "Restore";
+      restore.onclick = async () => {
+        restore.disabled = true;
+        try {
+          const result = await api("/api/dashboard", {method:"POST",body:JSON.stringify({action:"restore_trash",id:item.id})});
+          $("message").textContent = result.message || "Story restored.";
+          await loadArticles();
+          await loadRecycleBin();
+        } catch (error) {
+          restore.disabled = false;
+          $("message").textContent = "Could not restore story: " + error.message;
+        }
+      };
+      const purge = document.createElement("button");
+      purge.type = "button";
+      purge.className = "cms-btn small-btn purge-trash";
+      purge.textContent = "Delete forever";
+      purge.onclick = async () => {
+        if (!window.confirm(`Permanently delete “${item.title || "Untitled story"}”? This cannot be undone.`)) return;
+        purge.disabled = true;
+        try {
+          await api("/api/dashboard", {method:"DELETE",body:JSON.stringify({action:"purge_trash",id:item.id})});
+          $("message").textContent = "Story permanently deleted.";
+          await loadRecycleBin();
+        } catch (error) {
+          purge.disabled = false;
+          $("message").textContent = "Could not permanently delete story: " + error.message;
+        }
+      };
+      actions.append(restore, purge);
+      row.append(info, actions);
+      list.append(row);
+    }
+  } catch (error) {
+    list.replaceChildren();
+    const failed = document.createElement("p");
+    failed.className = "trash-empty";
+    failed.textContent = "Could not load recycle bin: " + error.message;
+    list.append(failed);
+  }
+}
+
+async function refreshRecycleBinCount() {
+  if (currentUser?.role !== "admin") return;
+  try {
+    const data = await api("/api/dashboard?trash=1");
+    $("recycleBinCount").textContent = Array.isArray(data.items) ? data.items.length : 0;
+  } catch { /* Opening the recycle bin will show a useful error message. */ }
 }
 
 async function unpublishArticle(article, button) {
@@ -1113,6 +1197,7 @@ async function loadArticles() {
   try {
     const data = await api("/api/dashboard");
     articles = Array.isArray(data.articles) ? data.articles : [];
+    void refreshRecycleBinCount();
 
     $("total").textContent = data.total ?? articles.length;
     $("published").textContent =
@@ -1247,6 +1332,8 @@ $("copyInviteLink").onclick = async () => { try { await navigator.clipboard.writ
 
 $("refresh").onclick = loadArticles;
 $("refreshTop").onclick = loadArticles;
+$("openRecycleBin").onclick = async () => { $("recycleBinDialog").showModal(); await loadRecycleBin(); };
+$("closeRecycleBin").onclick = () => $("recycleBinDialog").close();
 $("openDrafts").onclick = () => { $("newsManagement").dataset.quickFilter = ""; $("search").value = ""; $("from").value = ""; $("to").value = ""; $("categoryFilter").value = "all"; $("statusFilter").value = "Draft"; render(); document.querySelector(".tablewrap").scrollIntoView({behavior:"smooth",block:"start"}); };
 $("newArticle").onclick = () => {
   const snapshot = readAutosave();

@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Libre+Franklin:wght@500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="homepage.css?v=20261130-editorial-clusters-v1">
+  <link rel="stylesheet" href="homepage.css?v=20261130-homepage-polish-v1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -560,7 +560,7 @@ document.addEventListener('click', function(e) {
   })();
 </script>
 
-<script src="/trend-editorial.js?v=20261130-editorial-clusters-v1"></script>
+<script src="/trend-editorial.js?v=20261130-homepage-polish-v1"></script>
 <script>
   (function () {
     var list = document.querySelector('[data-trending-list]');
@@ -594,30 +594,39 @@ document.addEventListener('click', function(e) {
         list.appendChild(empty);
       }
       visibleTopics.forEach(function (group) {
-        var item = document.createElement('div');
+        var item = document.createElement('details');
         item.className = 'gd-trending-topic';
+        var summary = document.createElement('summary');
+        summary.className = 'gd-trending-topic__summary';
         var title = document.createElement('span');
         title.className = 'gd-trending-topic__title';
         title.textContent = group.displayTitle;
         var volume = document.createElement('span');
         volume.className = 'gd-trending-topic__volume';
         volume.textContent = group.volume;
-        item.append(title, volume);
+        summary.append(title, volume);
+        item.appendChild(summary);
+        var extra = document.createElement('div');
+        extra.className = 'gd-trending-topic__extra';
         if (group.variants.length) {
-          var related = document.createElement('details');
-          related.className = 'gd-trending-topic__extra';
-          var relatedLabel = document.createElement('summary');
+          var relatedLabel = document.createElement('span');
+          relatedLabel.className = 'gd-trending-topic__extra-label';
           relatedLabel.textContent = 'Related searches';
-          var relatedText = document.createElement('p');
-          relatedText.textContent = group.variants.join(' · ');
-          related.append(relatedLabel, relatedText);
-          item.appendChild(related);
+          var relatedList = document.createElement('div');
+          relatedList.className = 'gd-trending-topic__variants';
+          group.variants.forEach(function (variant) {
+            var term = document.createElement('span');
+            term.textContent = variant;
+            relatedList.appendChild(term);
+          });
+          extra.append(relatedLabel, relatedList);
         }
         var coverage = window.GDEditorialTrends.findCoverage(group, publishedStories);
         if (coverage) {
-          var context = document.createElement('details');
-          context.className = 'gd-trending-topic__extra gd-trending-topic__extra--context';
-          var contextLabel = document.createElement('summary');
+          var context = document.createElement('div');
+          context.className = 'gd-trending-topic__context';
+          var contextLabel = document.createElement('span');
+          contextLabel.className = 'gd-trending-topic__extra-label';
           contextLabel.textContent = 'Why it matters';
           var contextText = document.createElement('p');
           contextText.textContent = coverage.description || coverage.title;
@@ -625,8 +634,9 @@ document.addEventListener('click', function(e) {
           contextLink.href = coverage.href;
           contextLink.textContent = 'Read our coverage';
           context.append(contextLabel, contextText, contextLink);
-          item.appendChild(context);
+          extra.appendChild(context);
         }
+        if (extra.childNodes.length) item.appendChild(extra);
         list.appendChild(item);
       });
       list.setAttribute('aria-busy', 'false');

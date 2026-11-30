@@ -82,9 +82,12 @@ description: "A live overview of the topics people are searching for around the 
       return marketCount >= 2 || (topic.category === 'Global conflicts' && volume >= 10000);
     }
     function buildRow(topic, country) {
-      var item = document.createElement('div');
+      var item = document.createElement('details');
       item.className = 'gd-trending-row';
       item.setAttribute('role', 'row');
+      var summary = document.createElement('summary');
+      summary.className = 'gd-trending-row__summary';
+      summary.setAttribute('role', 'group');
       var trendCell = document.createElement('div');
       trendCell.className = 'gd-trending-row__trend';
       trendCell.setAttribute('role', 'cell');
@@ -95,30 +98,7 @@ description: "A live overview of the topics people are searching for around the 
       category.className = 'gd-trending-row__category';
       category.textContent = topic.category;
       trendCell.append(category, title);
-      if (topic.variants.length) {
-        var related = document.createElement('details');
-        related.className = 'gd-trending-row__extra';
-        var relatedLabel = document.createElement('summary');
-        relatedLabel.textContent = 'Related searches';
-        var relatedText = document.createElement('span');
-        relatedText.textContent = topic.variants.join(' · ');
-        related.append(relatedLabel, relatedText);
-        trendCell.appendChild(related);
-      }
-      var coverage = window.GDEditorialTrends.findCoverage(topic, publishedStories);
-      if (coverage) {
-        var context = document.createElement('details');
-        context.className = 'gd-trending-row__extra gd-trending-row__extra--context';
-        var contextLabel = document.createElement('summary');
-        contextLabel.textContent = 'Why it matters';
-        var contextText = document.createElement('span');
-        contextText.textContent = coverage.description || coverage.title;
-        var contextLink = document.createElement('a');
-        contextLink.href = coverage.href;
-        contextLink.textContent = 'Read our coverage';
-        context.append(contextLabel, contextText, contextLink);
-        trendCell.appendChild(context);
-      }
+      summary.appendChild(trendCell);
       var volumeCell = document.createElement('div');
       volumeCell.className = 'gd-trending-row__volume-cell';
       volumeCell.setAttribute('role', 'cell');
@@ -126,7 +106,42 @@ description: "A live overview of the topics people are searching for around the 
       volume.className = 'gd-trending-row__volume';
       volume.textContent = topic.volume;
       volumeCell.appendChild(volume);
-      item.append(trendCell, volumeCell);
+      summary.appendChild(volumeCell);
+      item.appendChild(summary);
+      var extra = document.createElement('div');
+      extra.className = 'gd-trending-row__details';
+      if (topic.variants.length) {
+        var related = document.createElement('div');
+        related.className = 'gd-trending-row__extra';
+        var relatedLabel = document.createElement('strong');
+        relatedLabel.className = 'gd-trending-row__extra-label';
+        relatedLabel.textContent = 'Related searches';
+        var relatedList = document.createElement('div');
+        relatedList.className = 'gd-trending-row__variants';
+        topic.variants.forEach(function (variant) {
+          var term = document.createElement('span');
+          term.textContent = variant;
+          relatedList.appendChild(term);
+        });
+        related.append(relatedLabel, relatedList);
+        extra.appendChild(related);
+      }
+      var coverage = window.GDEditorialTrends.findCoverage(topic, publishedStories);
+      if (coverage) {
+        var context = document.createElement('div');
+        context.className = 'gd-trending-row__extra gd-trending-row__extra--context';
+        var contextLabel = document.createElement('strong');
+        contextLabel.className = 'gd-trending-row__extra-label';
+        contextLabel.textContent = 'Why it matters';
+        var contextText = document.createElement('span');
+        contextText.textContent = coverage.description || coverage.title;
+        var contextLink = document.createElement('a');
+        contextLink.href = coverage.href;
+        contextLink.textContent = 'Read our coverage';
+        context.append(contextLabel, contextText, contextLink);
+        extra.appendChild(context);
+      }
+      if (extra.childNodes.length) item.appendChild(extra);
       return item;
     }
     function render(data) {

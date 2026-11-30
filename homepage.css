@@ -8771,3 +8771,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (max-width:760px) {
   .gd-opinion-grid > article.gd-opinion-feature .gd-opinion-feature__body > .gd-editor-profile img { width:64px!important; height:64px!important; flex-basis:64px; }
 }
+
+/* Final desktop lead-story inset: outrank earlier theme rules without enlarging the hero. */
+@media (min-width:1001px) {
+  .gd-home .gd-lead-story > .gd-lead-story__link { height:360px!important; min-height:360px!important; }
+  .gd-home .gd-lead-story__content { gap:.38rem!important; padding:1.05rem 1.7rem 1.1rem!important; }
+  .gd-home .gd-lead-story__content h1 { max-width:22ch; margin:.1rem 0 .2rem!important; font-size:clamp(1.8rem,2.05vw,2rem)!important; line-height:1.08!important; }
+  .gd-home .gd-lead-story__content .gd-hero-date { margin:.1rem 0!important; line-height:1.25!important; }
+  .gd-home .gd-lead-story__content > p { display:-webkit-box!important; overflow:hidden!important; margin:0!important; font-size:.9rem!important; line-height:1.35!important; -webkit-box-orient:vertical!important; -webkit-line-clamp:2!important; }
+}

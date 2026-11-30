@@ -15,7 +15,7 @@ description: "A live overview of the topics people are searching for around the 
       <time class="gd-trending-updated" data-trending-updated>Checking update time…</time>
     </div>
   </div>
-  <div class="gd-trending-page__meta"><p data-trending-count>Loading news topics…</p><span>Estimated volume · start time is first seen in the trend feed</span></div>
+  <div class="gd-trending-page__meta"><p data-trending-count>Loading news topics…</p><span>Estimated search volume · attention split is calculated from tracked market volumes.</span></div>
   <ol data-trend-coverage-candidates hidden>
     {% for post in collections.publishedNews | take(100) %}
     <li data-trend-description="{{ post.data.description | escape }}"><h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3></li>
@@ -24,6 +24,7 @@ description: "A live overview of the topics people are searching for around the 
   <div class="gd-trending-table" role="table" aria-label="Trending searches">
     <div class="gd-trending-table__head" role="row">
       <span role="columnheader">Topic</span>
+      <span role="columnheader">Global spread</span>
       <span role="columnheader">Search volume</span>
     </div>
     <div class="gd-trending-page__list" data-trending-page-list role="rowgroup" aria-live="polite" aria-busy="true">
@@ -32,7 +33,7 @@ description: "A live overview of the topics people are searching for around the 
   </div>
 </section>
 
-<script src="/trend-editorial.js?v=20261130-trend-timing-v1"></script>
+<script src="/trend-editorial.js?v=20261130-trend-insights-v1"></script>
 <script>
   (function () {
     var list = document.querySelector('[data-trending-page-list]');
@@ -136,6 +137,23 @@ description: "A live overview of the topics people are searching for around the 
       state.textContent = topic.active ? 'Trending now' : 'Trend ended';
       trendCell.appendChild(state);
       summary.appendChild(trendCell);
+      var reachCell = document.createElement('div');
+      reachCell.className = 'gd-trending-row__reach-cell';
+      reachCell.setAttribute('role', 'cell');
+      var reachLabel = document.createElement('span');
+      reachLabel.className = 'gd-trending-row__reach-label';
+      reachLabel.textContent = country ? 'Selected market' : 'Global spread';
+      var reachValue = document.createElement('strong');
+      reachValue.className = 'gd-trending-row__reach-value';
+      reachValue.textContent = country ? country : 'Across ' + topic.marketCount + ' ' + (topic.marketCount === 1 ? 'market' : 'markets');
+      reachCell.append(reachLabel, reachValue);
+      if (!country && topic.topMarkets && topic.topMarkets.length) {
+        var marketList = document.createElement('span');
+        marketList.className = 'gd-trending-row__top-markets';
+        marketList.textContent = topic.topMarkets.join(' · ');
+        reachCell.appendChild(marketList);
+      }
+      summary.appendChild(reachCell);
       var volumeCell = document.createElement('div');
       volumeCell.className = 'gd-trending-row__volume-cell';
       volumeCell.setAttribute('role', 'cell');
@@ -163,13 +181,24 @@ description: "A live overview of the topics people are searching for around the 
         related.append(relatedLabel, relatedList);
         extra.appendChild(related);
       }
+      if (!country && topic.topMarketShare && topic.topMarkets && topic.topMarkets.length) {
+        var attention = document.createElement('div');
+        attention.className = 'gd-trending-row__extra gd-trending-row__extra--attention';
+        var attentionLabel = document.createElement('strong');
+        attentionLabel.className = 'gd-trending-row__extra-label';
+        attentionLabel.textContent = 'Attention split';
+        var attentionText = document.createElement('span');
+        attentionText.textContent = topic.topMarkets[0] + ' accounts for ' + topic.topMarketShare + '% of combined tracked volume.';
+        attention.append(attentionLabel, attentionText);
+        extra.appendChild(attention);
+      }
       var coverage = window.GDEditorialTrends.findCoverage(topic, publishedStories);
       if (coverage) {
         var context = document.createElement('div');
         context.className = 'gd-trending-row__extra gd-trending-row__extra--context';
         var contextLabel = document.createElement('strong');
         contextLabel.className = 'gd-trending-row__extra-label';
-        contextLabel.textContent = 'Why it matters';
+        contextLabel.textContent = 'The Global Desk coverage';
         var contextText = document.createElement('span');
         contextText.textContent = coverage.description || coverage.title;
         var contextLink = document.createElement('a');

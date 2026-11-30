@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Libre+Franklin:wght@500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="homepage.css?v=20261130-trend-narrow-v1">
+  <link rel="stylesheet" href="homepage.css?v=20261130-trend-insights-v1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -560,7 +560,7 @@ document.addEventListener('click', function(e) {
   })();
 </script>
 
-<script src="/trend-editorial.js?v=20261130-homepage-polish-v1"></script>
+<script src="/trend-editorial.js?v=20261130-trend-insights-v1"></script>
 <script>
   (function () {
     var list = document.querySelector('[data-trending-list]');
@@ -608,6 +608,48 @@ document.addEventListener('click', function(e) {
         item.appendChild(summary);
         var extra = document.createElement('div');
         extra.className = 'gd-trending-topic__extra';
+        var facts = document.createElement('div');
+        facts.className = 'gd-trending-topic__facts';
+        var reach = document.createElement('div');
+        reach.className = 'gd-trending-topic__fact';
+        var reachLabel = document.createElement('span');
+        reachLabel.className = 'gd-trending-topic__extra-label';
+        reachLabel.textContent = 'Global spread';
+        var reachValue = document.createElement('strong');
+        reachValue.textContent = 'Across ' + group.marketCount + ' ' + (group.marketCount === 1 ? 'market' : 'markets');
+        var reachMarkets = document.createElement('span');
+        reachMarkets.textContent = (group.topMarkets || []).join(' · ');
+        reach.append(reachLabel, reachValue, reachMarkets);
+        facts.appendChild(reach);
+        if (group.topMarketShare && group.topMarkets && group.topMarkets.length) {
+          var attention = document.createElement('div');
+          attention.className = 'gd-trending-topic__fact';
+          var attentionLabel = document.createElement('span');
+          attentionLabel.className = 'gd-trending-topic__extra-label';
+          attentionLabel.textContent = 'Attention split';
+          var attentionValue = document.createElement('strong');
+          attentionValue.textContent = group.topMarkets[0] + ' · ' + group.topMarketShare + '%';
+          var attentionHint = document.createElement('span');
+          attentionHint.textContent = 'of combined tracked volume';
+          attention.append(attentionLabel, attentionValue, attentionHint);
+          facts.appendChild(attention);
+        }
+        if (group.startedAt) {
+          var firstSeen = document.createElement('div');
+          firstSeen.className = 'gd-trending-topic__fact';
+          var firstSeenLabel = document.createElement('span');
+          firstSeenLabel.className = 'gd-trending-topic__extra-label';
+          firstSeenLabel.textContent = 'First seen';
+          var firstSeenValue = document.createElement('time');
+          firstSeenValue.dateTime = new Date(group.startedAt).toISOString();
+          var elapsed = Math.max(0, Math.floor((Date.now() - Date.parse(group.startedAt)) / 3600000));
+          var localTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(group.startedAt));
+          firstSeenValue.textContent = elapsed < 1 ? 'Less than an hour ago' : elapsed + ' hours ago';
+          firstSeenValue.title = 'First seen at ' + localTime + ' local time';
+          firstSeen.append(firstSeenLabel, firstSeenValue);
+          facts.appendChild(firstSeen);
+        }
+        extra.appendChild(facts);
         if (group.variants.length) {
           var relatedLabel = document.createElement('span');
           relatedLabel.className = 'gd-trending-topic__extra-label';
@@ -627,7 +669,7 @@ document.addEventListener('click', function(e) {
           context.className = 'gd-trending-topic__context';
           var contextLabel = document.createElement('span');
           contextLabel.className = 'gd-trending-topic__extra-label';
-          contextLabel.textContent = 'Why it matters';
+          contextLabel.textContent = 'The Global Desk coverage';
           var contextText = document.createElement('p');
           contextText.textContent = coverage.description || coverage.title;
           var contextLink = document.createElement('a');

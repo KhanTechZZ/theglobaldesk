@@ -115,10 +115,16 @@
       group.members.sort(function (a, b) { return volumeFor(b, country) - volumeFor(a, country); });
       var primary = group.members[0];
       var startTimes = [];
+      var seenMarkets = new Set();
+      var marketVolumes = Object.create(null);
       group.members.forEach(function (member) {
         var marketTime = country && member.marketStartedAt && member.marketStartedAt[country];
         var start = marketTime || member.startedAt;
         if (start && !Number.isNaN(Date.parse(start))) startTimes.push(start);
+        (member.markets || []).forEach(function (market) { seenMarkets.add(market); });
+        Object.keys(member.marketVolumes || {}).forEach(function (market) {
+          marketVolumes[market] = (marketVolumes[market] || 0) + (Number(member.marketVolumes[market]) || 0);
+        });
         if (!country && member.marketStartedAt) {
           Object.keys(member.marketStartedAt).forEach(function (market) {
             var marketStart = member.marketStartedAt[market];
@@ -127,6 +133,11 @@
         }
       });
       startTimes.sort(function (a, b) { return Date.parse(a) - Date.parse(b); });
+      if (country) seenMarkets = new Set([country]);
+      var topMarkets = country ? [country] : Object.keys(marketVolumes).sort(function (a, b) { return marketVolumes[b] - marketVolumes[a]; }).slice(0, 3);
+      if (!topMarkets.length) topMarkets = Array.from(seenMarkets).slice(0, 3);
+      var trackedVolume = Object.keys(marketVolumes).reduce(function (sum, market) { return sum + marketVolumes[market]; }, 0);
+      var marketCount = country ? 1 : Math.max(seenMarkets.size, Number(primary.marketCount) || 0);
       return {
         topic: primary,
         title: primary.title,
@@ -136,6 +147,10 @@
         volume: numberFormat.format(volumeFor(primary, country)) + '+',
         startedAt: startTimes[0] || null,
         active: group.members.some(function (member) { return member.active === true; }),
+        marketCount: marketCount,
+        markets: Array.from(seenMarkets),
+        topMarkets: topMarkets,
+        topMarketShare: !country && trackedVolume && topMarkets.length ? Math.round(marketVolumes[topMarkets[0]] / trackedVolume * 100) : null,
         members: group.members,
         variants: relatedQueries(group.members, primary),
         variantCount: Math.max(0, group.members.length - 1)

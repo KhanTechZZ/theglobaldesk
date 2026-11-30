@@ -567,8 +567,28 @@ document.addEventListener('click', function(e) {
     var refreshMs = 60 * 60 * 1000;
     var allTopics = [];
 
+    var editorialSignals = {
+      'Global conflicts': /\b(war|conflict|invasion|attack|airstrike|ceasefire|hostage|military|refugee|sanction|nuclear|palestin|gaza|ukraine|russia|iran|israel|sudan|myanmar|congo|yemen|haiti|lebanon|syria|afghanistan|taiwan|hamas|hezbollah|houthi|taliban|libya|missile|bombing|peace talks)\b/i,
+      'Politics & elections': /\b(election|president|government|parliament|prime minister|politic|senate|congress|minister|policy|trump|putin|zelensky|netanyahu|biden|xi jinping|united nations|campaign|ballot|referendum|legislation|summit)\b/i,
+      'Economy & business': /\b(economy|inflation|stock market|stocks|currency|debt|gold|silver|oil|trade|tariff|interest rate|jobs|bank|business|bitcoin|nasdaq|shares|finance|earnings|crypto|forex|reserve|fuel price|cost of living|recession)\b/i,
+      'Weather & disasters': /\b(earthquake|flood|storm|cyclone|hurricane|wildfire|drought|typhoon|tsunami|disaster|tornado|volcano|landslide|evacuation|emergency alert|weather warning)\b/i,
+      'Health & medicine': /\b(outbreak|epidemic|pandemic|public health|healthcare|health act|disease|virus|coronavirus|covid|vaccine|medicine|medical)\b/i,
+      'Technology & AI': /\b(artificial intelligence|\bai\b|cyberattack|cybersecurity|technology|tech|software|chatgpt|openai|nvidia|chip|data breach|data center|robotics|quantum)\b/i,
+      'Science & space': /\b(space|spacex|nasa|scientist|science|research|mission|telescope|astronomy|satellite|mars|moon landing|rocket launch)\b/i,
+      'Law & justice': /\b(international criminal court|war crimes|court ruling|supreme court|judge|legal|trial|verdict|prosecutor|arrest warrant|human rights)\b/i,
+      'Social issues': /\b(immigration|poverty|human rights|protest|minimum wage|homelessness|strike action|workers strike)\b/i
+    };
+    var editorialNoise = /\b(vs\.?|versus|match|scorecard|standings|league|tournament|cricket|football|soccer|basketball|tennis|nfl|nba|fifa|uefa|player|season|celebrity|actor|actress|singer|album|movie|film|netflix|tv show|reality show|war eagle|adesanya|horoscope|recipe|weather tomorrow|weather today|weather forecast|local weather)\b/i;
+
     function countryCount(topic) {
       return Number(topic.marketCount) || (Array.isArray(topic.markets) ? topic.markets.length : 0);
+    }
+
+    function isImportantTopic(topic) {
+      var signal = editorialSignals[topic.category];
+      var volume = Number(topic.volumeValue) || 0;
+      if (!signal || volume < 1000 || editorialNoise.test(topic.title || '') || !signal.test(topic.title || '')) return false;
+      return countryCount(topic) >= 2 || (topic.category === 'Global conflicts' && volume >= 10000);
     }
 
     function showUnavailable() {
@@ -582,7 +602,7 @@ document.addEventListener('click', function(e) {
 
     function render(data) {
       if (!Array.isArray(data.topics)) throw new Error('No trends returned');
-      allTopics = data.topics.filter(function(topic) { return countryCount(topic) >= 2; });
+      allTopics = data.topics.filter(isImportantTopic);
       renderTopics();
     }
 

@@ -30,7 +30,19 @@ description: "A live overview of the topics people are searching for around the 
     if (!list || !countryFilter || !categoryFilter) return;
     var allTopics = [];
     var compactNumber = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
-    var categories = ['Global conflicts', 'Politics & elections', 'Economy & business', 'Weather & disasters', 'Health & medicine', 'Technology & AI', 'Science & space', 'Sports', 'Entertainment & culture', 'Education & exams', 'Law & justice', 'Public figures', 'Companies & products', 'Travel & places', 'Food & lifestyle', 'Religion & faith', 'Social issues', 'Other trending searches'];
+    var categories = ['Global conflicts', 'Politics & elections', 'Economy & business', 'Weather & disasters', 'Health & medicine', 'Technology & AI', 'Science & space', 'Law & justice', 'Social issues'];
+    var editorialSignals = {
+      'Global conflicts': /\b(war|conflict|invasion|attack|airstrike|ceasefire|hostage|military|refugee|sanction|nuclear|palestin|gaza|ukraine|russia|iran|israel|sudan|myanmar|congo|yemen|haiti|lebanon|syria|afghanistan|taiwan|hamas|hezbollah|houthi|taliban|libya|missile|bombing|peace talks)\b/i,
+      'Politics & elections': /\b(election|president|government|parliament|prime minister|politic|senate|congress|minister|policy|trump|putin|zelensky|netanyahu|biden|xi jinping|united nations|campaign|ballot|referendum|legislation|summit)\b/i,
+      'Economy & business': /\b(economy|inflation|stock market|stocks|currency|debt|gold|silver|oil|trade|tariff|interest rate|jobs|bank|business|bitcoin|nasdaq|shares|finance|earnings|crypto|forex|reserve|fuel price|cost of living|recession)\b/i,
+      'Weather & disasters': /\b(earthquake|flood|storm|cyclone|hurricane|wildfire|drought|typhoon|tsunami|disaster|tornado|volcano|landslide|evacuation|emergency alert|weather warning)\b/i,
+      'Health & medicine': /\b(outbreak|epidemic|pandemic|public health|healthcare|health act|disease|virus|coronavirus|covid|vaccine|medicine|medical)\b/i,
+      'Technology & AI': /\b(artificial intelligence|\bai\b|cyberattack|cybersecurity|technology|tech|software|chatgpt|openai|nvidia|chip|data breach|data center|robotics|quantum)\b/i,
+      'Science & space': /\b(space|spacex|nasa|scientist|science|research|mission|telescope|astronomy|satellite|mars|moon landing|rocket launch)\b/i,
+      'Law & justice': /\b(international criminal court|war crimes|court ruling|supreme court|judge|legal|trial|verdict|prosecutor|arrest warrant|human rights)\b/i,
+      'Social issues': /\b(immigration|poverty|human rights|protest|minimum wage|homelessness|strike action|workers strike)\b/i
+    };
+    var editorialNoise = /\b(vs\.?|versus|match|scorecard|standings|league|tournament|cricket|football|soccer|basketball|tennis|nfl|nba|fifa|uefa|player|season|celebrity|actor|actress|singer|album|movie|film|netflix|tv show|reality show|war eagle|adesanya|horoscope|recipe|weather tomorrow|weather today|weather forecast|local weather)\b/i;
     var filteredTopics = [];
     var renderedCount = 0;
     var batchSize = 60;
@@ -52,6 +64,16 @@ description: "A live overview of the topics people are searching for around the 
         option.textContent = value;
         select.appendChild(option);
       });
+    }
+
+    function isImportantTopic(topic, country) {
+      var signal = editorialSignals[topic.category];
+      var selectedVolume = country ? (topic.marketVolumes || {})[country] : topic.volumeValue;
+      var volume = Number(selectedVolume) || 0;
+      var marketCount = Number(topic.marketCount) || (topic.markets || []).length;
+      if (!signal || volume < 1000 || editorialNoise.test(topic.title || '') || !signal.test(topic.title || '')) return false;
+      if (country) return (topic.markets || []).indexOf(country) !== -1;
+      return marketCount >= 2 || (topic.category === 'Global conflicts' && volume >= 10000);
     }
     function buildRow(topic, country) {
       var item = document.createElement('div');
@@ -79,16 +101,14 @@ description: "A live overview of the topics people are searching for around the 
       if (!Array.isArray(data.topics)) throw new Error('No trends returned');
       allTopics = data.topics;
       if (countryFilter.options.length === 1) addOptions(countryFilter, (data.sourcesAvailable || []).slice().sort(function (a, b) { return a.localeCompare(b); }));
-      var available = categories.filter(function (category) { return allTopics.some(function (topic) { return topic.category === category; }); });
+      var available = categories.filter(function (category) { return allTopics.some(function (topic) { return topic.category === category && isImportantTopic(topic, ''); }); });
       if (categoryFilter.options.length === 1) addOptions(categoryFilter, available);
       drawTopics();
     }
     function drawTopics() {
       var country = countryFilter.value;
       var category = categoryFilter.value;
-      filteredTopics = allTopics.filter(function (topic) {
-        return (!country || (topic.markets || []).indexOf(country) !== -1) && (!category || topic.category === category);
-      });
+      filteredTopics = allTopics.filter(function (topic) { return isImportantTopic(topic, country) && (!category || topic.category === category); });
       filteredTopics.sort(function (a, b) {
         var aVolume = country ? ((a.marketVolumes || {})[country] || 0) : (a.volumeValue || 0);
         var bVolume = country ? ((b.marketVolumes || {})[country] || 0) : (b.volumeValue || 0);

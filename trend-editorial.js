@@ -114,6 +114,19 @@
     return groups.map(function (group) {
       group.members.sort(function (a, b) { return volumeFor(b, country) - volumeFor(a, country); });
       var primary = group.members[0];
+      var startTimes = [];
+      group.members.forEach(function (member) {
+        var marketTime = country && member.marketStartedAt && member.marketStartedAt[country];
+        var start = marketTime || member.startedAt;
+        if (start && !Number.isNaN(Date.parse(start))) startTimes.push(start);
+        if (!country && member.marketStartedAt) {
+          Object.keys(member.marketStartedAt).forEach(function (market) {
+            var marketStart = member.marketStartedAt[market];
+            if (marketStart && !Number.isNaN(Date.parse(marketStart))) startTimes.push(marketStart);
+          });
+        }
+      });
+      startTimes.sort(function (a, b) { return Date.parse(a) - Date.parse(b); });
       return {
         topic: primary,
         title: primary.title,
@@ -121,6 +134,8 @@
         category: group.category,
         volumeValue: volumeFor(primary, country),
         volume: numberFormat.format(volumeFor(primary, country)) + '+',
+        startedAt: startTimes[0] || null,
+        active: group.members.some(function (member) { return member.active === true; }),
         members: group.members,
         variants: relatedQueries(group.members, primary),
         variantCount: Math.max(0, group.members.length - 1)

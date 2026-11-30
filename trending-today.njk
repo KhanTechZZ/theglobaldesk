@@ -10,7 +10,12 @@ description: "A live overview of the topics people are searching for around the 
   <div class="gd-trending-toolbar" aria-label="Filter trending topics">
     <label class="gd-trending-filter"><span>Country</span><select data-trending-country><option value="">Worldwide</option></select></label>
     <label class="gd-trending-filter"><span>Topic</span><select data-trending-category><option value="">All topics</option></select></label>
+    <div class="gd-trending-live" aria-live="polite">
+      <span class="gd-trending-live__status"><i aria-hidden="true"></i> Trend snapshot</span>
+      <time class="gd-trending-updated" data-trending-updated>Checking update time…</time>
+    </div>
   </div>
+  <div class="gd-trending-page__meta"><p data-trending-count>Loading news topics…</p><span>Google Trends estimates · start time is when a topic first appeared in the available trend feed</span></div>
   <ol data-trend-coverage-candidates hidden>
     {% for post in collections.publishedNews | take(100) %}
     <li data-trend-description="{{ post.data.description | escape }}"><h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3></li>
@@ -27,12 +32,14 @@ description: "A live overview of the topics people are searching for around the 
   </div>
 </section>
 
-<script src="/trend-editorial.js?v=20261130-editorial-clusters-v1"></script>
+<script src="/trend-editorial.js?v=20261130-trend-timing-v1"></script>
 <script>
   (function () {
     var list = document.querySelector('[data-trending-page-list]');
     var countryFilter = document.querySelector('[data-trending-country]');
     var categoryFilter = document.querySelector('[data-trending-category]');
+    var updatedLabel = document.querySelector('[data-trending-updated]');
+    var countLabel = document.querySelector('[data-trending-count]');
     if (!list || !countryFilter || !categoryFilter || !window.GDEditorialTrends) return;
     var allTopics = [];
     var publishedStories = Array.from(document.querySelectorAll('[data-trend-coverage-candidates] li'));
@@ -72,6 +79,30 @@ description: "A live overview of the topics people are searching for around the 
       });
     }
 
+    function relativeTime(value) {
+      var timestamp = Date.parse(value || '');
+      if (!Number.isFinite(timestamp)) return '';
+      var minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+      if (minutes < 1) return 'just now';
+      if (minutes < 60) return minutes + ' min' + (minutes === 1 ? '' : 's') + ' ago';
+      var hours = Math.floor(minutes / 60);
+      if (hours < 24) return hours + ' hr' + (hours === 1 ? '' : 's') + ' ago';
+      var days = Math.floor(hours / 24);
+      return days + ' day' + (days === 1 ? '' : 's') + ' ago';
+    }
+    function formatStartedAt(value) {
+      if (!value || !Number.isFinite(Date.parse(value))) return null;
+      var date = new Date(value);
+      var time = document.createElement('time');
+      time.className = 'gd-trending-row__time';
+      time.dateTime = date.toISOString();
+      var localTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+      var localZone = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(date).filter(function (part) { return part.type === 'timeZoneName'; })[0];
+      time.title = 'First seen ' + new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date) + (localZone ? ' (' + localZone.value + ')' : '');
+      time.textContent = 'Started ' + relativeTime(value) + ' · ' + localTime;
+      return time;
+    }
+
     function isImportantTopic(topic, country) {
       var signal = editorialSignals[topic.category];
       var selectedVolume = country ? (topic.marketVolumes || {})[country] : topic.volumeValue;
@@ -98,6 +129,12 @@ description: "A live overview of the topics people are searching for around the 
       category.className = 'gd-trending-row__category';
       category.textContent = topic.category;
       trendCell.append(category, title);
+      var timing = formatStartedAt(topic.startedAt);
+      if (timing) trendCell.appendChild(timing);
+      var state = document.createElement('span');
+      state.className = 'gd-trending-row__state' + (topic.active ? ' is-active' : '');
+      state.textContent = topic.active ? 'Trending now' : 'Trend ended';
+      trendCell.appendChild(state);
       summary.appendChild(trendCell);
       var volumeCell = document.createElement('div');
       volumeCell.className = 'gd-trending-row__volume-cell';
@@ -147,6 +184,12 @@ description: "A live overview of the topics people are searching for around the 
     function render(data) {
       if (!Array.isArray(data.topics)) throw new Error('No trends returned');
       allTopics = data.topics;
+      if (updatedLabel && data.updatedAt && Number.isFinite(Date.parse(data.updatedAt))) {
+        var updatedDate = new Date(data.updatedAt);
+        updatedLabel.dateTime = updatedDate.toISOString();
+        updatedLabel.textContent = 'Updated ' + relativeTime(data.updatedAt);
+        updatedLabel.title = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(updatedDate);
+      }
       if (countryFilter.options.length === 1) addOptions(countryFilter, (data.sourcesAvailable || []).slice().sort(function (a, b) { return a.localeCompare(b); }));
       if (categoryFilter.options.length === 1) addOptions(categoryFilter, categories);
       drawTopics();
@@ -155,6 +198,7 @@ description: "A live overview of the topics people are searching for around the 
       var country = countryFilter.value;
       var category = categoryFilter.value;
       filteredTopics = window.GDEditorialTrends.select(allTopics, country).filter(function (topic) { return !category || topic.category === category; });
+      if (countLabel) countLabel.textContent = filteredTopics.length + ' newsroom-relevant topic' + (filteredTopics.length === 1 ? '' : 's') + (country ? ' in ' + country : ' worldwide');
       if (renderObserver && sentinel) renderObserver.unobserve(sentinel);
       list.replaceChildren();
       renderedCount = 0;

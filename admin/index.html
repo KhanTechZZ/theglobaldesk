@@ -221,6 +221,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   [data-cms-image-popup] button{min-height:50px!important;padding:10px 16px!important;border-radius:10px!important;font-size:16px!important}
 }
 </style>
+<style>
+/* Respect the mobile step controls, and keep the editor toolbar out of the
+   bottom action area so writing and publishing never overlap. */
+.editor-actions[hidden]{display:none!important}
+@media(max-width:720px){
+  .mobile-composer-nav{position:static!important;top:auto!important;z-index:auto!important}
+  .composer-body{overflow:visible!important}
+  #editorBody .toastui-editor-defaultUI{height:auto!important;min-height:0!important;overflow:visible!important}
+  #editorBody .toastui-editor-ww-container{height:auto!important;min-height:58vh!important;overflow:visible!important}
+  #editorBody .toastui-editor-ww-container .ProseMirror{height:auto!important;min-height:58vh!important;overflow:visible!important}
+  #editorBody .toastui-editor-md-container{height:60vh!important;min-height:360px!important}
+  #editorBody .toastui-editor-toolbar{position:static!important;inset:auto!important;z-index:auto!important;width:100%!important;height:58px!important;margin:0!important}
+  .editor-actions{position:static!important;box-shadow:none!important}
+  #editor[data-mobile-step="preview"] .editor-actions{position:sticky!important;bottom:env(safe-area-inset-bottom,0px)!important;z-index:14!important;box-shadow:0 -5px 16px #152b3d18!important}
+}
+</style>
 </head>
 <body class="auth-view">
 
@@ -821,6 +837,10 @@ window.visualViewport?.addEventListener("scroll", updateMobileEditorKeyboardInse
 window.addEventListener("resize", updateMobileEditorKeyboardInset, {passive:true});
 document.addEventListener("focusin", () => window.setTimeout(updateMobileEditorKeyboardInset, 50));
 document.addEventListener("focusout", () => window.setTimeout(updateMobileEditorKeyboardInset, 100));
+window.addEventListener("resize", () => {
+  const form = $("editor");
+  if (form?.dataset.mobileStep) setComposerStep(form.dataset.mobileStep);
+}, {passive:true});
 
 function render() {
   const q = $("search").value.trim().toLowerCase();

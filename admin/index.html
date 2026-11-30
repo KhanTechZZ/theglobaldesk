@@ -21,6 +21,7 @@
 #formatWrap[hidden]{display:none!important}
 .seo-preview{display:grid;gap:4px;padding:11px;border:1px solid #e4e8ed;border-radius:6px;background:#fff}.seo-preview strong{color:#1a0dab;font-size:15px;font-weight:500}.seo-preview span{color:#188038;font-size:11px;overflow-wrap:anywhere}.seo-preview p{margin:0;color:#4d5156;font-size:11px}
 button[hidden],a[hidden]{display:none!important}
+.revision-dialog{width:min(620px,calc(100vw - 24px));max-height:82vh;border:0;border-radius:12px;padding:0;box-shadow:0 18px 60px #10182844}.revision-dialog::backdrop{background:#10182888}.revision-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid #e5e9ef}.revision-head h2{margin:0}.revision-list{display:grid;gap:8px;padding:14px 18px;max-height:60vh;overflow:auto}.revision-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid #e5e9ef;border-radius:8px}.revision-item div{display:grid;gap:3px}.revision-item small{color:#718095}.revision-note{margin:0;padding:0 18px 14px;color:#718095;font-size:12px}
 #editor.composer-grid{grid-template-columns:minmax(255px,.84fr) minmax(400px,1.4fr) minmax(220px,.76fr);gap:11px;align-items:start;margin:12px 0}
 .composer-meta,.composer-body,.composer-preview{min-width:0;border:1px solid #dfe4e9;border-radius:7px;background:#fff;padding:12px}
 .composer-meta{display:flex;flex-direction:column;gap:9px}
@@ -301,6 +302,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     </form>
     <dialog id="articlePreviewDialog"><div class="dialog-head"><strong>Article page preview</strong><button type="button" id="closePreview">Close</button></div><iframe class="preview-frame" id="previewFrame" title="Article preview" sandbox=""></iframe></dialog>
   </section>
+
+  <dialog id="revisionHistoryDialog" class="revision-dialog"><div class="revision-head"><h2>Story history</h2><button type="button" class="cms-btn gray small-btn" onclick="document.getElementById('revisionHistoryDialog').close()">Close</button></div><div id="revisionHistoryList" class="revision-list" aria-live="polite"></div><p class="revision-note">Up to 30 previous versions are kept. Restoring a version publishes it immediately and preserves the current version in this history.</p></dialog>
 
   <dialog id="editorsDialog" class="account-dialog"><div class="account-dialog-head"><div><span class="login-eyebrow">NEWSROOM ACCESS</span><h2>Manage editors</h2><p>Editors can write and save their own drafts. Only admins can publish or delete.</p></div><button type="button" id="closeEditors" class="icon-action" aria-label="Close editor management">×</button></div><form id="inviteEditorForm" class="invite-editor-form"><label>Editor name<input id="newEditorName" maxlength="100" required placeholder="Name"></label><label>Work email<input id="newEditorEmail" type="email" maxlength="254" required placeholder="name@example.com"></label><button type="submit" id="createEditorInvite">Create invite link</button></form><section id="inviteResult" class="invite-result" hidden><div><strong>One-time setup link</strong><p id="inviteExpiry">Expires in 48 hours. Share it directly with this editor.</p></div><div class="invite-copy-row"><input id="inviteLink" readonly aria-label="Editor invitation link"><button type="button" id="copyInviteLink">Copy link</button></div></section><p id="editorsMessage" role="status" class="editors-message"></p><div id="editorAccountList" class="editor-account-list"><p class="muted">Loading editor accounts…</p></div></dialog>
 
@@ -959,7 +962,13 @@ function render() {
     unpublish.textContent = "Unpublish";
     unpublish.hidden = currentUser?.role !== "admin" || !a.published;
     unpublish.onclick = () => unpublishArticle(a, unpublish);
-    manage.append(edit, unpublish, remove);
+    const history = document.createElement("button");
+    history.type = "button";
+    history.className = "cms-btn small-btn";
+    history.textContent = "History";
+    history.hidden = currentUser?.role !== "admin" || !a.published;
+    history.onclick = () => showArticleHistory(a);
+    manage.append(edit, history, unpublish, remove);
 
     tr.append(title, date, statusCell, viewsCell, ratingCell, manage);
     $("rows").append(tr);
@@ -1005,6 +1014,63 @@ async function unpublishArticle(article, button) {
   } catch (error) {
     $("message").textContent = "Could not unpublish story: " + error.message;
     button.disabled = false;
+  }
+}
+
+async function showArticleHistory(article) {
+  const dialog = $("revisionHistoryDialog");
+  const list = $("revisionHistoryList");
+  list.replaceChildren();
+  const loading = document.createElement("p");
+  loading.className = "muted";
+  loading.textContent = "Loading story history…";
+  list.append(loading);
+  dialog.showModal();
+  try {
+    const data = await api(`/api/dashboard?history=${encodeURIComponent(article.path)}`);
+    list.replaceChildren();
+    if (!data.revisions?.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No earlier versions yet. Published edits will appear here.";
+      list.append(empty);
+      return;
+    }
+    for (const revision of data.revisions) {
+      const row = document.createElement("div");
+      row.className = "revision-item";
+      const details = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = revision.title || article.title || "Story version";
+      const stamp = document.createElement("small");
+      stamp.textContent = `${revision.action || "Earlier version"} · ${new Intl.DateTimeFormat("en-GB", {dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Dhaka"}).format(new Date(revision.created_at))} Dhaka time`;
+      details.append(title, stamp);
+      const restore = document.createElement("button");
+      restore.type = "button";
+      restore.className = "cms-btn small-btn";
+      restore.textContent = "Restore";
+      restore.onclick = async () => {
+        if (!window.confirm(`Restore this earlier version of “${article.title || "Untitled"}”? The current story will be kept in history.`)) return;
+        restore.disabled = true;
+        try {
+          await api("/api/dashboard", {method:"POST",body:JSON.stringify({action:"restore_revision",path:article.path,sha:article.sha,revisionId:revision.id})});
+          dialog.close();
+          $("message").textContent = "Earlier version restored and published.";
+          await loadArticles();
+        } catch (error) {
+          restore.disabled = false;
+          $("message").textContent = "Could not restore version: " + error.message;
+        }
+      };
+      row.append(details, restore);
+      list.append(row);
+    }
+  } catch (error) {
+    list.replaceChildren();
+    const failed = document.createElement("p");
+    failed.className = "muted";
+    failed.textContent = "Could not load story history: " + error.message;
+    list.append(failed);
   }
 }
 

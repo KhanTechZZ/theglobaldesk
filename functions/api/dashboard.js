@@ -133,6 +133,19 @@ async function ensureDraftStore(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS cms_drafts (id TEXT PRIMARY KEY, path TEXT NOT NULL, content TEXT NOT NULL, updated_at TEXT NOT NULL)`).run();
 }
 
+async function ensureRevisionStore(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS cms_revisions (id TEXT PRIMARY KEY, path TEXT NOT NULL, title TEXT NOT NULL, action TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL)`).run();
+}
+
+async function saveRevision(env, path, content, action) {
+  const frontmatter = (String(content).match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO cms_revisions (id,path,title,action,content,created_at) VALUES (?,?,?,?,?,?)")
+    .bind(id, path, getField(frontmatter, "title") || "Untitled", action, String(content), new Date().toISOString()).run();
+  await env.DB.prepare("DELETE FROM cms_revisions WHERE path = ? AND id NOT IN (SELECT id FROM cms_revisions WHERE path = ? ORDER BY created_at DESC LIMIT 30)")
+    .bind(path, path).run();
+}
+
 function draftSummary(row) {
   const frontmatter = (String(row.content).match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
   const title = getField(frontmatter, "title") || "Untitled draft";
@@ -150,6 +163,15 @@ export async function onRequestGet({ request, env }) {
     if (!user) return json({ error: "Unauthorized" }, 401);
 
     const query = new URL(request.url).searchParams;
+    const requestedHistory = query.get("history");
+    if (requestedHistory) {
+      if (user.role !== "admin") return json({ error: "Unauthorized" }, 401);
+      if (!isArticlePath(requestedHistory)) return json({ error: "Invalid article path" }, 400);
+      if (!env.DB) return json({ error: "D1 binding DB is missing" }, 500);
+      await ensureRevisionStore(env);
+      const result = await env.DB.prepare("SELECT id,title,action,created_at FROM cms_revisions WHERE path = ? ORDER BY created_at DESC LIMIT 30").bind(requestedHistory).all();
+      return json({ ok: true, revisions: result.results || [] });
+    }
     const requestedDraft = query.get("draft");
     if (requestedDraft) {
       if (!/^[A-Za-z0-9-]{8,80}$/.test(requestedDraft)) return json({ error: "Invalid draft id" }, 400);
@@ -366,6 +388,36 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const input = await request.json();
+    if (input.action === "restore_revision") {
+      if (user.role !== "admin") return json({ error: "Unauthorized" }, 401);
+      const path = typeof input.path === "string" ? input.path : "";
+      const revisionId = typeof input.revisionId === "string" ? input.revisionId : "";
+      if (!isArticlePath(path) || !/^[A-Za-z0-9-]{8,80}$/.test(revisionId)) return json({ error: "Invalid revision request" }, 400);
+      if (!env.GITHUB_TOKEN) return json({ error: "GITHUB_TOKEN is missing" }, 500);
+      await ensureRevisionStore(env);
+      const revision = await env.DB.prepare("SELECT content FROM cms_revisions WHERE id = ? AND path = ?").bind(revisionId, path).first();
+      if (!revision) return json({ error: "Revision not found. Refresh the history and try again." }, 404);
+      const currentResponse = await getArticleFile(path, env);
+      if (!currentResponse.ok) return currentResponse;
+      const current = await currentResponse.json();
+      if (!input.sha || current.sha !== input.sha) return json({ error: "This story changed. Refresh the newsroom before restoring." }, 409);
+      const oldMatch = String(revision.content || "").match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
+      if (!oldMatch) return json({ error: "This revision cannot be restored safely." }, 422);
+      const now = new Date().toISOString();
+      let frontmatter = setFrontmatterField(oldMatch[1], "published", "true");
+      frontmatter = setFrontmatterField(frontmatter, "publishedAt", JSON.stringify(now));
+      frontmatter = setFrontmatterField(frontmatter, "dateModified", JSON.stringify(now));
+      const content = `---\n${frontmatter.trim()}\n---\n\n${oldMatch[2].trimStart()}`;
+      const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+      const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedPath}`, {
+        method: "PUT",
+        headers: { ...githubHeaders(env), "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `Restore revision: ${getField(frontmatter, "title") || "Story"}`, content: toBase64(content), sha: current.sha, branch: BRANCH })
+      });
+      if (!response.ok) return json({ error: response.status === 409 || response.status === 422 ? "This story changed. Refresh the newsroom before restoring." : "Could not restore this revision." }, response.status === 409 || response.status === 422 ? 409 : 502);
+      await saveRevision(env, path, String(current.content || ""), "Before revision restore").catch(() => {});
+      return json({ ok: true, message: "Revision restored and published." });
+    }
     const title = String(input.title || "").trim();
     const category = String(input.category || "").trim();
     const date = String(input.date || "").trim();
@@ -394,6 +446,7 @@ export async function onRequestPost({ request, env }) {
     await ensureDraftStore(env);
     let createdBy = user.id;
     let existingDraftPath = "";
+    let previousLiveContent = "";
     if (existingPath) {
       if (user.role !== "admin" && !isExistingDraft) return json({error:"Editors can only save their own drafts."},403);
       let existingContent = "";
@@ -406,6 +459,7 @@ export async function onRequestPost({ request, env }) {
         const current = await getArticleFile(existingPath,env);
         if (!current.ok) return current;
         existingContent = String((await current.json()).content || "");
+        previousLiveContent = existingContent;
       }
       const existingFrontmatter = (existingContent.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/) || ["", ""])[1];
       const owner = getField(existingFrontmatter,"createdBy");
@@ -487,6 +541,9 @@ export async function onRequestPost({ request, env }) {
       }, status);
     }
     const saved = await response.json();
+    if (existingPath && !isExistingDraft && published && previousLiveContent) {
+      await saveRevision(env, existingPath, previousLiveContent, "Before edit").catch(() => {});
+    }
     if (publishingDraftId) await env.DB.prepare("DELETE FROM cms_drafts WHERE id = ?").bind(publishingDraftId).run();
     return json({ ok: true, path, sha: saved.content?.sha || "", published, message: "Article saved and queued for publishing." });
   } catch (error) {
@@ -539,6 +596,7 @@ export async function onRequestDelete({ request, env }) {
         if (response.status === 404 || response.status === 409) return json({ error: "This story changed or is already unpublished. Refresh the newsroom and try again." }, 409);
         return json({ error: "The story was not unpublished because GitHub could not update it." }, 502);
       }
+      await saveRevision(env, path, String(current.content || ""), "Before unpublish").catch(() => {});
       return json({ ok: true, path: `draft:${draftId}`, published: false, message: "Story unpublished and saved as a private draft." });
     }
 

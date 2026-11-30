@@ -8790,3 +8790,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .gd-lead-grid > .gd-trending-panel .gd-trending-panel__topics .gd-trending-topic__volume { grid-column:2; grid-row:1; align-self:center; color:#8a6617; font-size:.9rem; }
 .gd-lead-grid > .gd-trending-panel .gd-trending-topic__coverage { grid-column:1/-1; color:#76591e; font:650 .68rem/1.4 'Inter',sans-serif; text-decoration:underline; text-decoration-color:#d8c89f; text-underline-offset:2px; }
 .gd-lead-grid > .gd-trending-panel .gd-trending-topic__coverage:hover { color:#17304b; }
+
+/* Compact trend rows: the topic and reported search volume carry the story. */
+.gd-lead-grid > .gd-trending-panel .gd-trending-panel__topics > .gd-trending-topic { grid-template-columns:minmax(0,1fr) auto!important; grid-template-rows:auto!important; gap:.25rem .75rem!important; padding:.72rem 0!important; }
+.gd-lead-grid > .gd-trending-panel .gd-trending-panel__topics .gd-trending-topic__title { grid-column:1!important; grid-row:1!important; align-self:center; }
+.gd-lead-grid > .gd-trending-panel .gd-trending-panel__topics .gd-trending-topic__volume { grid-column:2!important; grid-row:1!important; align-self:center; }
+.gd-trending-table__head,.gd-trending-row { grid-template-columns:minmax(0,1fr) auto!important; gap:.8rem; }
+.gd-trending-table__head { padding:.85rem 1rem; }
+.gd-trending-row { min-height:0; padding:.9rem 1rem; }
+.gd-trending-row__trend { min-width:0; }
+.gd-trending-row__title { display:block; overflow-wrap:anywhere; }
+.gd-trending-row__volume-cell { align-items:flex-end; text-align:right; }
+@media (max-width:700px) {
+  .gd-trending-table__head { display:grid; }
+  .gd-trending-table__head span:first-child { display:none; }
+  .gd-trending-row { grid-template-columns:minmax(0,1fr) auto!important; gap:.6rem; padding:.82rem .7rem; }
+  .gd-trending-row__volume-cell { grid-column:2; grid-row:1; align-self:center; }
+}

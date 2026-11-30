@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Libre+Franklin:wght@500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="homepage.css?v=20261130-homepage-hero-v2">
+  <link rel="stylesheet" href="homepage.css?v=20261130-global-pulse-v1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -146,7 +146,7 @@
       </ol>
       <ol data-most-read-candidates hidden>
         {% for post in collections.publishedNews | take(100) %}
-        <li data-slug="{{ post.fileSlug }}"><h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3></li>
+        <li data-slug="{{ post.fileSlug }}"><h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3><span data-trend-search-content hidden>{{ post.data.description }}</span></li>
         {% endfor %}
       </ol>
     </section>
@@ -154,7 +154,7 @@
       <div class="gd-trending-panel__intro">
         <div class="gd-trending-panel__heading">
           <h2 id="gd-trending-title">Trending Today</h2>
-          <div class="gd-home-trending-live"><span class="gd-trending-live__status gd-trending-live__status--global">Google Trends · worldwide</span><time data-trending-updated></time></div>
+          <div class="gd-home-trending-live"><span class="gd-trending-live__status gd-trending-live__status--global" data-trending-scope>Google Trends · worldwide</span><time data-trending-updated></time></div>
         </div>
         <a class="gd-trending-more" href="/trending-today/">View more <span aria-hidden="true">→</span></a>
       </div>
@@ -323,7 +323,7 @@
     <div class="gd-trending-panel__intro">
       <div class="gd-trending-panel__heading">
         <h2 id="gd-trending-title">Trending Today</h2>
-        <div class="gd-home-trending-live"><span class="gd-trending-live__status gd-trending-live__status--global">Google Trends · worldwide</span><time data-trending-updated></time></div>
+        <div class="gd-home-trending-live"><span class="gd-trending-live__status gd-trending-live__status--global" data-trending-scope>Google Trends · worldwide</span><time data-trending-updated></time></div>
       </div>
       <a class="gd-trending-more" href="/trending-today/">View more <span aria-hidden="true">→</span></a>
     </div>
@@ -567,34 +567,34 @@ document.addEventListener('click', function(e) {
     var list = document.querySelector('[data-trending-list]');
     if (!list) return;
     var updatedLabel = document.querySelector('[data-trending-updated]');
+    var scopeLabel = document.querySelector('[data-trending-scope]');
+    var publishedStories = Array.from(document.querySelectorAll('[data-most-read-candidates] li[data-slug]'));
     var refreshMs = 60 * 60 * 1000;
     var allTopics = [];
-    var svgNamespace = 'http://www.w3.org/2000/svg';
 
-    function makeMiniGraph(topic) {
-      var svg = document.createElementNS(svgNamespace, 'svg');
-      svg.setAttribute('viewBox', '0 0 66 22');
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', 'Trend activity over the past 24 hours');
-      svg.classList.add('gd-trending-mini-graph');
-      var titleSeed = Array.from(topic.title || '').reduce(function (sum, char) { return (sum * 31 + char.charCodeAt(0)) >>> 0; }, 17);
-      var started = topic.startedAt ? new Date(topic.startedAt).getTime() : Date.now() - 6 * 3600000;
-      var hoursAgo = Math.max(0, Math.min(24, (Date.now() - started) / 3600000));
-      var startIndex = Math.max(0, Math.min(6, Math.round((24 - hoursAgo) / 24 * 6)));
-      var rise = Math.max(.25, Math.min(1, Math.log10(Math.max(1, Number(topic.growth) || 1)) / 3));
-      var points = [];
-      for (var i = 0; i < 9; i++) {
-        var progress = Math.max(0, (i - startIndex) / Math.max(1, 8 - startIndex));
-        var y = i < startIndex ? 19 : 19 - rise * Math.min(1, progress * 4.8) * 14 + (topic.active ? progress * 2 : progress * 8) + Math.sin((i + titleSeed % 5) * 1.4) * 1.1;
-        y = Math.max(3, Math.min(20, y));
-        points.push([2 + i * 7.7, y]);
-      }
-      var path = points.map(function (point, index) { return (index ? 'L' : 'M') + point[0].toFixed(1) + ',' + point[1]; }).join(' ');
-      var line = document.createElementNS(svgNamespace, 'path');
-      line.setAttribute('d', path);
-      line.classList.add('gd-trending-mini-graph__line');
-      svg.appendChild(line);
-      return svg;
+    function countryCount(topic) {
+      return Number(topic.marketCount) || (Array.isArray(topic.markets) ? topic.markets.length : 0);
+    }
+
+    function findRelatedStory(topic) {
+      var stopWords = new Set(['about','after','against','among','around','because','before','being','between','could','from','have','into','more','over','said','that','their','there','these','they','this','through','under','were','what','when','where','which','while','with','would','your','news','today','live']);
+      var keywords = Array.from(new Set(String(topic.title || '').toLocaleLowerCase().match(/[a-z0-9]+/g) || []))
+        .filter(function(word) { return word.length >= 4 && !stopWords.has(word); });
+      if (!keywords.length) return null;
+      var best = null;
+      var bestScore = 0;
+      publishedStories.forEach(function(story) {
+        var anchor = story.querySelector('h3 a');
+        if (!anchor) return;
+        var content = (anchor.textContent + ' ' + (story.querySelector('[data-trend-search-content]')?.textContent || '')).toLocaleLowerCase();
+        var score = keywords.filter(function(word) { return content.includes(word); }).length;
+        var minimum = keywords.length === 1 ? 1 : 2;
+        if (score >= minimum && score > bestScore) {
+          best = anchor;
+          bestScore = score;
+        }
+      });
+      return best;
     }
 
     function showUnavailable() {
@@ -608,7 +608,11 @@ document.addEventListener('click', function(e) {
 
     function render(data) {
       if (!Array.isArray(data.topics)) throw new Error('No trends returned');
-      allTopics = data.topics;
+      allTopics = data.topics.filter(function(topic) { return countryCount(topic) >= 2; });
+      if (scopeLabel) {
+        var sourceCount = Array.isArray(data.sourcesAvailable) ? data.sourcesAvailable.length : 0;
+        scopeLabel.textContent = sourceCount ? 'Google Trends · ' + sourceCount + ' markets' : 'Google Trends · worldwide';
+      }
       if (updatedLabel && data.updatedAt) {
         var updatedAt = new Date(data.updatedAt).getTime();
         if (Number.isFinite(updatedAt)) {
@@ -622,11 +626,11 @@ document.addEventListener('click', function(e) {
 
     function renderTopics() {
       list.replaceChildren();
-      var visibleTopics = allTopics.slice(0, 4);
+      var visibleTopics = allTopics.slice(0, 3);
       if (!visibleTopics.length) {
         var empty = document.createElement('p');
         empty.className = 'gd-trending-loading';
-        empty.textContent = 'No trending topics are available right now.';
+        empty.textContent = 'No multi-country trends are available right now.';
         list.appendChild(empty);
       }
       visibleTopics.forEach(function (topic) {
@@ -639,15 +643,27 @@ document.addEventListener('click', function(e) {
         details.className = 'gd-trending-topic__details';
         var started = document.createElement('span');
         started.className = 'gd-trending-topic__started';
+        var markets = countryCount(topic);
+        var metadata = [];
+        if (markets) metadata.push('Across ' + markets + (markets === 1 ? ' market' : ' markets'));
         if (topic.startedAt) {
           var hoursAgo = Math.max(0, Math.floor((Date.now() - new Date(topic.startedAt).getTime()) / 3600000));
-          started.textContent = hoursAgo < 1 ? 'Started recently' : 'Started ' + hoursAgo + (hoursAgo === 1 ? ' hour ago' : ' hours ago');
+          metadata.push(hoursAgo < 1 ? 'Started recently' : 'Started ' + hoursAgo + (hoursAgo === 1 ? ' hour ago' : ' hours ago'));
         }
+        started.textContent = metadata.join(' · ');
         details.append(title, started);
         var volume = document.createElement('span');
         volume.className = 'gd-trending-topic__volume';
         volume.textContent = String(topic.volume || '').replace(/\s+searches?$/i, '');
-        item.append(details, volume, makeMiniGraph(topic));
+        item.append(details, volume);
+        var related = findRelatedStory(topic);
+        if (related) {
+          var coverage = document.createElement('a');
+          coverage.className = 'gd-trending-topic__coverage';
+          coverage.href = related.href;
+          coverage.textContent = 'Read our coverage: ' + related.textContent.trim();
+          item.appendChild(coverage);
+        }
         list.appendChild(item);
       });
       list.setAttribute('aria-busy', 'false');

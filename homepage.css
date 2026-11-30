@@ -8780,3 +8780,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .gd-home .gd-lead-story__content .gd-hero-date { margin:.1rem 0!important; line-height:1.25!important; }
   .gd-home .gd-lead-story__content > p { display:-webkit-box!important; overflow:hidden!important; margin:0!important; font-size:.9rem!important; line-height:1.35!important; -webkit-box-orient:vertical!important; -webkit-line-clamp:2!important; }
 }
+
+/* Keep the homepage trend list compact and use only verifiable metadata. */
+.gd-trending-live__status--global { color:#7b6740; font-size:.6rem; letter-spacing:.06em; }
+.gd-lead-grid > .gd-trending-panel .gd-trending-panel__topics { display:flex!important; flex-direction:column!important; gap:0!important; }
+.gd-lead-grid > .gd-trending-panel .gd-trending-panel__topics > .gd-trending-topic { display:grid!important; grid-template-columns:minmax(0,1fr) auto!important; grid-template-rows:auto auto; align-items:center; gap:.15rem .7rem; padding:.65rem 0!important; }
+.gd-lead-grid > .gd-trending-panel .gd-trending-topic__details { grid-column:1; grid-row:1; gap:.18rem; }
+.gd-lead-grid > .gd-trending-panel .gd-trending-panel__topics .gd-trending-topic__started { color:#7c8184; font:500 .67rem/1.35 'Inter',sans-serif; }
+.gd-lead-grid > .gd-trending-panel .gd-trending-panel__topics .gd-trending-topic__volume { grid-column:2; grid-row:1; align-self:center; color:#8a6617; font-size:.9rem; }
+.gd-lead-grid > .gd-trending-panel .gd-trending-topic__coverage { grid-column:1/-1; color:#76591e; font:650 .68rem/1.4 'Inter',sans-serif; text-decoration:underline; text-decoration-color:#d8c89f; text-underline-offset:2px; }
+.gd-lead-grid > .gd-trending-panel .gd-trending-topic__coverage:hover { color:#17304b; }

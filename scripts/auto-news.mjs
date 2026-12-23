@@ -92,6 +92,7 @@ async function writeStory(item, accountId, token) {
       { role: "user", content: `Return JSON with title, seoTitle, description, seoDescription, body, category. Keep title accurate and under 100 characters; seoTitle under 80; description 12–25 words; seoDescription 130–170 characters. Write 2–4 reader-friendly paragraphs. Aim for 100–180 words when the supplied facts support it; a concise 60–100 word brief is acceptable when the source provides fewer details. Never pad a short item with generic context or repeat the same fact. Category must be one of World, Asia, Europe, Middle East, Africa, Americas, Asia-Pacific, United Nations, Global Conflicts, Environment, Global Health, Diplomacy, Economy, Politics, Tech and AI, Research, Explainer. Do not add a byline or Sources heading.\n\nPublisher: ${item.source}\nHeadline: ${item.title}\nPublished: ${new Date(item.publishedAt).toISOString()}\nRSS summary: ${item.summary.slice(0, 12000)}` }
     ],
     max_tokens: 1800,
+    chat_template_kwargs: { enable_thinking: false },
     temperature: 0.2
   };
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`, {

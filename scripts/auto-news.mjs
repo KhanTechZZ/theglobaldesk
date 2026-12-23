@@ -140,12 +140,20 @@ async function main() {
     unique.push(item);
   }
 
-  for (const item of unique.slice(0, 2)) {
+  if (!unique.length) { console.log("No fresh eligible stories were found."); return; }
+  const quotaResponse = await fetch("https://thegdesk.com/api/auto-publish?quota=1", {
+    headers: { Authorization: `Bearer ${publishToken}` }, signal: AbortSignal.timeout(15000)
+  });
+  if (!quotaResponse.ok) throw new Error(`Could not reserve today's publishing allowance (${quotaResponse.status})`);
+  const quota = await quotaResponse.json();
+  if (!quota.canPublish) { console.log("The daily limit of 12 automated writing attempts has been reached."); return; }
+
+  for (const item of unique.slice(0, 1)) {
     try {
       const article = await writeStory(item, accountId, cloudflareToken);
       const image = await findLicensedImage(article.title);
       if (!image) continue;
-      const imageCaption = `Photo: ${image.title.slice(0, 32)} / ${image.artist.slice(0, 32)}; Wikimedia Commons, ${image.license}. ${image.pageUrl}`.slice(0, 240);
+      const imageCaption = `Photo: ${image.title.slice(0, 70)} / ${image.artist}; Wikimedia Commons, ${image.license}. ${image.pageUrl}`;
       const payload = { ...article, image: image.fileUrl, imageAlt: article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
       const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
         method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },

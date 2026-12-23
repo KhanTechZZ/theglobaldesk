@@ -56,6 +56,31 @@ const CATEGORIES = new Set([
   "Economy", "Politics", "Tech and AI", "Research", "Explainer"
 ]);
 
+async function reserveDailyAttempt(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS automated_news_attempts (
+    id TEXT PRIMARY KEY, dhaka_date TEXT NOT NULL, created_at TEXT NOT NULL
+  )`).run();
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_attempts WHERE dhaka_date = ?").bind(today).first();
+  if (Number(count?.count || 0) >= 12) return { canPublish: false, dailyCount: Number(count?.count || 0), limit: 12 };
+  await env.DB.prepare("INSERT INTO automated_news_attempts (id, dhaka_date, created_at) VALUES (?, ?, ?)")
+    .bind(crypto.randomUUID(), today, new Date().toISOString()).run();
+  return { canPublish: true, dailyCount: Number(count?.count || 0) + 1, limit: 12 };
+}
+
+export async function onRequestGet({ request, env }) {
+  const expected = String(env.AUTO_PUBLISH_TOKEN || "");
+  const supplied = String(request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!equalSecret(supplied, expected)) return json({ error: "Unauthorized" }, 401);
+  if (!env.DB) return json({ error: "Publishing service is not configured" }, 503);
+  try {
+    const quota = await reserveDailyAttempt(env);
+    return json(quota);
+  } catch {
+    return json({ error: "Could not check the daily publishing limit" }, 500);
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   const expected = String(env.AUTO_PUBLISH_TOKEN || "");
   const supplied = String(request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -64,6 +89,14 @@ export async function onRequestPost({ request, env }) {
   if (Number(request.headers.get("Content-Length") || 0) > 50000) return json({ error: "Request is too large" }, 413);
 
   try {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS automated_news_sources (
+      path TEXT PRIMARY KEY, title TEXT NOT NULL, source_name TEXT NOT NULL, source_url TEXT NOT NULL,
+      image_source_url TEXT NOT NULL, image_license TEXT NOT NULL, published_at TEXT NOT NULL
+    )`).run();
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const daily = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
+    if (Number(daily?.count || 0) >= 12) return json({ error: "Daily automated news limit reached", limitReached: true }, 429);
+
     const input = await request.json();
     const title = safeText(input.title, 180);
     const seoTitle = safeText(input.seoTitle, 80);
@@ -73,7 +106,7 @@ export async function onRequestPost({ request, env }) {
     const body = String(input.body || "").trim();
     const image = httpsUrl(input.image);
     const imageAlt = safeText(input.imageAlt || title, 180);
-    const imageCaption = safeText(input.imageCaption, 240);
+    const imageCaption = safeText(input.imageCaption, 500);
     const sourceName = safeText(input.sourceName, 100);
     const sourceUrl = httpsUrl(input.sourceUrl);
     const imageSourceUrl = httpsUrl(input.imageSourceUrl);
@@ -92,10 +125,6 @@ export async function onRequestPost({ request, env }) {
     const path = `news/${date}-${slug}.md`;
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
 
-    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS automated_news_sources (
-      path TEXT PRIMARY KEY, title TEXT NOT NULL, source_name TEXT NOT NULL, source_url TEXT NOT NULL,
-      image_source_url TEXT NOT NULL, image_license TEXT NOT NULL, published_at TEXT NOT NULL
-    )`).run();
     const duplicateSource = await env.DB.prepare("SELECT path FROM automated_news_sources WHERE source_url = ? LIMIT 1").bind(sourceUrl).first();
     if (duplicateSource) return json({ ok: true, duplicate: true, path: duplicateSource.path });
 
@@ -109,7 +138,7 @@ export async function onRequestPost({ request, env }) {
       `description: ${JSON.stringify(description)}`, `seoTitle: ${JSON.stringify(seoTitle)}`,
       `seoDescription: ${JSON.stringify(seoDescription)}`, `image: ${JSON.stringify(image)}`,
       `imageAlt: ${JSON.stringify(imageAlt)}`, `imageCaption: ${JSON.stringify(imageCaption)}`,
-      `author: "The Global Desk"`, `createdBy: "automation"`, "published: true", "justIn: false",
+      `author: "The Global Desk"`, `createdBy: "automation"`, "published: true", `justInAt: ${JSON.stringify(publishedAt)}`, "justIn: true",
       "automation: true", "layout: article.njk"
     ].join("\n");
     const content = `---\n${metadata}\n---\n\n${body}\n`;

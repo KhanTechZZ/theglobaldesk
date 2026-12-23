@@ -91,7 +91,7 @@ async function writeStory(item, accountId, token) {
       { role: "system", content: "You are The Global Desk newsroom editor. Write a clear, factual, original English news brief. Use only information explicitly present in the supplied RSS item. Do not invent names, numbers, quotations, causes, background facts, or outcomes. If source detail is thin, write a shorter brief instead of filling gaps. Do not reproduce distinctive source wording. Do not include source links or a Sources section in the public story. When a claim is explicitly attributed in the source, preserve the attribution in prose using the publisher name. Headlines should be search-friendly and compelling without clickbait. Use The Global Desk's calm, professional newsroom voice. Return only valid JSON." },
       { role: "user", content: `Return JSON with title, seoTitle, description, seoDescription, body, category. Keep title accurate and under 100 characters; seoTitle under 80; description 12–25 words; seoDescription 130–170 characters. Write 2–4 reader-friendly paragraphs. Aim for 100–180 words when the supplied facts support it; a concise 60–100 word brief is acceptable when the source provides fewer details. Never pad a short item with generic context or repeat the same fact. Category must be one of World, Asia, Europe, Middle East, Africa, Americas, Asia-Pacific, United Nations, Global Conflicts, Environment, Global Health, Diplomacy, Economy, Politics, Tech and AI, Research, Explainer. Do not add a byline or Sources heading.\n\nPublisher: ${item.source}\nHeadline: ${item.title}\nPublished: ${new Date(item.publishedAt).toISOString()}\nRSS summary: ${item.summary.slice(0, 12000)}` }
     ],
-    max_tokens: 1100,
+    max_tokens: 1800,
     temperature: 0.2
   };
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`, {
@@ -205,7 +205,7 @@ async function main() {
   const quota = await quotaResponse.json();
   if (!quota.canPublish) { console.log("The daily limit of 12 published stories has been reached."); return; }
 
-  for (const item of unique.slice(0, 1)) {
+  for (const item of unique.slice(0, 3)) {
     try {
       const article = await writeStory(item, accountId, cloudflareToken);
       const image = await findLicensedImage(article.title, article.category);

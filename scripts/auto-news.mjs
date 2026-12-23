@@ -32,7 +32,8 @@ function field(xml, name) {
 function parseFeed(xml, source) {
   const items = [...String(xml).matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(([, block]) => {
     const title = field(block, "title");
-    const link = field(block, "link");
+    const linkMatch = block.match(/<link(?:\s[^>]*)?>([\s\S]*?)<\/link\s*>/i);
+    const link = linkMatch ? decodeXml(linkMatch[1]).trim() : "";
     const description = field(block, "description");
     const content = field(block, "content:encoded");
     const published = field(block, "pubDate") || field(block, "published") || field(block, "dc:date");

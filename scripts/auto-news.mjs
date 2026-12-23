@@ -114,7 +114,40 @@ async function writeStory(item, accountId, token) {
 
 function cleanMetadata(value) { return plainText(value).replace(/\s+/g, " ").trim(); }
 
+function imageCreditTitle(value) {
+  return cleanMetadata(value).slice(0, 100);
+}
+
+async function findOpenverseImage(query) {
+  const url = new URL("https://api.openverse.org/v1/images/");
+  url.search = new URLSearchParams({ q: query, license_type: "commercial", page_size: "20", mature: "false" });
+  try {
+    const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0 (+https://thegdesk.com/)" }, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return (data.results || []).map(image => {
+      const title = imageCreditTitle(image.title || "");
+      const creator = imageCreditTitle(image.creator || "");
+      const provider = imageCreditTitle(image.provider || image.source || "Openverse");
+      const licenseCode = String(image.license || "").toLowerCase();
+      const licenseVersion = String(image.license_version || "").trim();
+      const licenseNames = { cc0: "CC0", pdm: "Public Domain Mark", by: "CC BY", "by-sa": "CC BY-SA" };
+      const license = licenseNames[licenseCode] ? `${licenseNames[licenseCode]}${licenseCode === "pdm" || licenseCode === "cc0" || !licenseVersion ? "" : ` ${licenseVersion}`}` : "";
+      const ratio = image.width && image.height ? image.width / image.height : 0;
+      const fileUrl = image.url;
+      const pageUrl = image.foreign_landing_url || image.detail_url;
+      const widescreen = image.width >= 1600 && image.height >= 900 && Math.abs(ratio - 16 / 9) <= 0.015;
+      return { title, artist: creator, provider, license, fileUrl, pageUrl, overlap: similarity(query, `${title} ${(image.tags || []).map(tag => tag.name || "").join(" ")}`), allowed: !!license, widescreen };
+    }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.pageUrl && image.artist && image.overlap >= 0.35)
+      .sort((a, b) => b.overlap - a.overlap)[0] || null;
+  } catch { return null; }
+}
+
 async function findLicensedImage(query) {
+  // Search the wider open-license web index first, then Commons. Commercial-use
+  // filtering excludes NC-only images because the publication aims to earn.
+  const openverseImage = await findOpenverseImage(query);
+  if (openverseImage) return openverseImage;
   // Search only for the people, places and event named in the headline. Generic
   // category or world-news fallbacks can attach a misleading image to a story.
   const imageSearches = [query];
@@ -136,7 +169,7 @@ async function findLicensedImage(query) {
         const pageUrl = `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`;
         const ratio = info?.width && info?.height ? info.width / info.height : 0;
         const widescreen = info?.width >= 1600 && info?.height >= 900 && Math.abs(ratio - 16 / 9) <= 0.015;
-        return { title, license, artist, fileUrl, pageUrl, overlap: similarity(query, title), allowed, widescreen };
+        return { title, license, artist, provider: "Wikimedia Commons", fileUrl, pageUrl, overlap: similarity(query, title), allowed, widescreen };
       }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.artist && image.overlap >= 0.35).sort((a, b) => b.overlap - a.overlap)[0];
       if (selected) return selected;
     } catch {}
@@ -177,7 +210,7 @@ async function main() {
       const article = await writeStory(item, accountId, cloudflareToken);
       const image = await findLicensedImage(item.title);
       if (!image) throw new Error("No high-resolution 16:9 image matching the headline with a verified reuse license was available; the story stays queued for the next hourly check");
-      const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; Wikimedia Commons, ${image.license}.`;
+      const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
       const payload = { ...article, image: image.fileUrl, imageAlt: image.imageAlt || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
       const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
         method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },

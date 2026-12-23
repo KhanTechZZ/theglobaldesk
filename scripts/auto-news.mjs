@@ -114,8 +114,10 @@ async function writeStory(item, accountId, token) {
 
 function cleanMetadata(value) { return plainText(value).replace(/\s+/g, " ").trim(); }
 
-async function findLicensedImage(query, category) {
-  const imageSearches = [query, `${query} news photo`, `${category} news photo`, "world news photo"];
+async function findLicensedImage(query) {
+  // Search only for the people, places and event named in the headline. Generic
+  // category or world-news fallbacks can attach a misleading image to a story.
+  const imageSearches = [query];
   for (const search of imageSearches) {
     const url = new URL("https://commons.wikimedia.org/w/api.php");
     url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: search, gsrlimit: "12", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "1600", format: "json", formatversion: "2" });
@@ -135,7 +137,7 @@ async function findLicensedImage(query, category) {
         const ratio = info?.width && info?.height ? info.width / info.height : 0;
         const widescreen = info?.width >= 1600 && info?.height >= 900 && Math.abs(ratio - 16 / 9) <= 0.015;
         return { title, license, artist, fileUrl, pageUrl, overlap: similarity(query, title), allowed, widescreen };
-      }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.artist && image.overlap >= 0.12).sort((a, b) => b.overlap - a.overlap)[0];
+      }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.artist && image.overlap >= 0.35).sort((a, b) => b.overlap - a.overlap)[0];
       if (selected) return selected;
     } catch {}
   }
@@ -173,8 +175,8 @@ async function main() {
   for (const item of unique.slice(0, 1)) {
     try {
       const article = await writeStory(item, accountId, cloudflareToken);
-      const image = await findLicensedImage(`${item.title} ${item.summary.slice(0, 400)} ${article.title}`, article.category);
-      if (!image) throw new Error("No real photo with an existing credit was available; the story stays queued for the next hourly check");
+      const image = await findLicensedImage(item.title);
+      if (!image) throw new Error("No high-resolution 16:9 image matching the headline with a verified reuse license was available; the story stays queued for the next hourly check");
       const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; Wikimedia Commons, ${image.license}.`;
       const payload = { ...article, image: image.fileUrl, imageAlt: image.imageAlt || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
       const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {

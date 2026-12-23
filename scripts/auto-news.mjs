@@ -107,12 +107,21 @@ async function writeStory(item, accountId, token) {
 function cleanMetadata(value) { return plainText(value).replace(/\s+/g, " ").trim(); }
 
 async function findLicensedImage(query) {
+  const houseFallback = {
+    title: "The Global Desk global news illustration",
+    license: "The Global Desk original illustration",
+    artist: "The Global Desk",
+    fileUrl: "https://thegdesk.com/images/auto-news-fallback.svg",
+    pageUrl: "https://thegdesk.com/images/auto-news-fallback.svg",
+    overlap: 0
+  };
   const url = new URL("https://commons.wikimedia.org/w/api.php");
   url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: query, gsrlimit: "8", prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "1400", format: "json", formatversion: "2" });
-  const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0" }, signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error("Wikimedia image search failed");
-  const data = await response.json();
-  return (data.query?.pages || []).map(page => {
+  try {
+    const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0" }, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) return houseFallback;
+    const data = await response.json();
+    return (data.query?.pages || []).map(page => {
     const info = page.imageinfo?.[0];
     const meta = info?.extmetadata || {};
     const title = cleanMetadata(meta.ObjectName?.value || page.title.replace(/^File:/, "").replace(/\.[^.]+$/, "").replace(/_/g, " "));
@@ -122,7 +131,10 @@ async function findLicensedImage(query) {
     const fileUrl = info?.thumburl || info?.url;
     const pageUrl = `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`;
     return { title, license, artist, fileUrl, pageUrl, overlap: similarity(query, title), allowed };
-  }).filter(image => image.allowed && image.fileUrl && image.artist && image.overlap >= 0.18).sort((a, b) => b.overlap - a.overlap)[0] || null;
+    }).filter(image => image.allowed && image.fileUrl && image.artist && image.overlap >= 0.18).sort((a, b) => b.overlap - a.overlap)[0] || houseFallback;
+  } catch {
+    return houseFallback;
+  }
 }
 
 async function main() {
@@ -152,7 +164,6 @@ async function main() {
     try {
       const article = await writeStory(item, accountId, cloudflareToken);
       const image = await findLicensedImage(article.title);
-      if (!image) continue;
       const imageCaption = `Photo: ${image.title.slice(0, 70)} / ${image.artist}; Wikimedia Commons, ${image.license}. ${image.pageUrl}`;
       const payload = { ...article, image: image.fileUrl, imageAlt: article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
       const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {

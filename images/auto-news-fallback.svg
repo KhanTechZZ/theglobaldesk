@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">The Global Desk news illustration</title>
+  <desc id="desc">An original illustration of a globe, news lines and a world grid.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071b35"/>
+      <stop offset="1" stop-color="#123f68"/>
+    </linearGradient>
+    <radialGradient id="globe" cx="35%" cy="28%" r="75%">
+      <stop offset="0" stop-color="#5ed1d0"/>
+      <stop offset="1" stop-color="#1476a8"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="790" cy="337" r="238" fill="url(#globe)" stroke="#b7f0ee" stroke-opacity=".7" stroke-width="3"/>
+  <g fill="none" stroke="#d8ffff" stroke-opacity=".42" stroke-width="2">
+    <ellipse cx="790" cy="337" rx="238" ry="88"/>
+    <ellipse cx="790" cy="337" rx="125" ry="238"/>
+    <path d="M552 337h476M575 242h430M575 432h430M640 155h300M640 519h300"/>
+  </g>
+  <g fill="#d7f5f4" opacity=".82">
+    <path d="m687 219 44-28 34 15 10 35-23 17-12 39-33 11-20-31-29-18 8-28zM817 285l40-17 32 23 10 37-24 28-6 43-33 22-22-34-29-17 3-46zM707 389l37 9 15 30-14 37-29-9-20-29zM884 195l28 14-7 28-33 5-14-22z"/>
+  </g>
+  <g fill="#fff">
+    <rect x="92" y="206" width="260" height="10" rx="5" opacity=".45"/>
+    <rect x="92" y="239" width="190" height="10" rx="5" opacity=".3"/>
+    <text x="88" y="321" font-family="Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="2">THE GLOBAL DESK</text>
+    <text x="92" y="370" font-family="Arial, sans-serif" font-size="20" letter-spacing="5" opacity=".75">WORLD NEWS • GLOBAL PERSPECTIVES</text>
+  </g>
+  <path d="M92 415h290" stroke="#57d4d0" stroke-width="4"/>
+</svg>

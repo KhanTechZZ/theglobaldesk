@@ -88,7 +88,7 @@ async function writeStory(item, accountId, token) {
   const request = {
     messages: [
       { role: "system", content: "You are The Global Desk newsroom editor. Write a clear, factual, original English news brief. Use only information explicitly present in the supplied RSS item. Do not invent names, numbers, quotations, causes, background facts, or outcomes. If source detail is thin, write a shorter brief instead of filling gaps. Do not reproduce distinctive source wording. Do not include source links or a Sources section in the public story. When a claim is explicitly attributed in the source, preserve the attribution in prose using the publisher name. Headlines should be search-friendly and compelling without clickbait. Use The Global Desk's calm, professional newsroom voice. Return only valid JSON." },
-      { role: "user", content: `Return JSON with title, seoTitle, description, seoDescription, body, category. Keep title accurate and under 100 characters; seoTitle under 80; description 20–35 words; seoDescription 130–170 characters. Write 3–5 short paragraphs, normally 180–280 words, with fewer words if supplied facts do not support more. Category must be one of World, Asia, Europe, Middle East, Africa, Americas, Asia-Pacific, United Nations, Global Conflicts, Environment, Global Health, Diplomacy, Economy, Politics, Tech and AI, Research, Explainer. Do not add a byline or Sources heading.\n\nPublisher: ${item.source}\nHeadline: ${item.title}\nPublished: ${new Date(item.publishedAt).toISOString()}\nRSS summary: ${item.summary.slice(0, 12000)}` }
+      { role: "user", content: `Return JSON with title, seoTitle, description, seoDescription, body, category. Keep title accurate and under 100 characters; seoTitle under 80; description 12–25 words; seoDescription 130–170 characters. Write 2–4 reader-friendly paragraphs. Aim for 100–180 words when the supplied facts support it; a concise 60–100 word brief is acceptable when the source provides fewer details. Never pad a short item with generic context or repeat the same fact. Category must be one of World, Asia, Europe, Middle East, Africa, Americas, Asia-Pacific, United Nations, Global Conflicts, Environment, Global Health, Diplomacy, Economy, Politics, Tech and AI, Research, Explainer. Do not add a byline or Sources heading.\n\nPublisher: ${item.source}\nHeadline: ${item.title}\nPublished: ${new Date(item.publishedAt).toISOString()}\nRSS summary: ${item.summary.slice(0, 12000)}` }
     ],
     max_tokens: 1100,
     temperature: 0.2
@@ -103,7 +103,7 @@ async function writeStory(item, accountId, token) {
   article.category = categoryFor(item.title, item.summary, article.category);
   article.body = String(article.body || "").trim();
   const count = article.body.split(/\s+/).filter(Boolean).length;
-  if (!article.title || !article.seoTitle || !article.description || !article.seoDescription || count < 140 || count > 500) throw new Error("Workers AI returned an incomplete story");
+  if (!article.title || !article.seoTitle || !article.description || !article.seoDescription || count < 60 || count > 500) throw new Error("Workers AI returned an incomplete story");
   return article;
 }
 
@@ -187,7 +187,7 @@ async function main() {
   const unique = [];
   for (const item of candidates) {
     if (unique.some(existing => similarity(existing.title, item.title) >= 0.62)) continue;
-    if (item.summary.split(/\s+/).length < 45) continue;
+    if (item.summary.split(/\s+/).filter(Boolean).length < 8) continue;
     unique.push(item);
   }
 

@@ -100,7 +100,11 @@ async function writeStory(item, accountId, token) {
   });
   if (!response.ok) throw new Error(`Workers AI returned ${response.status}`);
   const result = await response.json();
-  const article = JSON.parse(stripFence(result.result?.response));
+  const responseText = result.result?.response ?? result.result?.output_text ?? result.result?.output ?? "";
+  if (!String(responseText).trim()) {
+    throw new Error(`Workers AI returned no text (success=${result.success}; result keys=${Object.keys(result.result || {}).join(",")}; errors=${JSON.stringify(result.errors || [])})`);
+  }
+  const article = JSON.parse(stripFence(responseText));
   article.category = categoryFor(item.title, item.summary, article.category);
   article.body = String(article.body || "").trim();
   const count = article.body.split(/\s+/).filter(Boolean).length;

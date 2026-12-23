@@ -100,7 +100,9 @@ async function writeStory(item, accountId, token) {
   });
   if (!response.ok) throw new Error(`Workers AI returned ${response.status}`);
   const result = await response.json();
-  const responseText = result.result?.response ?? result.result?.output_text ?? result.result?.output ?? "";
+  const choice = result.result?.choices?.[0];
+  const choiceContent = choice?.message?.content ?? choice?.text ?? "";
+  const responseText = result.result?.response ?? result.result?.output_text ?? result.result?.output ?? choiceContent;
   if (!String(responseText).trim()) {
     throw new Error(`Workers AI returned no text (success=${result.success}; result keys=${Object.keys(result.result || {}).join(",")}; errors=${JSON.stringify(result.errors || [])})`);
   }

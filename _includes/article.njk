@@ -257,7 +257,7 @@
     }
 
     .gd-article-image {
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 16 / 9;
       margin-bottom: 30px;
     }
 
@@ -570,7 +570,7 @@
       </div>
 
       {% if image %}
-      <img class="gd-article-image" src="{{ image }}" alt="{{ imageAlt or title }}" loading="eager" fetchpriority="high" decoding="async">
+      <img class="gd-article-image" src="{{ image }}" alt="{{ imageAlt or title }}" style="object-position: {{ imagePosition or 'center center' }}" loading="eager" fetchpriority="high" decoding="async">
       {% if imageCaption or imageCredit %}
       <div class="gd-article-image-caption">
         {% if imageCaption %}

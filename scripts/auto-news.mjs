@@ -213,7 +213,7 @@ async function main() {
   const quota = await quotaResponse.json();
   if (!quota.canPublish) { console.log("The daily limit of 12 published stories has been reached."); return; }
 
-  for (const item of unique.slice(0, 3)) {
+  for (const item of unique.slice(0, 1)) {
     try {
       const article = await writeStory(item, accountId, cloudflareToken);
       const image = await findLicensedImage(`${item.title} ${item.summary.slice(0, 400)} ${article.title}`, article.category);

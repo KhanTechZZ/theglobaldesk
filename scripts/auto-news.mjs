@@ -187,7 +187,7 @@ async function main() {
   const unique = [];
   for (const item of candidates) {
     if (unique.some(existing => similarity(existing.title, item.title) >= 0.62)) continue;
-    if (item.summary.split(/\s+/).filter(Boolean).length < 8) continue;
+    if (item.summary.split(/\s+/).filter(Boolean).length < 1) continue;
     unique.push(item);
   }
 

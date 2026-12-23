@@ -142,11 +142,12 @@ async function findCreditedArchiveImage(query, category) {
   }
   if (!archived.length) return null;
   archived.sort((a, b) => {
-    const aMatch = similarity(`${query} ${category}`, `${a.title} ${a.caption} ${a.category}`) + (a.category === category ? 0.35 : 0);
-    const bMatch = similarity(`${query} ${category}`, `${b.title} ${b.caption} ${b.category}`) + (b.category === category ? 0.35 : 0);
-    return bMatch - aMatch || String(b.date).localeCompare(String(a.date));
+    const aMatch = similarity(query, `${a.title} ${a.imageAlt} ${a.caption}`);
+    const bMatch = similarity(query, `${b.title} ${b.imageAlt} ${b.caption}`);
+    return bMatch - aMatch || Number(b.category === category) - Number(a.category === category) || String(b.date).localeCompare(String(a.date));
   });
   const image = archived[0];
+  if (similarity(query, `${image.title} ${image.imageAlt} ${image.caption}`) < 0.18) return null;
   return {
     title: image.title,
     imageAlt: image.imageAlt || image.caption,
@@ -159,7 +160,7 @@ async function findCreditedArchiveImage(query, category) {
 }
 
 async function findLicensedImage(query, category) {
-  const imageSearches = [query, `${category} news photo`, "world news photo"];
+  const imageSearches = [query, `${query} news photo`, `${category} news photo`, "world news photo"];
   for (const search of imageSearches) {
     const url = new URL("https://commons.wikimedia.org/w/api.php");
     url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: search, gsrlimit: "8", prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "1400", format: "json", formatversion: "2" });
@@ -215,7 +216,7 @@ async function main() {
   for (const item of unique.slice(0, 3)) {
     try {
       const article = await writeStory(item, accountId, cloudflareToken);
-      const image = await findLicensedImage(article.title, article.category);
+      const image = await findLicensedImage(`${item.title} ${item.summary.slice(0, 400)} ${article.title}`, article.category);
       if (!image) throw new Error("No real photo with an existing credit was available; the story stays queued for the next hourly check");
       const imageCaption = image.archived
         ? `Photo: ${image.artist.slice(0, 340)} (credit retained from The Global Desk archive). ${image.pageUrl}`

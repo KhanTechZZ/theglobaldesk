@@ -56,16 +56,18 @@ const CATEGORIES = new Set([
   "Economy", "Politics", "Tech and AI", "Research", "Explainer"
 ]);
 
-async function reserveDailyAttempt(env) {
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS automated_news_attempts (
-    id TEXT PRIMARY KEY, dhaka_date TEXT NOT NULL, created_at TEXT NOT NULL
+async function ensureNewsTable(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS automated_news_sources (
+    path TEXT PRIMARY KEY, title TEXT NOT NULL, source_name TEXT NOT NULL, source_url TEXT NOT NULL,
+    image_source_url TEXT NOT NULL, image_license TEXT NOT NULL, published_at TEXT NOT NULL
   )`).run();
+}
+
+async function getPublishedToday(env) {
+  await ensureNewsTable(env);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_attempts WHERE dhaka_date = ?").bind(today).first();
-  if (Number(count?.count || 0) >= 12) return { canPublish: false, dailyCount: Number(count?.count || 0), limit: 12 };
-  await env.DB.prepare("INSERT INTO automated_news_attempts (id, dhaka_date, created_at) VALUES (?, ?, ?)")
-    .bind(crypto.randomUUID(), today, new Date().toISOString()).run();
-  return { canPublish: true, dailyCount: Number(count?.count || 0) + 1, limit: 12 };
+  const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
+  return { dailyCount: Number(count?.count || 0), limit: 12, canPublish: Number(count?.count || 0) < 12 };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -74,8 +76,7 @@ export async function onRequestGet({ request, env }) {
   if (!equalSecret(supplied, expected)) return json({ error: "Unauthorized" }, 401);
   if (!env.DB) return json({ error: "Publishing service is not configured" }, 503);
   try {
-    const quota = await reserveDailyAttempt(env);
-    return json(quota);
+    return json(await getPublishedToday(env));
   } catch {
     return json({ error: "Could not check the daily publishing limit" }, 500);
   }
@@ -89,13 +90,8 @@ export async function onRequestPost({ request, env }) {
   if (Number(request.headers.get("Content-Length") || 0) > 50000) return json({ error: "Request is too large" }, 413);
 
   try {
-    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS automated_news_sources (
-      path TEXT PRIMARY KEY, title TEXT NOT NULL, source_name TEXT NOT NULL, source_url TEXT NOT NULL,
-      image_source_url TEXT NOT NULL, image_license TEXT NOT NULL, published_at TEXT NOT NULL
-    )`).run();
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-    const daily = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
-    if (Number(daily?.count || 0) >= 12) return json({ error: "Daily automated news limit reached", limitReached: true }, 429);
+    const quota = await getPublishedToday(env);
+    if (!quota.canPublish) return json({ error: "Daily automated news limit reached", limitReached: true }, 429);
 
     const input = await request.json();
     const title = safeText(input.title, 180);

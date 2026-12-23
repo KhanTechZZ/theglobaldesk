@@ -146,7 +146,7 @@ async function main() {
   });
   if (!quotaResponse.ok) throw new Error(`Could not reserve today's publishing allowance (${quotaResponse.status})`);
   const quota = await quotaResponse.json();
-  if (!quota.canPublish) { console.log("The daily limit of 12 automated writing attempts has been reached."); return; }
+  if (!quota.canPublish) { console.log("The daily limit of 12 published stories has been reached."); return; }
 
   for (const item of unique.slice(0, 1)) {
     try {

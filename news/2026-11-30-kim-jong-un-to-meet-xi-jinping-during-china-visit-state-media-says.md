@@ -2,9 +2,10 @@
 title: "Kim Jong Un to Meet Xi Jinping During China Visit, State Media Says"
 date: 2026-11-30
 publishedAt: "2026-11-30T12:18:06.263Z"
-dateModified: "2026-11-30T12:18:06.263Z"
+dateModified: "2026-11-30T16:34:26.954Z"
 category: "Asia"
 description: "North Korean leader Kim Jong Un is set to visit China for talks with President Xi Jinping, with the trip coming ahead of Xi’s planned meeting with US President Donald Trump and amid growing attention over Pyongyang’s nuclear programme."
+seoTitle: "Kim Jong Un"
 image: "/images/news/20261130-96c7a800.jpg"
 imageAlt: "North Korean leader Kim Jong Un attends a plenary meeting of the Workers' Party of Korea's Central Committee at the party headquarters in Pyongyang, North Korea."
 imageCaption: "North Korean leader Kim Jong Un attends a meeting of the Workers' Party of Korea's Central Committee in Pyongyang on 31 December 2023. [KCNA via Reuters]"

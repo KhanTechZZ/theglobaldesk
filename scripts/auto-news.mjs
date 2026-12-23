@@ -1,6 +1,3 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const MAX_AGE_MS = 36 * 60 * 60 * 1000;
 const FEEDS = [
@@ -117,53 +114,11 @@ async function writeStory(item, accountId, token) {
 
 function cleanMetadata(value) { return plainText(value).replace(/\s+/g, " ").trim(); }
 
-function fmValue(frontmatter, name) {
-  const match = frontmatter.match(new RegExp(`^${name}:\\s*(.+)$`, "m"));
-  if (!match) return "";
-  try { return JSON.parse(match[1]); } catch { return match[1].replace(/^['"]|['"]$/g, ""); }
-}
-
-async function findCreditedArchiveImage(query, category) {
-  const entries = await fs.readdir("news", { withFileTypes: true });
-  const archived = [];
-  for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
-    const text = await fs.readFile(path.join("news", entry.name), "utf8");
-    const frontmatter = text.match(/^---\s*\n([\s\S]*?)\n---/);
-    if (!frontmatter) continue;
-    const data = frontmatter[1];
-    const title = fmValue(data, "title");
-    const image = fmValue(data, "image");
-    const imageAlt = fmValue(data, "imageAlt");
-    const caption = fmValue(data, "imageCaption");
-    const oldCategory = fmValue(data, "category");
-    if (!title || !image || !caption || !image.startsWith("/images/")) continue;
-    archived.push({ title, image, imageAlt, caption, category: oldCategory, date: fmValue(data, "date"), path: entry.name });
-  }
-  if (!archived.length) return null;
-  archived.sort((a, b) => {
-    const aMatch = similarity(query, `${a.title} ${a.imageAlt} ${a.caption}`);
-    const bMatch = similarity(query, `${b.title} ${b.imageAlt} ${b.caption}`);
-    return bMatch - aMatch || Number(b.category === category) - Number(a.category === category) || String(b.date).localeCompare(String(a.date));
-  });
-  const image = archived[0];
-  if (similarity(query, `${image.title} ${image.imageAlt} ${image.caption}`) < 0.18) return null;
-  return {
-    title: image.title,
-    imageAlt: image.imageAlt || image.caption,
-    artist: image.caption,
-    license: "Existing The Global Desk image credit retained",
-    fileUrl: `https://thegdesk.com${image.image}`,
-    pageUrl: `https://thegdesk.com${image.image}`,
-    archived: true
-  };
-}
-
 async function findLicensedImage(query, category) {
   const imageSearches = [query, `${query} news photo`, `${category} news photo`, "world news photo"];
   for (const search of imageSearches) {
     const url = new URL("https://commons.wikimedia.org/w/api.php");
-    url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: search, gsrlimit: "8", prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "1400", format: "json", formatversion: "2" });
+    url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: search, gsrlimit: "12", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "1600", format: "json", formatversion: "2" });
     try {
       const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0" }, signal: AbortSignal.timeout(15000) });
       if (!response.ok) continue;
@@ -177,12 +132,14 @@ async function findLicensedImage(query, category) {
         const allowed = /^(CC0|Public domain|PD(?:\b|[- ])|CC BY(?:-SA)?\s*4(?:\.0)?\b)/i.test(license);
         const fileUrl = info?.thumburl || info?.url;
         const pageUrl = `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`;
-        return { title, license, artist, fileUrl, pageUrl, overlap: similarity(`${query} ${category}`, title), allowed };
-      }).filter(image => image.allowed && image.fileUrl && image.artist && image.overlap >= 0.12).sort((a, b) => b.overlap - a.overlap)[0];
+        const ratio = info?.width && info?.height ? info.width / info.height : 0;
+        const widescreen = info?.width >= 1600 && info?.height >= 900 && Math.abs(ratio - 16 / 9) <= 0.015;
+        return { title, license, artist, fileUrl, pageUrl, overlap: similarity(query, title), allowed, widescreen };
+      }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.artist && image.overlap >= 0.12).sort((a, b) => b.overlap - a.overlap)[0];
       if (selected) return selected;
     } catch {}
   }
-  return findCreditedArchiveImage(query, category);
+  return null;
 }
 
 async function main() {
@@ -218,11 +175,7 @@ async function main() {
       const article = await writeStory(item, accountId, cloudflareToken);
       const image = await findLicensedImage(`${item.title} ${item.summary.slice(0, 400)} ${article.title}`, article.category);
       if (!image) throw new Error("No real photo with an existing credit was available; the story stays queued for the next hourly check");
-      const imageCaption = image.archived
-        ? `Photo: ${image.artist.slice(0, 340)} (credit retained from The Global Desk archive). ${image.pageUrl}`
-        : image.pageUrl.includes("commons.wikimedia.org")
-        ? `Photo: ${image.title.slice(0, 70)} / ${image.artist}; Wikimedia Commons, ${image.license}. ${image.pageUrl}`
-        : `Photo: ${image.artist}; ${image.license}. ${image.pageUrl}`;
+      const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; Wikimedia Commons, ${image.license}.`;
       const payload = { ...article, image: image.fileUrl, imageAlt: image.imageAlt || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
       const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
         method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },

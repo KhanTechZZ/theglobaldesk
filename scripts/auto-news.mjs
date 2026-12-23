@@ -183,7 +183,12 @@ async function main() {
   if (!accountId || !cloudflareToken || !publishToken) throw new Error("Add CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN and AUTO_PUBLISH_TOKEN to repository settings before enabling publishing.");
 
   const feedResults = await Promise.allSettled(FEEDS.map(fetchFeed));
+  feedResults.forEach((result, index) => {
+    if (result.status === "fulfilled") console.log(`${FEEDS[index].name}: ${result.value.length} fresh RSS items parsed`);
+    else console.warn(`${FEEDS[index].name} feed check failed: ${result.reason?.message || "unknown error"}`);
+  });
   const candidates = feedResults.flatMap(result => result.status === "fulfilled" ? result.value : []).sort((a, b) => b.publishedAt - a.publishedAt);
+  console.log(`Fresh RSS candidates before deduplication: ${candidates.length}`);
   const unique = [];
   for (const item of candidates) {
     if (unique.some(existing => similarity(existing.title, item.title) >= 0.62)) continue;

@@ -164,7 +164,9 @@ async function main() {
     try {
       const article = await writeStory(item, accountId, cloudflareToken);
       const image = await findLicensedImage(article.title);
-      const imageCaption = `Photo: ${image.title.slice(0, 70)} / ${image.artist}; Wikimedia Commons, ${image.license}. ${image.pageUrl}`;
+      const imageCaption = image.pageUrl.includes("commons.wikimedia.org")
+        ? `Photo: ${image.title.slice(0, 70)} / ${image.artist}; Wikimedia Commons, ${image.license}. ${image.pageUrl}`
+        : `Illustration: ${image.artist}; original artwork by The Global Desk. ${image.pageUrl}`;
       const payload = { ...article, image: image.fileUrl, imageAlt: article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
       const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
         method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },

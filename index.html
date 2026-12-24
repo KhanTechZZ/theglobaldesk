@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Libre+Franklin:wght@500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="homepage.css?v=20261224-explore-latest-v11">
+  <link rel="stylesheet" href="homepage.css?v=20261224-world-explorer-v12">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -315,13 +315,40 @@
         <h2 id="gd-explore-title">Explore</h2>
 
       </div>
-      {% set featuredExplore = collections.exploreNews[0] %}
-      <a class="gd-explore-latest" href="{{ featuredExplore.url }}">
-        <span>Latest in Explore · {{ featuredExplore.data.category }}</span>
-        <strong>{{ featuredExplore.data.title }}</strong>
-        <span class="gd-explore-latest__arrow" aria-hidden="true">Read story →</span>
-      </a>
+      <div class="gd-world-explorer" data-world-explorer>
+        <img class="gd-world-explorer__globe" data-world-globe src="/images/world-explorer-asia.svg" alt="" width="144" height="144">
+        <div class="gd-world-explorer__controls">
+          <span class="gd-world-explorer__label">World Explorer</span>
+          <div class="gd-world-explorer__regions" role="group" aria-label="Choose a world region">
+            <button type="button" data-region="asia" aria-pressed="true">Asia</button>
+            <button type="button" data-region="europe" aria-pressed="false">Europe</button>
+            <button type="button" data-region="africa" aria-pressed="false">Africa</button>
+            <button type="button" data-region="americas" aria-pressed="false">Americas</button>
+          </div>
+          <a class="gd-world-explorer__link" data-world-link href="/category/asia/">Explore Asia →</a>
+        </div>
+      </div>
     </header>
+    <script>
+(() => {
+  const explorer = document.querySelector('[data-world-explorer]');
+  if (!explorer) return;
+  const globe = explorer.querySelector('[data-world-globe]');
+  const link = explorer.querySelector('[data-world-link]');
+  const buttons = [...explorer.querySelectorAll('[data-region]')];
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const region = button.dataset.region;
+      if (!['asia','europe','africa','americas'].includes(region)) return;
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      globe.src = '/images/world-explorer-' + region + '.svg';
+      link.href = '/category/' + region + '/';
+      link.textContent = 'Explore ' + button.textContent.trim() + ' →';
+    });
+  }
+})();
+
+    </script>
 
     <nav id="gd-explore-topic-links" class="gd-explore-hub__topics" aria-label="Explore topic desks">
       {% for topic in exploreTopics %}<a href="/category/{{ topic.slug }}/">{{ topic.title }}<span aria-hidden="true">↗</span></a>{% endfor %}

@@ -8,6 +8,7 @@ on:
       - .github/workflows/refresh-global-issues.yml
   schedule:
     - cron: "17 */8 * * *"
+    - cron: "23,53 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,6 +16,7 @@ permissions:
 
 jobs:
   refresh:
+    if: github.event_name != 'schedule' || github.event.schedule == '17 */8 * * *'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the live branch
@@ -192,3 +194,8 @@ jobs:
             git commit -m "Refresh global issue coverage data"
             git push origin HEAD:main
           fi
+
+  publish-news:
+    if: github.event_name == 'schedule' && github.event.schedule == '23,53 * * * *'
+    uses: ./.github/workflows/automated-news.yml
+    secrets: inherit

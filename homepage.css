@@ -9149,32 +9149,3 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (prefers-reduced-motion:reduce) {
   .gd-home .gd-explore-ad::before { animation:none; }
 }
-
-/* Compact footer ad and responsive layout for a single active desk. */
-.gd-home .gd-explore-ad--rectangle {
-  width:min(100%,728px);
-  height:90px;
-  margin:1.5rem auto 0;
-  border-radius:4px;
-}
-.gd-home .gd-explore-hub__grid:has(> .gd-explore-desk:only-child) {
-  grid-template-columns:minmax(0,1fr);
-}
-.gd-home .gd-explore-desk:only-child .gd-explore-story--lead {
-  display:grid;
-  grid-template-columns:minmax(180px,30%) minmax(0,1fr);
-  align-items:center;
-  gap:clamp(1rem,2vw,1.75rem);
-}
-.gd-home .gd-explore-desk:only-child .gd-explore-story--lead:not(:has(.gd-explore-story__image)) {
-  grid-template-columns:minmax(0,1fr);
-}
-.gd-home .gd-explore-desk:only-child .gd-explore-story__image { margin:0; }
-.gd-home .gd-explore-desk:only-child .gd-explore-story__copy { max-width:70ch; }
-@media (max-width:640px) {
-  .gd-home .gd-explore-ad--rectangle { height:70px; margin-top:1rem; }
-  .gd-home .gd-explore-desk:only-child .gd-explore-story--lead {
-    grid-template-columns:minmax(0,1fr);
-    gap:.7rem;
-  }
-}

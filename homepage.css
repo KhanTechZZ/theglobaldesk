@@ -9149,3 +9149,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (prefers-reduced-motion:reduce) {
   .gd-home .gd-explore-ad::before { animation:none; }
 }
+
+/* Horizontal Explore footer advertisement */
+.gd-home .gd-explore-ad--rectangle { width:min(100%,728px); height:90px; margin:1.5rem auto 0; }
+@media (max-width:640px) { .gd-home .gd-explore-ad--rectangle { height:70px; margin-top:1rem; } }

@@ -8,7 +8,6 @@ on:
       - .github/workflows/refresh-global-issues.yml
   schedule:
     - cron: "17 */8 * * *"
-    - cron: "23,53 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -195,7 +194,3 @@ jobs:
             git push origin HEAD:main
           fi
 
-  publish-news:
-    if: github.event_name == 'schedule' && github.event.schedule == '23,53 * * * *'
-    uses: ./.github/workflows/automated-news.yml
-    secrets: inherit

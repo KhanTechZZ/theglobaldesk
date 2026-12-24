@@ -9115,3 +9115,37 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (prefers-reduced-motion:reduce) {
   .gd-home .gd-explore-hub * { scroll-behavior:auto; }
 }
+
+/* Advertisement placeholders */
+.gd-home .gd-explore-ad {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  background:#e5eaf0;
+  border:1px solid #c4d0dc;
+}
+.gd-home .gd-explore-ad::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.55) 48%,transparent 70%);
+  transform:translateX(-100%);
+  animation:gd-explore-ad-shimmer 2.8s ease-in-out infinite;
+}
+.gd-home .gd-explore-ad > span {
+  color:#52677b;
+  font-size:.7rem;
+  letter-spacing:.12em;
+}
+.gd-home .gd-explore-ad--rectangle {
+  width:min(100%,336px);
+  height:280px;
+}
+@keyframes gd-explore-ad-shimmer {
+  0%,25% { transform:translateX(-100%); }
+  75%,100% { transform:translateX(100%); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gd-home .gd-explore-ad::before { animation:none; }
+}

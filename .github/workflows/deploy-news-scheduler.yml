@@ -1,6 +1,10 @@
 name: Deploy news scheduler
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-news-scheduler.yml'
   workflow_dispatch:
 
 permissions:

@@ -7,7 +7,11 @@ const isPlaceholderHeadline = (item) => {
     /lorem ipsum|placeholder text|sample report for testing|not real news|layout testing/i.test(description);
 };
 const JUST_IN_WINDOW_MS = 6 * 60 * 60 * 1000;
-const NON_WORLD_NEWS_CATEGORIES = new Set(["asia", "editorial", "perspectives", "explainer", "featured voices"]);
+const NON_WORLD_NEWS_CATEGORIES = new Set([
+  "asia", "editorial", "perspectives", "explainer", "featured voices",
+  "economy", "politics", "tech and ai", "earth", "research", "sports",
+  "global health", "digital security", "education", "food"
+]);
 const isActiveJustIn = (item, now = Date.now()) => {
   const timestamp = Date.parse(item?.data?.justInAt || item?.data?.publishedAt || item?.data?.date || item?.date || "");
   return Number.isFinite(timestamp) && timestamp <= now && now - timestamp < JUST_IN_WINDOW_MS;
@@ -272,6 +276,20 @@ module.exports = function (eleventyConfig) {
         !String(item.data.title || "").startsWith("[DEMO]") &&
         !["2026-10-26-223", "2026-10-26-test-news1"].includes(item.fileSlug)
       )
+      .sort((a, b) => new Date(b.data.publishedAt || b.data.date || 0) - new Date(a.data.publishedAt || a.data.date || 0));
+  });
+  // Explore brings together topical desks without mixing in Featured Voices.
+  eleventyConfig.addCollection("exploreNews", (collectionApi) => {
+    const exploreCategories = new Set([
+      "Economy", "Politics", "Tech and AI", "Earth", "Research", "Sports",
+      "Global Health", "Digital Security", "Education", "Food"
+    ]);
+    return collectionApi.getFilteredByGlob("./news/*.md")
+      .filter(item => item.data.published === true &&
+        exploreCategories.has(String(item.data.category || "").trim()) &&
+        item.data.source !== "DEMO CONTENT - NOT FOR PUBLICATION" &&
+        !String(item.data.title || "").startsWith("[DEMO]") &&
+        !["2026-10-26-223", "2026-10-26-test-news1"].includes(item.fileSlug))
       .sort((a, b) => new Date(b.data.publishedAt || b.data.date || 0) - new Date(a.data.publishedAt || a.data.date || 0));
   });
   // Published Explainer news only

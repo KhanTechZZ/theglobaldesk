@@ -242,6 +242,53 @@
 
   
 
+  <section id="gd-home-explore" class="gd-home-block gd-explore-hub" aria-labelledby="gd-explore-title">
+    <header class="gd-explore-hub__header">
+      <div>
+        <span class="gd-explore-hub__eyebrow">THE GLOBAL DESK / TOPIC DESKS</span>
+        <h2 id="gd-explore-title">Explore</h2>
+        <p>Reporting and developments across the subjects shaping our world.</p>
+      </div>
+      <a href="/trending-today/" class="gd-explore-hub__more">Explore all topics <span aria-hidden="true">→</span></a>
+    </header>
+    <nav class="gd-explore-hub__topics" aria-label="Explore topic desks">
+      {% for topic in exploreTopics %}<a href="/category/{{ topic.slug }}/">{{ topic.title }}<span aria-hidden="true">↗</span></a>{% endfor %}
+    </nav>
+    <div class="gd-explore-ad gd-explore-ad--leaderboard" aria-label="Advertisement placement">
+      <span>Advertisement</span><small>Reserved placement</small>
+    </div>
+    {% if collections.exploreNews.length > 0 %}
+    <div class="gd-explore-hub__grid">
+      {% for topic in exploreTopics %}
+        {% set topicStories = collections.exploreNews | byCategory(topic.category) %}
+        {% if topicStories.length > 0 %}
+        <section class="gd-explore-desk" aria-labelledby="gd-explore-{{ topic.slug }}">
+          <header class="gd-explore-desk__header">
+            <h3 id="gd-explore-{{ topic.slug }}">{{ topic.title }}</h3>
+            <a href="/category/{{ topic.slug }}/" aria-label="More {{ topic.title }} news">View all <span aria-hidden="true">→</span></a>
+          </header>
+          {% for post in topicStories | take(2) %}
+          <article class="gd-explore-story{% if loop.first %} gd-explore-story--lead{% endif %}">
+            {% if loop.first and post.data.image %}<a class="gd-explore-story__image" href="{{ post.url }}"><img src="{{ post.data.image }}" alt="{{ post.data.title }}" loading="lazy"></a>{% endif %}
+            <div class="gd-explore-story__copy">
+              <span class="gd-explore-story__meta"><time datetime="{{ (post.data.publishedAt or post.date) | isoDate }}" data-relative-time data-date-only="{% if not post.data.publishedAt %}true{% else %}false{% endif %}">{{ (post.data.publishedAt or post.date) | relativeDate }}</time></span>
+              <h4><a href="{{ post.url }}">{{ post.data.title }}</a></h4>
+              <p>{{ post.data.description }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        </section>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="gd-explore-empty">No Explore desk stories have been published yet.</p>
+    {% endif %}
+    <div class="gd-explore-ad gd-explore-ad--rectangle" aria-label="Advertisement placement">
+      <span>Advertisement</span><small>Reserved placement</small>
+    </div>
+  </section>
+
   {% set minuteExplainers = collections.explainerNews | byFormat('1-minute') %}
   {% set whyExplainers = collections.explainerNews | byFormat('why-it-matters') %}
   {% if minuteExplainers.length > 0 or whyExplainers.length > 0 %}<section id="gd-explainer-home" class="gd-home-block gd-explainers" aria-labelledby="gd-explainers-title">

@@ -10,7 +10,13 @@ description: "Latest news, reports and developments from {{ categoryPage.title }
 eleventyExcludeFromCollections: true
 ---
 {% set categoryTitle = categoryPage.title %}
-{% set categoryPosts = collections.publishedNews | byCategory(categoryPage.category) %}
+{% if categoryPage.slug == "world" %}
+  {% set categoryPosts = collections.publishedNews | worldCoverage %}
+{% else %}
+  {% set categoryPosts = collections.publishedNews | byCategory(categoryPage.category) %}
+{% endif %}
+{% set categoryDescription = "Latest news, reports and developments from " + categoryTitle + "." %}
+{% if categoryPage.slug == "world" %}{% set categoryDescription = "Global news and major developments from every region except Asia." %}{% endif %}
 
 <main class="gd-container gd-article-page gd-category-page">
   <div class="gd-article-breadcrumb">
@@ -19,7 +25,7 @@ eleventyExcludeFromCollections: true
 
   <header class="gd-category-heading">
     <h1 class="gd-article-title">{{ categoryTitle }}</h1>
-    <p class="gd-article-description">Latest news, reports and developments from {{ categoryTitle }}.</p>
+    <p class="gd-article-description">{{ categoryDescription }}</p>
   </header>
 
   {% if categoryPosts.length %}

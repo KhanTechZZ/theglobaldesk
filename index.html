@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Libre+Franklin:wght@500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="homepage.css?v=20261224-global-edition-categories-v2">
+  <link rel="stylesheet" href="homepage.css?v=20261224-world-asia-grouping-v1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -230,41 +230,6 @@
 
   
 
-  {% set homepageCategories = [
-    { title: "Africa", slug: "africa", category: "Africa" },
-    { title: "Europe", slug: "europe", category: "Europe" },
-    { title: "Middle East", slug: "middle-east", category: "Middle East" },
-    { title: "Global Conflicts", slug: "global-conflicts", category: "Global Conflicts" },
-    { title: "Economy", slug: "economy", category: "Economy" },
-    { title: "Politics", slug: "politics", category: "Politics" },
-    { title: "Tech and AI", slug: "tech-and-ai", category: "Tech and AI" }
-  ] %}
-  {% for homeCategory in homepageCategories %}
-    {% set categoryStories = collections.publishedNews | byCategory(homeCategory.category) %}
-    {% if categoryStories.length > 0 %}
-    <section class="gd-home-block gd-category-stream" aria-labelledby="gd-category-{{ homeCategory.slug }}-title">
-      <header class="gd-home-heading gd-home-heading--ruled">
-        <h2 id="gd-category-{{ homeCategory.slug }}-title">{{ homeCategory.title }}</h2>
-        <a href="/category/{{ homeCategory.slug }}/" class="gd-home-heading__link">View more</a>
-      </header>
-      <div class="gd-category-stream__grid">
-        {% for post in categoryStories | take(2) %}
-        <article class="gd-news-card">
-          <a href="{{ post.url }}" class="gd-news-card__link">
-            <div class="gd-news-card__media">{% if post.data.image %}<img src="{{ post.data.image }}" alt="{{ post.data.title }}" loading="lazy">{% else %}<span class="gd-image-placeholder" aria-hidden="true"></span>{% endif %}</div>
-            <div class="gd-news-card__body">
-              <span class="gd-story-meta">{{ post.data.category }} | <time datetime="{{ (post.data.publishedAt or post.date) | isoDate }}" data-relative-time data-date-only="{% if not post.data.publishedAt %}true{% else %}false{% endif %}">{{ (post.data.publishedAt or post.date) | relativeDate }}</time></span>
-              <h3>{{ post.data.title }}</h3>
-              <p>{{ post.data.description }}</p>
-            </div>
-          </a>
-        </article>
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
-  {% endfor %}
-
   {% set minuteExplainers = collections.explainerNews | byFormat('1-minute') %}
   {% set whyExplainers = collections.explainerNews | byFormat('why-it-matters') %}
   {% if minuteExplainers.length > 0 or whyExplainers.length > 0 %}<section id="gd-explainer-home" class="gd-home-block gd-explainers" aria-labelledby="gd-explainers-title">
@@ -327,15 +292,6 @@
       </div>{% endif %}
     </div>
   </section>{% endif %}
-{% if collections.earthNews.length > 0 %}<section class="gd-home-block gd-earth-section" aria-labelledby="gd-earth-title">
-  <header class="gd-home-heading gd-home-heading--ruled"><h2 id="gd-earth-title">Earth</h2><a href="/category/earth/" class="gd-home-heading__link">View more</a></header>
-  <div class="gd-latest__grid gd-world-news-grid gd-earth-news-grid">
-    {% for post in collections.earthNews | take(4) %}
-    <article class="gd-news-card"><a href="{{ post.url }}" class="gd-news-card__link"><div class="gd-news-card__media">{% if post.data.image %}<img src="{{ post.data.image }}" alt="{{ post.data.title }}" loading="lazy">{% else %}<span class="gd-image-placeholder" aria-hidden="true"></span>{% endif %}</div><div class="gd-news-card__body"><span class="gd-story-meta">Earth | <time datetime="{{ (post.data.publishedAt or post.date) | isoDate }}" data-relative-time data-date-only="{% if not post.data.publishedAt %}true{% else %}false{% endif %}">{{ (post.data.publishedAt or post.date) | relativeDate }}</time></span><h3>{{ post.data.title }}</h3><p>{{ post.data.description }}</p></div></a></article>
-    {% endfor %}
-  </div>
-</section>{% endif %}
-
 {% if collections.featuredVoices.length > 0 %}<section class="gd-home-block gd-voices-section" aria-labelledby="gd-voices-title">
   <header class="gd-home-heading gd-home-heading--ruled"><h2 id="gd-voices-title">Featured Voices</h2><a href="/category/feature-voices/" class="gd-home-heading__link">View more</a></header>
   <div class="gd-voices-grid gd-generation-grid">

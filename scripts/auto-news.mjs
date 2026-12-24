@@ -6,6 +6,7 @@ const FEEDS = [
   { name: "Al Jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml" }
 ];
 const stopWords = new Set("about after again against among and are around before being between both could during from have into more most news other over said says should some than that their there these they this through under were what when where which while with would your".split(" "));
+const imageStopWords = new Set("a an and are as at be become becomes been before being by can could did do does economically first for from had has have how in into is it its may might more new of on or over said says should split stay the their them then there these they this to under united was were what when where which while who why will with would".split(" "));
 
 function decodeXml(value) {
   return String(value || "").replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/i, "$1")
@@ -118,9 +119,14 @@ function imageCreditTitle(value) {
   return cleanMetadata(value).slice(0, 100);
 }
 
+function imageSearchTerms(value) {
+  return [...words(value)].filter(word => !imageStopWords.has(word)).slice(0, 8).join(" ");
+}
+
 async function findOpenverseImage(query) {
   const url = new URL("https://api.openverse.org/v1/images/");
-  url.search = new URLSearchParams({ q: query, license_type: "commercial", page_size: "20", mature: "false" });
+  const searchTerms = imageSearchTerms(query) || query;
+  url.search = new URLSearchParams({ q: searchTerms, license_type: "commercial", page_size: "20", mature: "false" });
   try {
     const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0 (+https://thegdesk.com/)" }, signal: AbortSignal.timeout(15000) });
     if (!response.ok) return null;
@@ -136,8 +142,10 @@ async function findOpenverseImage(query) {
       const ratio = image.width && image.height ? image.width / image.height : 0;
       const fileUrl = image.url;
       const pageUrl = image.foreign_landing_url || image.detail_url;
-      const widescreen = image.width >= 1600 && image.height >= 900 && Math.abs(ratio - 16 / 9) <= 0.015;
-      return { title, artist: creator, provider, license, fileUrl, pageUrl, overlap: similarity(query, `${title} ${(image.tags || []).map(tag => tag.name || "").join(" ")}`), allowed: !!license, widescreen };
+      // The article template crops to 16:9. Accept landscape originals from
+      // 4:3 through 2.2:1 so the crop does not reject almost every real photo.
+      const widescreen = image.width >= 1000 && image.height >= 700 && ratio >= 1.32 && ratio <= 2.2;
+      return { title, artist: creator, provider, license, fileUrl, pageUrl, overlap: similarity(searchTerms, `${title} ${(image.tags || []).map(tag => tag.name || "").join(" ")}`), allowed: !!license, widescreen };
     }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.pageUrl && image.artist && image.overlap >= 0.35)
       .sort((a, b) => b.overlap - a.overlap)[0] || null;
   } catch { return null; }
@@ -150,7 +158,7 @@ async function findLicensedImage(query) {
   if (openverseImage) return openverseImage;
   // Search only for the people, places and event named in the headline. Generic
   // category or world-news fallbacks can attach a misleading image to a story.
-  const imageSearches = [query];
+  const imageSearches = [...new Set([imageSearchTerms(query), query].filter(Boolean))];
   for (const search of imageSearches) {
     const url = new URL("https://commons.wikimedia.org/w/api.php");
     url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: search, gsrlimit: "12", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "1600", format: "json", formatversion: "2" });
@@ -168,8 +176,8 @@ async function findLicensedImage(query) {
         const fileUrl = info?.thumburl || info?.url;
         const pageUrl = `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`;
         const ratio = info?.width && info?.height ? info.width / info.height : 0;
-        const widescreen = info?.width >= 1600 && info?.height >= 900 && Math.abs(ratio - 16 / 9) <= 0.015;
-        return { title, license, artist, provider: "Wikimedia Commons", fileUrl, pageUrl, overlap: similarity(query, title), allowed, widescreen };
+        const widescreen = info?.width >= 1000 && info?.height >= 700 && ratio >= 1.32 && ratio <= 2.2;
+        return { title, license, artist, provider: "Wikimedia Commons", fileUrl, pageUrl, overlap: similarity(search, title), allowed, widescreen };
       }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.artist && image.overlap >= 0.35).sort((a, b) => b.overlap - a.overlap)[0];
       if (selected) return selected;
     } catch {}
@@ -226,7 +234,7 @@ async function main() {
   try {
     const { item, image } = selected;
     const article = await writeStory(item, accountId, cloudflareToken);
-    const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
+      const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
     const payload = { ...article, image: image.fileUrl, imageAlt: image.imageAlt || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
     const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },

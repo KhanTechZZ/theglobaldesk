@@ -1,0 +1,10 @@
+{
+  "name": "theglobaldesk-news-scheduler",
+  "main": "news-scheduler.mjs",
+  "compatibility_date": "2026-10-29",
+  "triggers": {
+    "crons": [
+      "23,53 * * * *"
+    ]
+  }
+}

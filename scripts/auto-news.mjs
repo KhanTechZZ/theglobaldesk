@@ -158,10 +158,7 @@ async function findLicensedImage(query, summary = "") {
   return null;
 }
 
-async function main() {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const cloudflareToken = process.env.CLOUDFLARE_API_TOKEN;
-  const publishToken = process.env.AUTO_PUBLISH_TOKEN;
+export async function runNews({ accountId, cloudflareToken, publishToken }) {
   if (!accountId || !cloudflareToken || !publishToken) throw new Error("Add CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN and AUTO_PUBLISH_TOKEN to repository settings before enabling publishing.");
 
   const feedResults = await Promise.allSettled(FEEDS.map(fetchFeed));
@@ -258,5 +255,3 @@ async function main() {
   } catch (error) { console.warn(`Skipped one candidate: ${error.message}`); }
   console.log("No eligible new story was published in this run.");
 }
-
-main().catch(error => { console.error(error.message); process.exitCode = 1; });

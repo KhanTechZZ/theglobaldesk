@@ -1,1 +1,0 @@
-✘ [ERROR] A request to the Cloudflare API (/accounts/[redacted]/workers/scripts/theglobaldesk-news-scheduler/deployments) failed.

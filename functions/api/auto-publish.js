@@ -67,7 +67,10 @@ async function getPublishedToday(env) {
   await ensureNewsTable(env);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
-  return { dailyCount: Number(count?.count || 0), limit: 12, canPublish: Number(count?.count || 0) < 12 };
+  const hourly = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE strftime('%Y-%m-%d %H', published_at, '+6 hours') = strftime('%Y-%m-%d %H', 'now', '+6 hours')").first();
+  const dailyCount = Number(count?.count || 0);
+  const hourlyCount = Number(hourly?.count || 0);
+  return { dailyCount, hourlyCount, limit: 12, canPublish: dailyCount < 12 && hourlyCount < 1 };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -91,7 +94,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const quota = await getPublishedToday(env);
-    if (!quota.canPublish) return json({ error: "Daily automated news limit reached", limitReached: true }, 429);
+    if (!quota.canPublish) return json({ error: quota.dailyCount >= quota.limit ? "Daily automated news limit reached" : "An automated story was already published this Dhaka hour", limitReached: quota.dailyCount >= quota.limit, hourlyLimitReached: quota.hourlyCount >= 1 }, 429);
 
     const input = await request.json();
     const title = safeText(input.title, 180);

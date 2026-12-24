@@ -203,24 +203,39 @@ async function main() {
   });
   if (!quotaResponse.ok) throw new Error(`Could not reserve today's publishing allowance (${quotaResponse.status})`);
   const quota = await quotaResponse.json();
-  if (!quota.canPublish) { console.log("The daily limit of 12 published stories has been reached."); return; }
-
-  for (const item of unique.slice(0, 1)) {
-    try {
-      const article = await writeStory(item, accountId, cloudflareToken);
-      const image = await findLicensedImage(item.title);
-      if (!image) throw new Error("No high-resolution 16:9 image matching the headline with a verified reuse license was available; the story stays queued for the next hourly check");
-      const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
-      const payload = { ...article, image: image.fileUrl, imageAlt: image.imageAlt || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
-      const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
-        method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify(payload), signal: AbortSignal.timeout(30000)
-      });
-      if (!publishResponse.ok) throw new Error(`The Global Desk publish endpoint returned ${publishResponse.status}`);
-      const result = await publishResponse.json();
-      if (result.ok && !result.duplicate) { console.log(`Published one story to ${result.path}`); return; }
-    } catch (error) { console.warn(`Skipped one candidate: ${error.message}`); }
+  if (!quota.canPublish) {
+    console.log(quota.dailyCount >= quota.limit ? "The daily limit of 12 published stories has been reached." : "A story was already published this Dhaka hour.");
+    return;
   }
+
+  // Image-check several fresh stories before spending the single AI attempt.
+  // A missing 16:9 photo for the newest headline must not block every other
+  // eligible story in the feeds.
+  let selected;
+  for (const item of unique.slice(0, 12)) {
+    const image = await findLicensedImage(item.title);
+    if (!image) {
+      console.log(`No matching licensed 16:9 image for: ${item.title}`);
+      continue;
+    }
+    selected = { item, image };
+    break;
+  }
+  if (!selected) { console.log("No matching licensed 16:9 image was found in the first 12 fresh headlines."); return; }
+
+  try {
+    const { item, image } = selected;
+    const article = await writeStory(item, accountId, cloudflareToken);
+    const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
+    const payload = { ...article, image: image.fileUrl, imageAlt: image.imageAlt || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
+    const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
+      method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload), signal: AbortSignal.timeout(30000)
+    });
+    if (!publishResponse.ok) throw new Error(`The Global Desk publish endpoint returned ${publishResponse.status}`);
+    const result = await publishResponse.json();
+    if (result.ok && !result.duplicate) { console.log(`Published one story to ${result.path}`); return; }
+  } catch (error) { console.warn(`Skipped one candidate: ${error.message}`); }
   console.log("No eligible new story was published in this run.");
 }
 

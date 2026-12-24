@@ -35,7 +35,21 @@ jobs:
           exit "$missing"
       - name: Deploy scheduler
         working-directory: workers
-        run: npx --yes wrangler@4 deploy
+        run: |
+          if npx --yes wrangler@4 deploy > "$RUNNER_TEMP/scheduler-deploy.log" 2>&1; then
+            echo "Scheduler deployed"
+          else
+            if grep -qi 'No access to the specified resource' "$RUNNER_TEMP/scheduler-deploy.log"; then
+              echo "::error::Cloudflare reports no access to the specified resource"
+            elif grep -Eqi 'authentication|unauthorized|permission|403|10000' "$RUNNER_TEMP/scheduler-deploy.log"; then
+              echo "::error::Cloudflare rejected deployment access"
+            elif grep -Eqi 'subdomain|workers.dev' "$RUNNER_TEMP/scheduler-deploy.log"; then
+              echo "::error::Cloudflare deployment requires a Workers subdomain"
+            else
+              echo "::error::Scheduler deployment failed; review the deployment log"
+            fi
+            exit 1
+          fi
       - name: Set scheduler bindings
         working-directory: workers
         run: |

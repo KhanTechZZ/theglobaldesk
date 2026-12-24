@@ -8957,6 +8957,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* Homepage Explore desk: a distinct, editorially honest topic hub. */
 .gd-home .gd-explore-hub {
+  grid-column:1/-1;
+  width:100%;
+  min-width:0;
   overflow:hidden;
   padding:clamp(1rem,2.3vw,2rem);
   border:1px solid #d7e0e9;

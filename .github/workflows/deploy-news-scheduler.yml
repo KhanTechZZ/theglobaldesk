@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   deploy:
@@ -49,10 +49,18 @@ jobs:
             else
               echo "::error::Worker deployment command failed"
             fi
-            node -e 'const fs=require("fs"); let s=fs.readFileSync(process.env.RUNNER_TEMP+"/news-deploy.log","utf8").replace(/\x1b\[[0-9;]*m/g,""); for(const k of ["CLOUDFLARE_ACCOUNT_ID","CLOUDFLARE_API_TOKEN","AUTO_PUBLISH_TOKEN"]) if(process.env[k]) s=s.split(process.env[k]).join("[redacted]"); s=s.replace(/[a-f0-9]{32,}/gi,"[redacted]"); const lines=s.split("\n").filter(x=>/error|failed|could not|cannot|invalid|exception|not found/i.test(x)).slice(-4); for(const l of lines) console.log("::error::"+l.replace(/%/g,"%25").slice(0,350));'
+            node -e 'const fs=require("fs"); let s=fs.readFileSync(process.env.RUNNER_TEMP+"/news-deploy.log","utf8").replace(/\x1b\[[0-9;]*m/g,""); for(const k of ["CLOUDFLARE_ACCOUNT_ID","CLOUDFLARE_API_TOKEN","AUTO_PUBLISH_TOKEN"]) if(process.env[k]) s=s.split(process.env[k]).join("[redacted]"); s=s.replace(/[a-f0-9]{32,}/gi,"[redacted]"); const lines=s.split("\n").filter(x=>/error|failed|could not|cannot|invalid|exception|not found/i.test(x)).slice(-4); require("fs").writeFileSync("../news-deployment-result.txt",lines.join("\n")); for(const l of lines) console.log("::error::"+l.replace(/%/g,"%25").slice(0,350));'
             exit 1
           fi
       - name: Set scheduler bindings
         working-directory: workers
         run: |
           node -e 'process.stdout.write(JSON.stringify({CLOUDFLARE_ACCOUNT_ID:process.env.CLOUDFLARE_ACCOUNT_ID,CLOUDFLARE_API_TOKEN:process.env.CLOUDFLARE_API_TOKEN,AUTO_PUBLISH_TOKEN:process.env.AUTO_PUBLISH_TOKEN}))' | npx --yes wrangler@4 secret bulk
+      - name: Record deployment outcome
+        if: failure() && hashFiles('news-deployment-result.txt') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news-deployment-result.txt
+          git commit -m "Record scheduler deployment error"
+          git push origin HEAD:main

@@ -324,6 +324,7 @@ export async function onRequestGet({ request, env }) {
           title,
           searchTitleLength: `${title} | The Global Desk`.length,
           date,
+          publishedAt: getField(frontmatter, "publishedAt") || getField(frontmatter, "justInAt") || `${date}T00:00:00Z`,
           category: getField(frontmatter, "category"),
           createdBy: getField(frontmatter, "createdBy"),
           hasDescription: !!description.trim(),

@@ -893,13 +893,17 @@ function render() {
       (quickFilter !== "today" || (a.published && dateValue(a.date) === todayDhaka));
   });
   const sort = $("sortOrder").value;
+  const publishedTime = article => {
+    const time = Date.parse(article.publishedAt || `${article.date || ""}T00:00:00Z`);
+    return Number.isFinite(time) ? time : 0;
+  };
   filtered.sort((a, b) => sort === "title"
     ? String(a.title || "").localeCompare(String(b.title || ""))
     : sort === "views"
       ? (Number(b.views) || 0) - (Number(a.views) || 0)
     : sort === "oldest"
-      ? dateValue(a.date).localeCompare(dateValue(b.date))
-      : dateValue(b.date).localeCompare(dateValue(a.date)));
+      ? publishedTime(a) - publishedTime(b)
+      : publishedTime(b) - publishedTime(a));
   $("resultCount").textContent = `${filtered.length} ${filtered.length === 1 ? "story" : "stories"}`;
 
   $("rows").replaceChildren();

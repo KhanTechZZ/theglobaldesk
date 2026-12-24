@@ -9,7 +9,8 @@ function searches(title) {
   const names = (String(title).match(/\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})*/g) || [])
     .flatMap(words).filter(w => t.includes(w));
   const priority = [...new Set([...names, ...t])];
-  return [...new Set([priority.slice(0, 3).join(" "), priority.slice(0, 2).join(" ")].filter(Boolean))];
+  const phrase = clean(title).replace(/[“”"'“”]/g, "").slice(0, 100);
+  return [...new Set([phrase, priority.slice(0, 4).join(" "), priority.slice(0, 3).join(" ")].filter(Boolean))];
 }
 export function scoreImage(title, image) {
   const target = terms(title);
@@ -17,9 +18,8 @@ export function scoreImage(title, image) {
   const tagWords = new Set(words(image.tags).map(short));
   const direct = target.filter(w => titleWords.has(short(w)));
   const related = target.filter(w => titleWords.has(short(w)) || tagWords.has(short(w)));
-  if (!target.length || related.length < 2 || !direct.length) return -1;
+  if (!target.length || related.length < 3 || direct.length < 2) return -1;
   const unwanted = /\b(graffiti|logos?|flags?|stamps?|cartoons?|memes?|posters?|screenshots?|diagrams?|charts?|graphs?|maps?|paintings?|drawings?|emblems?|insignia|crests?|symbols?|icons?|illustrations?|vectors?|silhouettes?|coat of arms|coats of arms|rankings?)\b/gi;
-  const headline = String(title).toLowerCase();
   for (const match of String(image.title).matchAll(unwanted)) {
     return -1;
   }
@@ -105,11 +105,16 @@ export async function findLicensedImage(title) {
   const rank = candidates => candidates.filter(i => i.fileUrl && i.pageUrl && i.artist)
     .map(i => ({ ...i, score: scoreImage(title, i) })).filter(i => i.score >= 0)
     .sort((a, b) => b.score - a.score);
-  // Start with one query per provider to reduce rate limiting.
-  const results = await Promise.allSettled([commons(queries[0]), openverse(queries[0])]);
-  for (const r of results) if (r.status === "rejected") console.warn("Image provider:", r.reason?.message);
-  const ranked = rank(results.flatMap(r => r.status === "fulfilled" ? r.value : []));
-  if (ranked.length) return ranked[0];
+  const collected = [];
+  for (const query of queries) {
+    const results = await Promise.allSettled([commons(query), openverse(query)]);
+    for (const r of results) {
+      if (r.status === "rejected") console.warn("Image provider:", r.reason?.message);
+      else collected.push(...r.value);
+    }
+    const ranked = rank(collected);
+    if (ranked.length) return ranked[0];
+  }
   for (const q of queries) {
     try {
       const fallback = rank(await wikipediaImages(q));

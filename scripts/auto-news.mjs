@@ -109,7 +109,7 @@ async function writeStory(item, accountId, token) {
   article.category = categoryFor(item.title, item.summary, article.category);
   article.body = String(article.body || "").trim();
   const count = article.body.split(/\s+/).filter(Boolean).length;
-  if (!article.title || !article.seoTitle || !article.description || !article.seoDescription || count < 30 || count > 500) throw new Error(`Workers AI returned an incomplete story (words=${count}; title=${!!article.title}; seoTitle=${!!article.seoTitle}; description=${!!article.description}; seoDescription=${!!article.seoDescription})`);
+  if (!article.title || !article.seoTitle || !article.description || !article.seoDescription || count < 25 || count > 500) throw new Error(`Workers AI returned an incomplete story (words=${count}; title=${!!article.title}; seoTitle=${!!article.seoTitle}; description=${!!article.description}; seoDescription=${!!article.seoDescription})`);
   return article;
 }
 

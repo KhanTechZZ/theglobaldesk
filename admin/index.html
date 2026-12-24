@@ -5,11 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
 <title>Admin Dashboard | The Global Desk</title>
 <link rel="stylesheet" href="https://uicdn.toast.com/editor/3.2.2/toastui-editor.min.css">
 <style>
@@ -242,6 +239,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   #editor[data-mobile-step="preview"] .editor-actions{position:sticky!important;bottom:env(safe-area-inset-bottom,0px)!important;z-index:14!important;box-shadow:0 -5px 16px #152b3d18!important}
 }
 </style>
+  <link rel="icon" type="image/x-icon" sizes="any" href="/favicon.ico?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/android-chrome-192.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261224-brand-icon-v1">
+  <link rel="apple-touch-icon" sizes="120x120" href="/images/apple-touch-icon-120.png?v=20261224-brand-icon-v1">
+  <link rel="apple-touch-icon" sizes="152x152" href="/images/apple-touch-icon-152.png?v=20261224-brand-icon-v1">
+  <link rel="apple-touch-icon" sizes="167x167" href="/images/apple-touch-icon-167.png?v=20261224-brand-icon-v1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261224-brand-icon-v1">
+  <link rel="manifest" href="/site.webmanifest?v=20261224-brand-icon-v1">
+  <link rel="mask-icon" href="/images/favicon.svg?v=20261224-brand-icon-v1" color="#08295f">
+  <meta name="msapplication-TileColor" content="#08295f">
+  <meta name="msapplication-TileImage" content="/images/favicon-150.png?v=20261224-brand-icon-v1">
+  <meta name="msapplication-config" content="/browserconfig.xml?v=20261224-brand-icon-v1">
 </head>
 <body class="auth-view">
 
@@ -1557,7 +1571,24 @@ $("previewArticle").onclick = () => {
   const body = richEditor ? richEditor.getHTML() : `<p>${escapePreview($("articleBody").value).replace(/\n/g,"<br>")}</p>`;
   const caption = $("articleImageCaption").value.trim();
   const content = `<main><div class="meta">${escapePreview(category)}${date ? ` · ${escapePreview(date)}` : ""}</div><h1>${escapePreview(title)}</h1>${summary ? `<p class="summary">${escapePreview(summary)}</p>` : ""}${image ? `<figure><img src="${escapePreview(image)}" alt="${escapePreview($("articleImageAlt").value || title)}">${caption ? `<figcaption>${escapePreview(caption)}</figcaption>` : ""}</figure>` : ""}<article>${body}</article></main>`;
-  $("previewFrame").srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;color:#172434;background:#fff;font:17px/1.7 Georgia,serif}main{max-width:780px;margin:0 auto;padding:28px 22px}.meta{font:700 11px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#8d263b}h1{font:700 clamp(28px,5vw,42px)/1.12 Georgia,serif;letter-spacing:-.5px;margin:11px 0}.summary{font-size:20px;line-height:1.45;color:#566272;margin:12px 0 20px}figure{margin:20px 0}figure img{width:100%;max-height:440px;object-fit:cover}figcaption{margin-top:6px;color:#677482;font:12px/1.45 Arial,sans-serif}article p{margin:0 0 1.25em}article h2{font:700 25px/1.3 Georgia,serif;margin:1.5em 0 .4em}article img{max-width:100%;height:auto}blockquote{border-left:3px solid #8d263b;margin:1.3em 0;padding:.3em 1em;color:#596575}</style></head><body>${content}</body></html>`;
+  $("previewFrame").srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;color:#172434;background:#fff;font:17px/1.7 Georgia,serif}main{max-width:780px;margin:0 auto;padding:28px 22px}.meta{font:700 11px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#8d263b}h1{font:700 clamp(28px,5vw,42px)/1.12 Georgia,serif;letter-spacing:-.5px;margin:11px 0}.summary{font-size:20px;line-height:1.45;color:#566272;margin:12px 0 20px}figure{margin:20px 0}figure img{width:100%;max-height:440px;object-fit:cover}figcaption{margin-top:6px;color:#677482;font:12px/1.45 Arial,sans-serif}article p{margin:0 0 1.25em}article h2{font:700 25px/1.3 Georgia,serif;margin:1.5em 0 .4em}article img{max-width:100%;height:auto}blockquote{border-left:3px solid #8d263b;margin:1.3em 0;padding:.3em 1em;color:#596575}</style>  <link rel="icon" type="image/x-icon" sizes="any" href="/favicon.ico?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/android-chrome-192.png?v=20261224-brand-icon-v1">
+  <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=20261224-brand-icon-v1">
+  <link rel="apple-touch-icon" sizes="120x120" href="/images/apple-touch-icon-120.png?v=20261224-brand-icon-v1">
+  <link rel="apple-touch-icon" sizes="152x152" href="/images/apple-touch-icon-152.png?v=20261224-brand-icon-v1">
+  <link rel="apple-touch-icon" sizes="167x167" href="/images/apple-touch-icon-167.png?v=20261224-brand-icon-v1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261224-brand-icon-v1">
+  <link rel="manifest" href="/site.webmanifest?v=20261224-brand-icon-v1">
+  <link rel="mask-icon" href="/images/favicon.svg?v=20261224-brand-icon-v1" color="#08295f">
+  <meta name="msapplication-TileColor" content="#08295f">
+  <meta name="msapplication-TileImage" content="/images/favicon-150.png?v=20261224-brand-icon-v1">
+  <meta name="msapplication-config" content="/browserconfig.xml?v=20261224-brand-icon-v1">
+</head><body>${content}</body></html>`;
   $("articlePreviewDialog").showModal();
 };
 $("closePreview").onclick = () => { $("articlePreviewDialog").close(); $("previewFrame").srcdoc = ""; };

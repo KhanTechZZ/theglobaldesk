@@ -249,9 +249,9 @@
         <h2 id="gd-explore-title">Explore</h2>
         <p>Reporting and developments across the subjects shaping our world.</p>
       </div>
-      <a href="/trending-today/" class="gd-explore-hub__more">Explore all topics <span aria-hidden="true">→</span></a>
+      <a href="#gd-explore-topic-links" class="gd-explore-hub__more">Browse topics <span aria-hidden="true">→</span></a>
     </header>
-    <nav class="gd-explore-hub__topics" aria-label="Explore topic desks">
+    <nav id="gd-explore-topic-links" class="gd-explore-hub__topics" aria-label="Explore topic desks">
       {% for topic in exploreTopics %}<a href="/category/{{ topic.slug }}/">{{ topic.title }}<span aria-hidden="true">↗</span></a>{% endfor %}
     </nav>
     <div class="gd-explore-ad gd-explore-ad--leaderboard" aria-label="Advertisement placement">

@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Libre+Franklin:wght@500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="homepage.css?v=20261224-explore-horizontal-ad-v9">
+  <link rel="stylesheet" href="homepage.css?v=20261224-explore-clock-v10">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -324,7 +324,44 @@
         <h2 id="gd-explore-title">Explore</h2>
 
       </div>
+      <div class="gd-explore-clock">
+        <svg class="gd-explore-clock__globe" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="gd-explore-globe-clip"><circle cx="50" cy="50" r="42"/></clipPath>
+          </defs>
+          <g clip-path="url(#gd-explore-globe-clip)" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M8 50H92 M13 31 Q50 40 87 31 M13 69 Q50 60 87 69 M25 15 Q50 22 75 15 M25 85 Q50 78 75 85"/>
+            <ellipse class="gd-explore-clock__meridian" cx="50" cy="50" rx="25" ry="42"/>
+            <ellipse class="gd-explore-clock__meridian gd-explore-clock__meridian--second" cx="50" cy="50" rx="40" ry="42"/>
+            <path d="M50 8V92"/>
+          </g>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <div class="gd-explore-clock__copy">
+          <span>Your local time</span>
+          <time data-explore-local-time>--:--</time>
+          <small data-explore-local-date></small>
+        </div>
+      </div>
     </header>
+    <script>
+(() => {
+  const clock = document.querySelector('[data-explore-local-time]');
+  const date = document.querySelector('[data-explore-local-date]');
+  if (!clock || !date) return;
+  const timeFormat = new Intl.DateTimeFormat(undefined, { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  const dateFormat = new Intl.DateTimeFormat(undefined, { weekday:'short', day:'numeric', month:'short' });
+  const update = () => {
+    const now = new Date();
+    clock.textContent = timeFormat.format(now);
+    clock.dateTime = now.toISOString();
+    date.textContent = dateFormat.format(now);
+  };
+  update();
+  window.setInterval(update, 1000);
+})();
+
+    </script>
     <nav id="gd-explore-topic-links" class="gd-explore-hub__topics" aria-label="Explore topic desks">
       {% for topic in exploreTopics %}<a href="/category/{{ topic.slug }}/">{{ topic.title }}<span aria-hidden="true">↗</span></a>{% endfor %}
     </nav>

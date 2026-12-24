@@ -132,7 +132,8 @@ async function findLicensedImage(query, summary = "") {
   const commonsSearches = imageSearches;
   for (const search of commonsSearches) {
     const url = new URL("https://commons.wikimedia.org/w/api.php");
-    url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: search, gsrlimit: "12", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "1600", format: "json", formatversion: "2" });
+    const relatedTerms = [...words(search)].join(" OR ");
+    url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: relatedTerms, gsrlimit: "20", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "1600", format: "json", formatversion: "2" });
     try {
       const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0" }, signal: AbortSignal.timeout(15000) });
       if (!response.ok) continue;

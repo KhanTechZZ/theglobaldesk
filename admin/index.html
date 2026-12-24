@@ -268,7 +268,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <h2>Sign in</h2>
   <p class="muted">Enter your newsroom password.</p>
   <form id="loginForm">
-    <label class="password-label" for="loginEmail">Email</label><input id="loginEmail" type="text" placeholder="Enter your email" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label class="password-label" for="loginEmail">Admin username or editor email</label><input id="loginEmail" type="text" placeholder="admin or your invited email" autocomplete="username" autocapitalize="none" spellcheck="false"><small class="muted">For the newsroom admin password, enter <code>admin</code>. Editors use their invited email.</small>
     <label class="password-label" for="password">Password</label><div class="password-wrap"><input id="password" type="password"
       placeholder="Enter your password" required
       autocomplete="current-password"><button type="button" class="eye-toggle" id="togglePassword" aria-label="Show password" title="Show password"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg id="eyeOffIcon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"/></svg></button></div>
@@ -1564,10 +1564,8 @@ $("previewArticle").onclick = () => {
   const body = richEditor ? richEditor.getHTML() : `<p>${escapePreview($("articleBody").value).replace(/\n/g,"<br>")}</p>`;
   const caption = $("articleImageCaption").value.trim();
   const content = `<main><div class="meta">${escapePreview(category)}${date ? ` · ${escapePreview(date)}` : ""}</div><h1>${escapePreview(title)}</h1>${summary ? `<p class="summary">${escapePreview(summary)}</p>` : ""}${image ? `<figure><img src="${escapePreview(image)}" alt="${escapePreview($("articleImageAlt").value || title)}">${caption ? `<figcaption>${escapePreview(caption)}</figcaption>` : ""}</figure>` : ""}<article>${body}</article></main>`;
-  <meta name="msapplication-TileColor" content="#08295f">
-  <meta name="msapplication-TileImage" content="/images/favicon-150.png?v=20261224-brand-v2">
-  <meta name="msapplication-config" content="/browserconfig.xml?v=20261224-brand-v2">
-</head><body>${content}</body></html>`;
+  const previewDocument = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapePreview(title)}</title><style>body{margin:0;padding:clamp(18px,5vw,54px);color:#172434;font:16px/1.7 Georgia,serif}main{max-width:760px;margin:auto}.meta{font:700 12px/1.4 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#983148}h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:14px 0}p.summary{font:600 19px/1.5 Arial,sans-serif;color:#4e5e70}figure{margin:24px 0}img{display:block;width:100%;height:auto}figcaption{font:12px/1.5 Arial,sans-serif;color:#687789;margin-top:7px}article{margin-top:24px}</style></head><body>${content}</body></html>`;
+  $("previewFrame").srcdoc = previewDocument;
   $("articlePreviewDialog").showModal();
 };
 $("closePreview").onclick = () => { $("articlePreviewDialog").close(); $("previewFrame").srcdoc = ""; };

@@ -1,12 +1,6 @@
 name: Deploy news scheduler
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'workers/**'
-      - 'scripts/auto-news.mjs'
-      - '.github/workflows/deploy-news-scheduler.yml'
   workflow_dispatch:
 
 permissions:
@@ -36,31 +30,8 @@ jobs:
           exit "$missing"
       - name: Deploy scheduler
         working-directory: workers
-        run: |
-          if npx --yes wrangler@4 deploy > "$RUNNER_TEMP/news-deploy.log" 2>&1; then
-            echo "Scheduler deployed"
-          else
-            if grep -Eiq 'permission|not authorized|authentication|10000|10001|403|9109' "$RUNNER_TEMP/news-deploy.log"; then
-              echo "::error::Cloudflare rejected the deployment credentials or permissions"
-            elif grep -Eiq 'subdomain|workers.dev|register a' "$RUNNER_TEMP/news-deploy.log"; then
-              echo "::error::Cloudflare requires a Workers subdomain"
-            elif grep -Eiq 'error|failed' "$RUNNER_TEMP/news-deploy.log"; then
-              echo "::error::Worker deployment failed during Cloudflare build or upload; see workflow logs"
-            else
-              echo "::error::Worker deployment command failed"
-            fi
-            node -e 'const fs=require("fs"); let s=fs.readFileSync(process.env.RUNNER_TEMP+"/news-deploy.log","utf8").replace(/\x1b\[[0-9;]*m/g,""); for(const k of ["CLOUDFLARE_ACCOUNT_ID","CLOUDFLARE_API_TOKEN","AUTO_PUBLISH_TOKEN"]) if(process.env[k]) s=s.split(process.env[k]).join("[redacted]"); s=s.replace(/[a-f0-9]{32,}/gi,"[redacted]"); const all=s.split("\n"); const pos=all.findIndex(x=>x.includes("[ERROR]")); const lines=all.slice(pos>=0?pos:Math.max(0,all.length-12),pos>=0?pos+10:all.length).map(x=>x.slice(0,400)); require("fs").writeFileSync("../news-deployment-result.txt",lines.join("\n")); for(const l of lines) console.log("::error::"+l.replace(/%/g,"%25").slice(0,350));'
-            exit 1
-          fi
+        run: npx --yes wrangler@4 deploy
       - name: Set scheduler bindings
         working-directory: workers
         run: |
           node -e 'process.stdout.write(JSON.stringify({CLOUDFLARE_ACCOUNT_ID:process.env.CLOUDFLARE_ACCOUNT_ID,CLOUDFLARE_API_TOKEN:process.env.CLOUDFLARE_API_TOKEN,AUTO_PUBLISH_TOKEN:process.env.AUTO_PUBLISH_TOKEN}))' | npx --yes wrangler@4 secret bulk
-      - name: Record deployment outcome
-        if: failure() && hashFiles('news-deployment-result.txt') != ''
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news-deployment-result.txt
-          git commit -m "Record scheduler deployment error"
-          git push origin HEAD:main

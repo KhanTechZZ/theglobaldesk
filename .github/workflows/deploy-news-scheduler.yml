@@ -49,7 +49,7 @@ jobs:
             else
               echo "::error::Worker deployment command failed"
             fi
-            cat "$RUNNER_TEMP/news-deploy.log"
+            node -e 'const fs=require("fs"); let s=fs.readFileSync(process.env.RUNNER_TEMP+"/news-deploy.log","utf8").replace(/\x1b\[[0-9;]*m/g,""); for(const k of ["CLOUDFLARE_ACCOUNT_ID","CLOUDFLARE_API_TOKEN","AUTO_PUBLISH_TOKEN"]) if(process.env[k]) s=s.split(process.env[k]).join("[redacted]"); s=s.replace(/[a-f0-9]{32,}/gi,"[redacted]"); const lines=s.split("\n").filter(x=>/error|failed|could not|cannot|invalid|exception|not found/i.test(x)).slice(-4); for(const l of lines) console.log("::error::"+l.replace(/%/g,"%25").slice(0,350));'
             exit 1
           fi
       - name: Set scheduler bindings

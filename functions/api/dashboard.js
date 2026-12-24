@@ -64,7 +64,7 @@ const ARTICLE_CATEGORIES = new Set([
   "World", "Asia", "Europe", "Middle East", "Africa", "Americas", "Asia-Pacific", "Earth",
   "United Nations", "Global Conflicts", "Environment", "Global Health", "Diplomacy",
   "Economy", "Politics", "Tech and AI", "Research", "Featured Voices", "Explainer",
-  "Editorial", "Perspectives"
+  "Editorial", "Perspectives", "Sports", "Digital Security", "Education", "Food"
 ]);
 
 const ARTICLE_FORMATS = new Set(["", "why-it-matters", "1-minute"]);

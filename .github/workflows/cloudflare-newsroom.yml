@@ -1,0 +1,31 @@
+name: Deploy Cloudflare newsroom scheduler
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/**'
+      - '.github/workflows/cloudflare-newsroom.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      AUTO_PUBLISH_TOKEN: ${{ secrets.AUTO_PUBLISH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy scheduled worker
+        working-directory: workers
+        run: npx --yes wrangler@4 deploy
+      - name: Set existing publishing binding
+        working-directory: workers
+        run: printf '%s' "$AUTO_PUBLISH_TOKEN" | npx --yes wrangler@4 secret put AUTO_PUBLISH_TOKEN

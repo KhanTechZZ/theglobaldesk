@@ -85,7 +85,7 @@ function stripFence(value) {
   return String(value || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
 }
 
-async function writeStory(item, accountId, token) {
+async function writeStory(item, accountId, token, ai) {
   const request = {
     messages: [
       { role: "system", content: "You are The Global Desk newsroom editor. Write a clear, factual, original English news brief. Use only information explicitly present in the supplied RSS item. Do not invent names, numbers, quotations, causes, background facts, or outcomes. If source detail is thin, write a shorter brief instead of filling gaps. Do not reproduce distinctive source wording. Do not include source links or a Sources section in the public story. When a claim is explicitly attributed in the source, preserve the attribution in prose using the publisher name. Headlines should be search-friendly and compelling without clickbait. Use The Global Desk's calm, professional newsroom voice. Return only valid JSON." },
@@ -95,15 +95,21 @@ async function writeStory(item, accountId, token) {
     chat_template_kwargs: { enable_thinking: false },
     temperature: 0.2
   };
-  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`, {
-    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(request), signal: AbortSignal.timeout(30000)
-  });
-  if (!response.ok) throw new Error(`Workers AI returned ${response.status}`);
-  const result = await response.json();
+  let result;
+  if (ai) {
+    const output = await ai.run(MODEL, request);
+    result = { result: output };
+  } else {
+    const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`, {
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(request), signal: AbortSignal.timeout(30000)
+    });
+    if (!response.ok) throw new Error(`Workers AI returned ${response.status}`);
+    result = await response.json();
+  }
   const choice = result.result?.choices?.[0];
   const choiceContent = choice?.message?.content ?? choice?.text ?? "";
-  const responseText = result.result?.response ?? result.result?.output_text ?? result.result?.output ?? choiceContent;
+  const responseText = (typeof result.result === "string" ? result.result : undefined) ?? result.result?.response ?? result.result?.output_text ?? result.result?.output ?? choiceContent;
   if (!String(responseText).trim()) {
     throw new Error(`Workers AI returned no text (success=${result.success}; result keys=${Object.keys(result.result || {}).join(",")}; errors=${JSON.stringify(result.errors || [])})`);
   }
@@ -115,8 +121,8 @@ async function writeStory(item, accountId, token) {
   return article;
 }
 
-export async function runNews({ accountId, cloudflareToken, publishToken }) {
-  if (!accountId || !cloudflareToken || !publishToken) throw new Error("Add CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN and AUTO_PUBLISH_TOKEN to repository settings before enabling publishing.");
+export async function runNews({ accountId, cloudflareToken, publishToken, ai, maxImageCandidates = 8 }) {
+  if ((!ai && (!accountId || !cloudflareToken)) || !publishToken) throw new Error("Newsroom publishing settings are incomplete.");
 
   const feedResults = await Promise.allSettled(FEEDS.map(fetchFeed));
   feedResults.forEach((result, index) => {
@@ -169,7 +175,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
   // Image-check queued stories before spending the single AI attempt. A missing
   // photo cannot remove a story from the persistent queue or block later items.
   let selected;
-  for (const item of pending.slice(0, 8)) {
+  for (const item of pending.slice(0, maxImageCandidates)) {
     const image = await findLicensedImage(item.title);
     if (!image) {
       console.log(`No matching licensed landscape image for: ${item.title}; keeping it queued.`);
@@ -199,7 +205,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
     if (!aiSlotResponse.ok) throw new Error(`Could not reserve this hour's AI attempt (${aiSlotResponse.status})`);
     const aiSlot = await aiSlotResponse.json();
     if (!aiSlot.canAttempt) { console.log("The AI attempt is not available yet."); return { status: "retry-deferred" }; }
-    const article = await writeStory(item, accountId, cloudflareToken);
+    const article = await writeStory(item, accountId, cloudflareToken, ai);
       const imageCaption = `Illustrative image: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
     const payload = { ...article, image: image.fileUrl, imageAlt: image.title || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
     const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {

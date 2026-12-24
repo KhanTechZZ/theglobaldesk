@@ -10,3 +10,9 @@ test("prefers a relevant landscape photograph", () => {
   assert.equal(scoreImage(title, { ...photo, width: 400, height: 300 }), -1);
   assert.equal(scoreImage(title, { ...photo, title: "London railway station" }), -1);
 });
+
+test("rejects emblems and charts even when headline words match", () => {
+  const dimensions = { width: 1600, height: 900 };
+  assert.equal(scoreImage("Damascus car explosion", { ...dimensions, title: "Damascus car explosion emblem" }), -1);
+  assert.equal(scoreImage("Iran university rankings", { ...dimensions, title: "Iran university rankings chart" }), -1);
+});

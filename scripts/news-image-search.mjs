@@ -18,10 +18,10 @@ export function scoreImage(title, image) {
   const direct = target.filter(w => titleWords.has(short(w)));
   const related = target.filter(w => titleWords.has(short(w)) || tagWords.has(short(w)));
   if (!target.length || related.length < 2 || !direct.length) return -1;
-  const unwanted = /\b(graffiti|logo|flag|stamp|cartoon|meme|poster|screenshot|diagram|chart|map|painting|drawing)\b/gi;
+  const unwanted = /\b(graffiti|logos?|flags?|stamps?|cartoons?|memes?|posters?|screenshots?|diagrams?|charts?|graphs?|maps?|paintings?|drawings?|emblems?|insignia|crests?|symbols?|icons?|illustrations?|vectors?|silhouettes?|coat of arms|coats of arms|rankings?)\b/gi;
   const headline = String(title).toLowerCase();
   for (const match of String(image.title).matchAll(unwanted)) {
-    if (!headline.includes(match[0].toLowerCase())) return -1;
+    return -1;
   }
   const ratio = image.width / image.height;
   if (!Number.isFinite(ratio) || image.width < 900 || image.height < 550 || ratio < 1.15 || ratio > 2.5) return -1;
@@ -41,7 +41,7 @@ async function commons(query) {
     const i = p.imageinfo?.[0], m = i?.extmetadata || {};
     const license = clean(m.LicenseShortName?.value);
     const artist = clean(m.Artist?.value || m.Credit?.value).slice(0, 100);
-    if (!i || !/^image\/(jpeg|png|webp)$/.test(i.mime || "") || !/^(?:CC0(?: 1\.0)?|Public domain|PD(?:[- ][\w -]+)?|CC BY(?:-SA)?(?: [1-4]\.\d)?)$/i.test(license) || !artist) return [];
+    if (!i || !/^image\/(jpeg|webp)$/.test(i.mime || "") || !/^(?:CC0(?: 1\.0)?|Public domain|PD(?:[- ][\w -]+)?|CC BY(?:-SA)?(?: [1-4]\.\d)?)$/i.test(license) || !artist) return [];
     return [{ title: clean(m.ObjectName?.value || p.title.replace(/^File:/, "").replace(/_/g, " ").replace(/\.[^.]+$/, "")),
       tags: clean(m.ImageDescription?.value).slice(0, 600), width: i.width, height: i.height,
       fileUrl: https(i.thumburl || i.url), pageUrl: "https://commons.wikimedia.org/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_")),
@@ -56,7 +56,7 @@ async function openverse(query) {
   const data = await res.json();
   return (data.results || []).flatMap(i => {
     const ext = String(i.filetype || String(i.url || "").split("?")[0].split(".").pop()).toLowerCase();
-    if (i.mature || !["cc0", "pdm", "by", "by-sa"].includes(i.license) || !["jpg", "jpeg", "png", "webp"].includes(ext)) return [];
+    if (i.mature || !["cc0", "pdm", "by", "by-sa"].includes(i.license) || !["jpg", "jpeg", "webp"].includes(ext)) return [];
     const license = i.license === "cc0" ? "CC0" : i.license === "pdm" ? "Public domain" : "CC " + i.license.toUpperCase() + (i.license_version ? " " + i.license_version : "");
     return [{ title: clean(i.title), tags: (i.tags || []).map(t => clean(t.name)).join(" "),
       width: i.width, height: i.height, fileUrl: https(i.url), pageUrl: https(i.foreign_landing_url),

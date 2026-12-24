@@ -134,7 +134,7 @@ async function getPublishedToday(env) {
   const hourly = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE strftime('%Y-%m-%d %H', published_at, '+6 hours') = strftime('%Y-%m-%d %H', 'now', '+6 hours')").first();
   const dailyCount = Number(count?.count || 0);
   const hourlyCount = Number(hourly?.count || 0);
-  return { dailyCount, hourlyCount, limit: 24, canPublish: dailyCount < 24 && hourlyCount < 1 };
+  return { dailyCount, hourlyCount, limit: 12, canPublish: dailyCount < 12 && hourlyCount < 1 };
 }
 
 export async function onRequestGet({ request, env }) {

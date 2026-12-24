@@ -25,7 +25,21 @@ jobs:
           node-version: 22
       - name: Deploy scheduled worker
         working-directory: workers
-        run: npx --yes wrangler@4 deploy
+        run: |
+          if npx --yes wrangler@4 deploy > "$RUNNER_TEMP/worker-deploy.log" 2>&1; then
+            echo "Cloudflare scheduler deployed"
+          else
+            if grep -qi 'No access to the specified resource' "$RUNNER_TEMP/worker-deploy.log"; then
+              echo "::error::Cloudflare reports no access to the specified resource"
+            elif grep -Eqi 'authentication|unauthorized|permission|403|10000' "$RUNNER_TEMP/worker-deploy.log"; then
+              echo "::error::Cloudflare rejected deployment access"
+            elif grep -Eqi 'subdomain|workers.dev' "$RUNNER_TEMP/worker-deploy.log"; then
+              echo "::error::Cloudflare requires a Workers subdomain"
+            else
+              echo "::error::Cloudflare scheduler deployment failed; check the workflow log"
+            fi
+            exit 1
+          fi
       - name: Set existing publishing binding
         working-directory: workers
         run: printf '%s' "$AUTO_PUBLISH_TOKEN" | npx --yes wrangler@4 secret put AUTO_PUBLISH_TOKEN

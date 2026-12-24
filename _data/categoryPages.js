@@ -9,7 +9,7 @@
   { title: "United Nations", slug: "united-nations", category: "United Nations" },
   { title: "Global Conflicts", slug: "global-conflicts", category: "Global Conflicts" },
   { title: "Climate Crisis", slug: "climate-crisis", category: "Environment" },
-  { title: "Global Health", slug: "global-health", category: "Global Health" },
+  { title: "Health", slug: "global-health", category: "Global Health" },
   { title: "Diplomacy", slug: "diplomacy", category: "Diplomacy" },
   { title: "Economy", slug: "economy", category: "Economy" },
   { title: "Politics", slug: "politics", category: "Politics" },
@@ -23,5 +23,9 @@
   { title: "Perspectives", slug: "perspectives", category: "Perspectives" },
   { title: "Human Rights", slug: "human-rights", category: "Human Rights" },
   { title: "Science", slug: "science", category: "Science" },
-  { title: "Tech and AI", slug: "tech-and-ai", category: "Tech and AI" }
+  { title: "Tech and AI", slug: "tech-and-ai", category: "Tech and AI" },
+  { title: "Sports", slug: "sports", category: "Sports" },
+  { title: "Digital Security", slug: "digital-security", category: "Digital Security" },
+  { title: "Education", slug: "education", category: "Education" },
+  { title: "Food", slug: "food", category: "Food" }
 ];

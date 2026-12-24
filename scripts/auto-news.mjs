@@ -136,8 +136,9 @@ async function findLicensedImage(query, summary = "") {
     url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: relatedTerms, gsrlimit: "20", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "1600", format: "json", formatversion: "2" });
     try {
       const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0" }, signal: AbortSignal.timeout(15000) });
-      if (!response.ok) continue;
+      if (!response.ok) { console.warn(`Commons image search returned HTTP ${response.status} for: ${search}`); continue; }
       const data = await response.json();
+      console.log(`Commons image search returned ${data.query?.pages?.length || 0} candidates for: ${search}`);
       const selected = (data.query?.pages || []).map(page => {
         const info = page.imageinfo?.[0];
         const meta = info?.extmetadata || {};

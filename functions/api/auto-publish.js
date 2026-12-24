@@ -63,6 +63,69 @@ async function ensureNewsTable(env) {
   )`).run();
 }
 
+async function ensureNewsQueueTable(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS automated_news_queue (
+    source_url TEXT PRIMARY KEY, title TEXT NOT NULL, source_name TEXT NOT NULL, summary TEXT NOT NULL,
+    published_at TEXT NOT NULL, queued_at TEXT NOT NULL, last_attempt_at TEXT, attempts INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'pending'
+  )`).run();
+}
+
+async function enqueueNews(env, input) {
+  await ensureNewsQueueTable(env);
+  const items = Array.isArray(input.items) ? input.items.slice(0, 40) : [];
+  const queuedAt = new Date().toISOString();
+  const statements = [];
+  for (const item of items) {
+    const title = safeText(item?.title, 180);
+    const sourceName = safeText(item?.source, 100);
+    const sourceUrl = httpsUrl(item?.url);
+    const summary = String(item?.summary || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 1800);
+    const publishedAt = new Date(item?.publishedAt || 0);
+    if (!title || !sourceName || !sourceUrl || !summary || !Number.isFinite(publishedAt.getTime()) || publishedAt.getTime() > Date.now() + 10 * 60 * 1000 || Date.now() - publishedAt.getTime() > 48 * 60 * 60 * 1000) continue;
+    statements.push(env.DB.prepare(`INSERT OR IGNORE INTO automated_news_queue
+      (source_url,title,source_name,summary,published_at,queued_at) VALUES (?,?,?,?,?,?)`)
+      .bind(sourceUrl, title, sourceName, summary, publishedAt.toISOString(), queuedAt));
+  }
+  if (statements.length) await env.DB.batch(statements);
+  return { received: items.length, queued: statements.length };
+}
+
+async function getQueuedNews(env) {
+  await ensureNewsQueueTable(env);
+  await env.DB.prepare("UPDATE automated_news_queue SET status = 'expired' WHERE status = 'pending' AND datetime(published_at) < datetime('now', '-48 hours')").run();
+  await env.DB.prepare("DELETE FROM automated_news_queue WHERE status IN ('published','expired') AND datetime(queued_at) < datetime('now', '-30 days')").run();
+  const result = await env.DB.prepare(`SELECT q.title, q.source_name AS source, q.source_url AS url,
+      q.summary, q.published_at AS publishedAt, q.attempts
+    FROM automated_news_queue q
+    WHERE q.status = 'pending'
+      AND NOT EXISTS (SELECT 1 FROM automated_news_sources s WHERE s.source_url = q.source_url)
+    ORDER BY COALESCE(q.last_attempt_at, '1970-01-01T00:00:00.000Z') ASC, q.published_at DESC
+    LIMIT 60`).all();
+  return result.results || [];
+}
+
+async function markQueueAttempt(env, sourceUrl) {
+  await ensureNewsQueueTable(env);
+  await env.DB.prepare("UPDATE automated_news_queue SET last_attempt_at = ?, attempts = attempts + 1 WHERE source_url = ? AND status = 'pending'")
+    .bind(new Date().toISOString(), sourceUrl).run();
+}
+
+async function reserveAiSlot(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS automated_news_ai_slots (
+    hour_key TEXT PRIMARY KEY, claim_id TEXT NOT NULL, claimed_at TEXT NOT NULL
+  )`).run();
+  await env.DB.prepare("DELETE FROM automated_news_ai_slots WHERE claimed_at < datetime('now', '-30 days')").run();
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const hourKey = `${values.year}-${values.month}-${values.day}T${values.hour}`;
+  const claimId = crypto.randomUUID();
+  await env.DB.prepare("INSERT OR IGNORE INTO automated_news_ai_slots (hour_key,claim_id,claimed_at) VALUES (?,?,?)")
+    .bind(hourKey, claimId, new Date().toISOString()).run();
+  const claim = await env.DB.prepare("SELECT claim_id FROM automated_news_ai_slots WHERE hour_key = ? LIMIT 1").bind(hourKey).first();
+  return { canAttempt: claim?.claim_id === claimId };
+}
+
 async function getPublishedToday(env) {
   await ensureNewsTable(env);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -79,6 +142,8 @@ export async function onRequestGet({ request, env }) {
   if (!equalSecret(supplied, expected)) return json({ error: "Unauthorized" }, 401);
   if (!env.DB) return json({ error: "Publishing service is not configured" }, 503);
   try {
+    const url = new URL(request.url);
+    if (url.searchParams.get("queue") === "1") return json({ items: await getQueuedNews(env) });
     return json(await getPublishedToday(env));
   } catch {
     return json({ error: "Could not check the daily publishing limit" }, 500);
@@ -93,10 +158,19 @@ export async function onRequestPost({ request, env }) {
   if (Number(request.headers.get("Content-Length") || 0) > 50000) return json({ error: "Request is too large" }, 413);
 
   try {
+    const input = await request.json();
+    if (input?.action === "enqueue") return json(await enqueueNews(env, input));
+    if (input?.action === "attempt") {
+      const sourceUrl = httpsUrl(input.sourceUrl);
+      if (!sourceUrl) return json({ error: "A valid source URL is required" }, 400);
+      await markQueueAttempt(env, sourceUrl);
+      return json({ ok: true });
+    }
+    if (input?.action === "reserve-ai") return json(await reserveAiSlot(env));
+
     const quota = await getPublishedToday(env);
     if (!quota.canPublish) return json({ error: quota.dailyCount >= quota.limit ? "Daily automated news limit reached" : "An automated story was already published this Dhaka hour", limitReached: quota.dailyCount >= quota.limit, hourlyLimitReached: quota.hourlyCount >= 1 }, 429);
 
-    const input = await request.json();
     const title = safeText(input.title, 180);
     const seoTitle = safeText(input.seoTitle, 80);
     const description = safeText(input.description, 360);
@@ -153,6 +227,7 @@ export async function onRequestPost({ request, env }) {
       await env.DB.prepare("DELETE FROM automated_news_sources WHERE path = ?").bind(path).run();
       return json({ error: "GitHub could not publish the generated story" }, 502);
     }
+    try { await env.DB.prepare("UPDATE automated_news_queue SET status = 'published' WHERE source_url = ?").bind(sourceUrl).run(); } catch {}
     return json({ ok: true, path, publishedAt });
   } catch {
     return json({ error: "The automated story could not be published" }, 500);

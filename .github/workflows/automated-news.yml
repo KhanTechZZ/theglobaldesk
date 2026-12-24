@@ -2,7 +2,7 @@ name: Publish a Global Desk news brief
 
 on:
   schedule:
-    - cron: "13,43 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:

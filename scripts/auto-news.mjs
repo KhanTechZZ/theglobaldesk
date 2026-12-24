@@ -1,5 +1,5 @@
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const MAX_AGE_MS = 36 * 60 * 60 * 1000;
+const MAX_AGE_MS = 48 * 60 * 60 * 1000;
 const FEEDS = [
   { name: "BBC News", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
   { name: "Deutsche Welle", url: "https://rss.dw.com/xml/rss-en-world" },
@@ -123,43 +123,14 @@ function imageSearchTerms(value) {
   return [...words(value)].filter(word => !imageStopWords.has(word)).slice(0, 8).join(" ");
 }
 
-async function findOpenverseImage(query) {
-  const url = new URL("https://api.openverse.org/v1/images/");
-  const searchTerms = imageSearchTerms(query) || query;
-  url.search = new URLSearchParams({ q: searchTerms, license_type: "commercial", page_size: "20", mature: "false" });
-  try {
-    const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0 (+https://thegdesk.com/)" }, signal: AbortSignal.timeout(15000) });
-    if (!response.ok) return null;
-    const data = await response.json();
-    return (data.results || []).map(image => {
-      const title = imageCreditTitle(image.title || "");
-      const creator = imageCreditTitle(image.creator || "");
-      const provider = imageCreditTitle(image.provider || image.source || "Openverse");
-      const licenseCode = String(image.license || "").toLowerCase();
-      const licenseVersion = String(image.license_version || "").trim();
-      const licenseNames = { cc0: "CC0", pdm: "Public Domain Mark", by: "CC BY", "by-sa": "CC BY-SA" };
-      const license = licenseNames[licenseCode] ? `${licenseNames[licenseCode]}${licenseCode === "pdm" || licenseCode === "cc0" || !licenseVersion ? "" : ` ${licenseVersion}`}` : "";
-      const ratio = image.width && image.height ? image.width / image.height : 0;
-      const fileUrl = image.url;
-      const pageUrl = image.foreign_landing_url || image.detail_url;
-      // The article template crops to 16:9. Accept landscape originals from
-      // 4:3 through 2.2:1 so the crop does not reject almost every real photo.
-      const widescreen = image.width >= 1000 && image.height >= 700 && ratio >= 1.32 && ratio <= 2.2;
-      return { title, artist: creator, provider, license, fileUrl, pageUrl, overlap: similarity(searchTerms, `${title} ${(image.tags || []).map(tag => tag.name || "").join(" ")}`), allowed: !!license, widescreen };
-    }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.pageUrl && image.artist && image.overlap >= 0.35)
-      .sort((a, b) => b.overlap - a.overlap)[0] || null;
-  } catch { return null; }
-}
-
-async function findLicensedImage(query) {
-  // Search the wider open-license web index first, then Commons. Commercial-use
-  // filtering excludes NC-only images because the publication aims to earn.
-  const openverseImage = await findOpenverseImage(query);
-  if (openverseImage) return openverseImage;
+async function findLicensedImage(query, summary = "") {
+  const titleTerms = imageSearchTerms(query) || query;
+  const contextTerms = imageSearchTerms(summary).split(" ").slice(0, 2).join(" ");
+  const imageSearches = [...new Set([titleTerms, contextTerms ? `${titleTerms} ${contextTerms}` : ""].filter(Boolean))];
   // Search only for the people, places and event named in the headline. Generic
   // category or world-news fallbacks can attach a misleading image to a story.
-  const imageSearches = [...new Set([imageSearchTerms(query), query].filter(Boolean))];
-  for (const search of imageSearches) {
+  const commonsSearches = imageSearches;
+  for (const search of commonsSearches) {
     const url = new URL("https://commons.wikimedia.org/w/api.php");
     url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: search, gsrlimit: "12", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "1600", format: "json", formatversion: "2" });
     try {
@@ -205,7 +176,27 @@ async function main() {
     unique.push(item);
   }
 
-  if (!unique.length) { console.log("No fresh eligible stories were found."); return; }
+  let saved = 0;
+  for (let offset = 0; offset < unique.length; offset += 30) {
+    const batch = unique.slice(offset, offset + 30).map(item => ({ ...item, summary: item.summary.slice(0, 1000) }));
+    const enqueueResponse = await fetch("https://thegdesk.com/api/auto-publish", {
+      method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "enqueue", items: batch }), signal: AbortSignal.timeout(20000)
+    });
+    if (!enqueueResponse.ok) throw new Error(`Could not save fresh stories to the newsroom queue (${enqueueResponse.status})`);
+    const enqueueResult = await enqueueResponse.json();
+    saved += Number(enqueueResult.queued || 0);
+  }
+  console.log(`Saved ${saved} fresh stories to the persistent newsroom queue.`);
+
+  const queueResponse = await fetch("https://thegdesk.com/api/auto-publish?queue=1", {
+    headers: { Authorization: `Bearer ${publishToken}` }, signal: AbortSignal.timeout(15000)
+  });
+  if (!queueResponse.ok) throw new Error(`Could not read the newsroom queue (${queueResponse.status})`);
+  const queue = await queueResponse.json();
+  const pending = Array.isArray(queue.items) ? queue.items : [];
+  if (!pending.length) { console.log("No pending eligible stories are in the newsroom queue."); return; }
+
   const quotaResponse = await fetch("https://thegdesk.com/api/auto-publish?quota=1", {
     headers: { Authorization: `Bearer ${publishToken}` }, signal: AbortSignal.timeout(15000)
   });
@@ -216,23 +207,39 @@ async function main() {
     return;
   }
 
-  // Image-check several fresh stories before spending the single AI attempt.
-  // A missing 16:9 photo for the newest headline must not block every other
-  // eligible story in the feeds.
+  // Image-check queued stories before spending the single AI attempt. A missing
+  // photo cannot remove a story from the persistent queue or block later items.
   let selected;
-  for (const item of unique.slice(0, 12)) {
-    const image = await findLicensedImage(item.title);
+  for (const item of pending.slice(0, 2)) {
+    const image = await findLicensedImage(item.title, item.summary);
     if (!image) {
-      console.log(`No matching licensed 16:9 image for: ${item.title}`);
+      console.log(`No matching licensed landscape image for: ${item.title}; keeping it queued.`);
+      const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
+        method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "attempt", sourceUrl: item.url }), signal: AbortSignal.timeout(10000)
+      });
+      if (!attemptResponse.ok) throw new Error(`Could not record the image check (${attemptResponse.status})`);
       continue;
     }
     selected = { item, image };
     break;
   }
-  if (!selected) { console.log("No matching licensed 16:9 image was found in the first 12 fresh headlines."); return; }
+  if (!selected) { console.log("No matching licensed landscape image was found in this queue batch; items remain saved for the next check."); return; }
 
   try {
     const { item, image } = selected;
+    const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
+      method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "attempt", sourceUrl: item.url }), signal: AbortSignal.timeout(10000)
+    });
+    if (!attemptResponse.ok) throw new Error(`Could not record the story attempt (${attemptResponse.status})`);
+    const aiSlotResponse = await fetch("https://thegdesk.com/api/auto-publish", {
+      method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "reserve-ai" }), signal: AbortSignal.timeout(10000)
+    });
+    if (!aiSlotResponse.ok) throw new Error(`Could not reserve this hour's AI attempt (${aiSlotResponse.status})`);
+    const aiSlot = await aiSlotResponse.json();
+    if (!aiSlot.canAttempt) { console.log("The AI attempt for this Dhaka hour is already reserved."); return; }
     const article = await writeStory(item, accountId, cloudflareToken);
       const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
     const payload = { ...article, image: image.fileUrl, imageAlt: image.imageAlt || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };

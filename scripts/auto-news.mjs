@@ -145,11 +145,11 @@ async function findLicensedImage(query, summary = "") {
         const title = cleanMetadata(meta.ObjectName?.value || page.title.replace(/^File:/, "").replace(/\.[^.]+$/, "").replace(/_/g, " "));
         const license = cleanMetadata(meta.LicenseShortName?.value || "");
         const artist = cleanMetadata(meta.Artist?.value || meta.Credit?.value || "").slice(0, 90);
-        const allowed = /^(CC0|Public domain|PD(?:\b|[- ])|CC BY(?:-SA)?\s*4(?:\.0)?\b)/i.test(license);
+        const allowed = /^(CC0|Public domain|PD(?:\b|[- ])|CC BY(?:-SA)?(?:\s*[1-4](?:\.\d)?)?\b)/i.test(license);
         const fileUrl = info?.thumburl || info?.url;
         const pageUrl = `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`;
         const ratio = info?.width && info?.height ? info.width / info.height : 0;
-        const widescreen = info?.width >= 1000 && info?.height >= 700 && ratio >= 1.32 && ratio <= 2.2;
+        const widescreen = info?.width >= 900 && info?.height >= 600 && ratio >= 1.25 && ratio <= 2.2;
         return { title, license, artist, provider: "Wikimedia Commons", fileUrl, pageUrl, overlap: similarity(search, title), allowed, widescreen };
       }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.artist && image.overlap >= 0.35).sort((a, b) => b.overlap - a.overlap)[0];
       if (selected) return selected;

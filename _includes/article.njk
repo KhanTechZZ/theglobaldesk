@@ -581,7 +581,7 @@
       {% if imageCaption or imageCredit %}
       <div class="gd-article-image-caption">
         {% if imageCaption %}
-        <span class="gd-image-caption-text">{{ imageCaption }}</span>
+        <span class="gd-image-caption-text">{{ imageCaption }}{% if imageSourceUrl %} <a href="{{ imageSourceUrl }}" rel="external">Image source</a>{% endif %}{% if imageLicenseUrl %} · <a href="{{ imageLicenseUrl }}" rel="external">License</a>{% endif %}</span>
         {% endif %}
         {% if imageCredit %}
         <span class="gd-image-credit">{{ imageCredit }}</span>

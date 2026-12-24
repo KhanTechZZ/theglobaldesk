@@ -1,3 +1,5 @@
+import { findLicensedImage } from "./news-image-search.mjs";
+
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const MAX_AGE_MS = 48 * 60 * 60 * 1000;
 const FEEDS = [
@@ -113,51 +115,6 @@ async function writeStory(item, accountId, token) {
   return article;
 }
 
-function cleanMetadata(value) { return plainText(value).replace(/\s+/g, " ").trim(); }
-
-function imageCreditTitle(value) {
-  return cleanMetadata(value).slice(0, 100);
-}
-
-function imageSearchTerms(value) {
-  return [...words(value)].filter(word => !imageStopWords.has(word)).slice(0, 8).join(" ");
-}
-
-async function findLicensedImage(query, summary = "") {
-  const titleTerms = imageSearchTerms(query) || query;
-  const contextTerms = imageSearchTerms(summary).split(" ").slice(0, 2).join(" ");
-  const imageSearches = [...new Set([titleTerms, contextTerms ? `${titleTerms} ${contextTerms}` : ""].filter(Boolean))];
-  // Search only for the people, places and event named in the headline. Generic
-  // category or world-news fallbacks can attach a misleading image to a story.
-  const commonsSearches = imageSearches;
-  for (const search of commonsSearches) {
-    const url = new URL("https://commons.wikimedia.org/w/api.php");
-    const relatedTerms = [...words(search)].join(" OR ");
-    url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6", gsrsearch: relatedTerms, gsrlimit: "20", prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "1600", format: "json", formatversion: "2" });
-    try {
-      const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0" }, signal: AbortSignal.timeout(15000) });
-      if (!response.ok) { console.warn(`Commons image search returned HTTP ${response.status} for: ${search}`); continue; }
-      const data = await response.json();
-      console.log(`Commons image search returned ${data.query?.pages?.length || 0} candidates for: ${search}`);
-      const selected = (data.query?.pages || []).map(page => {
-        const info = page.imageinfo?.[0];
-        const meta = info?.extmetadata || {};
-        const title = cleanMetadata(meta.ObjectName?.value || page.title.replace(/^File:/, "").replace(/\.[^.]+$/, "").replace(/_/g, " "));
-        const license = cleanMetadata(meta.LicenseShortName?.value || "");
-        const artist = cleanMetadata(meta.Artist?.value || meta.Credit?.value || "").slice(0, 90);
-        const allowed = /^(CC0|Public domain|PD(?:\b|[- ])|CC BY(?:-SA)?(?:\s*[1-4](?:\.\d)?)?\b)/i.test(license);
-        const fileUrl = info?.thumburl || info?.url;
-        const pageUrl = `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`;
-        const ratio = info?.width && info?.height ? info.width / info.height : 0;
-        const widescreen = info?.width >= 900 && info?.height >= 600 && ratio >= 1.25 && ratio <= 2.2;
-        return { title, license, artist, provider: "Wikimedia Commons", fileUrl, pageUrl, overlap: similarity(search, title), allowed, widescreen };
-      }).filter(image => image.allowed && image.widescreen && image.fileUrl && image.artist && image.overlap >= 0.35).sort((a, b) => b.overlap - a.overlap)[0];
-      if (selected) return selected;
-    } catch {}
-  }
-  return null;
-}
-
 export async function runNews({ accountId, cloudflareToken, publishToken }) {
   if (!accountId || !cloudflareToken || !publishToken) throw new Error("Add CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN and AUTO_PUBLISH_TOKEN to repository settings before enabling publishing.");
 
@@ -210,7 +167,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
   // photo cannot remove a story from the persistent queue or block later items.
   let selected;
   for (const item of pending.slice(0, 8)) {
-    const image = await findLicensedImage(item.title, item.summary);
+    const image = await findLicensedImage(item.title);
     if (!image) {
       console.log(`No matching licensed landscape image for: ${item.title}; keeping it queued.`);
       const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
@@ -240,7 +197,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
     const aiSlot = await aiSlotResponse.json();
     if (!aiSlot.canAttempt) { console.log("The AI attempt for this Dhaka hour is already reserved."); return; }
     const article = await writeStory(item, accountId, cloudflareToken);
-      const imageCaption = `Photo: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
+      const imageCaption = `Illustrative image: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
     const payload = { ...article, image: image.fileUrl, imageAlt: image.title || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
     const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
@@ -252,6 +209,6 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
     }
     const result = await publishResponse.json();
     if (result.ok && !result.duplicate) { console.log(`Published one story to ${result.path}`); return; }
-  } catch (error) { console.warn(`Skipped one candidate: ${error.message}`); }
+  } catch (error) { throw new Error("Story publication failed: " + error.message); }
   console.log("No eligible new story was published in this run.");
 }

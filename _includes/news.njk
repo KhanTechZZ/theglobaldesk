@@ -72,7 +72,7 @@
         </div>
 
         {% if image %}
-        <figure class="article-hero"><img src="{% if image[0] !== '/' and image.slice(0, 4) !== 'http' %}/{{ image }}{% else %}{{ image }}{% endif %}" alt="{{ imageAlt or title }}" class="article-image">{% if imageCaption %}<figcaption>{{ imageCaption }}</figcaption>{% endif %}</figure>
+        <figure class="article-hero"><img src="{% if image[0] !== '/' and image.slice(0, 4) !== 'http' %}/{{ image }}{% else %}{{ image }}{% endif %}" alt="{{ imageAlt or title }}" class="article-image">{% if imageCaption %}<figcaption>{{ imageCaption }}{% if imageSourceUrl %} <a href="{{ imageSourceUrl }}" rel="external">Image source</a>{% endif %}{% if imageLicenseUrl %} · <a href="{{ imageLicenseUrl }}" rel="external">License</a>{% endif %}</figcaption>{% endif %}</figure>
         {% endif %}
 
         <div class="article-body">{{ content | renderArticleBody | safe }}</div>

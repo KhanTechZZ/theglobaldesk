@@ -1,0 +1,120 @@
+const STOP = new Set("about after again against among and are around as at be become becomes been before being between both by can could did do does first for from had has have how in into is it its may might more new news of on or over said says should some than that their them then there these they this through to under was were what when where which while who why will with would your world latest report reports after amid says said".split(" "));
+const words = text => [...new Set((String(text || "").toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(w => !STOP.has(w)))];
+const clean = text => String(text || "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const https = value => { try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : ""; } catch { return ""; } };
+const short = w => w.length > 5 ? w.replace(/(?:ing|ed|s)$/, "") : w;
+function terms(title) { return words(title).slice(0, 9); }
+function searches(title) {
+  const t = terms(title);
+  const names = (String(title).match(/\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})*/g) || [])
+    .flatMap(words).filter(w => t.includes(w));
+  const priority = [...new Set([...names, ...t])];
+  return [...new Set([priority.slice(0, 3).join(" "), priority.slice(0, 2).join(" ")].filter(Boolean))];
+}
+export function scoreImage(title, image) {
+  const target = terms(title);
+  const titleWords = new Set(words(image.title).map(short));
+  const tagWords = new Set(words(image.tags).map(short));
+  const direct = target.filter(w => titleWords.has(short(w)));
+  const related = target.filter(w => titleWords.has(short(w)) || tagWords.has(short(w)));
+  if (!target.length || related.length < 2 || !direct.length) return -1;
+  const unwanted = /\b(graffiti|logo|flag|stamp|cartoon|meme|poster|screenshot|diagram|chart|map|painting|drawing)\b/gi;
+  const headline = String(title).toLowerCase();
+  for (const match of String(image.title).matchAll(unwanted)) {
+    if (!headline.includes(match[0].toLowerCase())) return -1;
+  }
+  const ratio = image.width / image.height;
+  if (!Number.isFinite(ratio) || image.width < 900 || image.height < 550 || ratio < 1.15 || ratio > 2.5) return -1;
+  return direct.length * 30 + related.length * 8 + Math.min(image.width, 2400) / 240
+    + (ratio >= 1.4 && ratio <= 1.9 ? 5 : 0);
+}
+async function commons(query) {
+  const url = new URL("https://commons.wikimedia.org/w/api.php");
+  url.search = new URLSearchParams({ action: "query", generator: "search", gsrnamespace: "6",
+    gsrsearch: query, gsrlimit: "30", prop: "imageinfo", iiprop: "url|size|mime|extmetadata",
+    iiurlwidth: "1600", format: "json", formatversion: "2" });
+  const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "TheGlobalDeskNewsroom/1.0" }, signal: AbortSignal.timeout(12000) });
+  if (!res.ok) throw new Error("Commons HTTP " + res.status);
+  const data = await res.json();
+  if (data.error) throw new Error("Commons: " + data.error.code);
+  return (data.query?.pages || []).flatMap(p => {
+    const i = p.imageinfo?.[0], m = i?.extmetadata || {};
+    const license = clean(m.LicenseShortName?.value);
+    const artist = clean(m.Artist?.value || m.Credit?.value).slice(0, 100);
+    if (!i || !/^image\/(jpeg|png|webp)$/.test(i.mime || "") || !/^(?:CC0(?: 1\.0)?|Public domain|PD(?:[- ][\w -]+)?|CC BY(?:-SA)?(?: [1-4]\.\d)?)$/i.test(license) || !artist) return [];
+    return [{ title: clean(m.ObjectName?.value || p.title.replace(/^File:/, "").replace(/_/g, " ").replace(/\.[^.]+$/, "")),
+      tags: clean(m.ImageDescription?.value).slice(0, 600), width: i.width, height: i.height,
+      fileUrl: https(i.thumburl || i.url), pageUrl: "https://commons.wikimedia.org/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_")),
+      license, artist, provider: "Wikimedia Commons" }];
+  });
+}
+async function openverse(query) {
+  const url = new URL("https://api.openverse.org/v1/images/");
+  url.search = new URLSearchParams({ q: query, license: "cc0,pdm,by,by-sa", page_size: "20", aspect_ratio: "wide", mature: "false" });
+  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!res.ok) throw new Error("Openverse HTTP " + res.status);
+  const data = await res.json();
+  return (data.results || []).flatMap(i => {
+    const ext = String(i.filetype || String(i.url || "").split("?")[0].split(".").pop()).toLowerCase();
+    if (i.mature || !["cc0", "pdm", "by", "by-sa"].includes(i.license) || !["jpg", "jpeg", "png", "webp"].includes(ext)) return [];
+    const license = i.license === "cc0" ? "CC0" : i.license === "pdm" ? "Public domain" : "CC " + i.license.toUpperCase() + (i.license_version ? " " + i.license_version : "");
+    return [{ title: clean(i.title), tags: (i.tags || []).map(t => clean(t.name)).join(" "),
+      width: i.width, height: i.height, fileUrl: https(i.url), pageUrl: https(i.foreign_landing_url),
+      license, artist: clean(i.creator || (["cc0", "pdm"].includes(i.license) ? "Public domain contributor" : "")).slice(0, 100), provider: "Openverse" }];
+  });
+}
+
+async function wikipediaImages(query) {
+  const search = new URL("https://en.wikipedia.org/w/api.php");
+  search.search = new URLSearchParams({ action: "opensearch", search: query, limit: "5", namespace: "0", format: "json" });
+  const response = await fetch(search, { signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error("Wikipedia HTTP " + response.status);
+  const data = await response.json();
+  const pages = await Promise.allSettled((data[1] || []).map(async title => {
+    const res = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_")), { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return null;
+    const page = await res.json();
+    const src = page.originalimage?.source;
+    if (!src) return null;
+    const u = new URL(src);
+    if (u.hostname !== "upload.wikimedia.org" || !u.pathname.startsWith("/wikipedia/commons/")) return null;
+    return { title: page.title, file: "File:" + decodeURIComponent(u.pathname.split("/").pop()).replace(/_/g, " ") };
+  }));
+  const found = pages.flatMap(r => r.status === "fulfilled" && r.value ? [r.value] : []);
+  if (!found.length) return [];
+  const url = new URL("https://commons.wikimedia.org/w/api.php");
+  url.search = new URLSearchParams({ action: "query", titles: [...new Set(found.map(p => p.file))].join("|"),
+    redirects: "1", prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "1600", format: "json", formatversion: "2" });
+  const result = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!result.ok) throw new Error("Commons metadata HTTP " + result.status);
+  const meta = await result.json();
+  return (meta.query?.pages || []).flatMap(p => {
+    const i = p.imageinfo?.[0], m = i?.extmetadata || {};
+    const license = clean(m.LicenseShortName?.value);
+    const artist = clean(m.Artist?.value || m.Credit?.value).slice(0, 100);
+    if (!i || !/^image\/(jpeg|png|webp)$/.test(i.mime || "") || !/^(?:CC0(?: 1\.0)?|Public domain|PD(?:[- ][\w -]+)?|CC BY(?:-SA)?(?: [1-4]\.\d)?)$/i.test(license) || !artist) return [];
+    return [{ title: clean(m.ObjectName?.value || p.title.replace(/^File:/, "").replace(/_/g, " ")),
+      tags: clean(m.ImageDescription?.value).slice(0, 600), width: i.width, height: i.height,
+      fileUrl: https(i.thumburl || i.url), pageUrl: "https://commons.wikimedia.org/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_")),
+      license, artist, provider: "Wikimedia Commons" }];
+  });
+}
+export async function findLicensedImage(title) {
+  const queries = searches(title);
+  if (!queries.length) return null;
+  const rank = candidates => candidates.filter(i => i.fileUrl && i.pageUrl && i.artist)
+    .map(i => ({ ...i, score: scoreImage(title, i) })).filter(i => i.score >= 0)
+    .sort((a, b) => b.score - a.score);
+  // Start with one query per provider to reduce rate limiting.
+  const results = await Promise.allSettled([commons(queries[0]), openverse(queries[0])]);
+  for (const r of results) if (r.status === "rejected") console.warn("Image provider:", r.reason?.message);
+  const ranked = rank(results.flatMap(r => r.status === "fulfilled" ? r.value : []));
+  if (ranked.length) return ranked[0];
+  for (const q of queries) {
+    try {
+      const fallback = rank(await wikipediaImages(q));
+      if (fallback.length) return fallback[0];
+    } catch (error) { console.warn("Image fallback:", error.message); }
+  }
+  return null;
+}

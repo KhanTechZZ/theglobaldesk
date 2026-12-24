@@ -120,9 +120,16 @@ async function reserveAiSlot(env) {
   const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
   const hourKey = `${values.year}-${values.month}-${values.day}T${values.hour}`;
   const claimId = crypto.randomUUID();
-  await env.DB.prepare("INSERT OR IGNORE INTO automated_news_ai_slots (hour_key,claim_id,claimed_at) VALUES (?,?,?)")
-    .bind(hourKey, claimId, new Date().toISOString()).run();
-  const claim = await env.DB.prepare("SELECT claim_id FROM automated_news_ai_slots WHERE hour_key = ? LIMIT 1").bind(hourKey).first();
+  // Permit a delayed retry, capped at 14 AI attempts per Dhaka day.
+  await env.DB.prepare(`INSERT OR IGNORE INTO automated_news_ai_slots (hour_key,claim_id,claimed_at)
+    SELECT CASE WHEN EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE hour_key = ?)
+      THEN ? || ':retry' ELSE ? END, ?, ?
+    WHERE (SELECT COUNT(*) FROM automated_news_ai_slots WHERE date(claimed_at, '+6 hours') = date('now', '+6 hours')) < 14
+      AND NOT EXISTS (SELECT 1 FROM automated_news_sources WHERE strftime('%Y-%m-%d %H', published_at, '+6 hours') = strftime('%Y-%m-%d %H', 'now', '+6 hours'))
+      AND (NOT EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE hour_key = ?)
+        OR EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE hour_key = ? AND julianday(claimed_at) <= julianday('now', '-20 minutes')))`)
+    .bind(hourKey, hourKey, hourKey, claimId, new Date().toISOString(), hourKey, hourKey).run();
+  const claim = await env.DB.prepare("SELECT claim_id FROM automated_news_ai_slots WHERE claim_id = ? LIMIT 1").bind(claimId).first();
   return { canAttempt: claim?.claim_id === claimId };
 }
 
@@ -185,6 +192,9 @@ export async function onRequestPost({ request, env }) {
     const sourceUrl = httpsUrl(input.sourceUrl);
     const imageSourceUrl = httpsUrl(input.imageSourceUrl);
     const imageLicense = safeText(input.imageLicense, 80);
+    const licenseMatch = imageLicense.match(/^CC (BY(?:-SA)?) ([1-4]\.\d)$/i);
+    const imageLicenseUrl = licenseMatch ? "https://creativecommons.org/licenses/" + licenseMatch[1].toLowerCase() + "/" + licenseMatch[2] + "/"
+      : imageLicense === "CC0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "";
     const wordCount = body.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
     if (!title || !seoTitle || !description || !seoDescription || !CATEGORIES.has(category) || !image ||
         !imageAlt || !imageCaption || !sourceName || !sourceUrl || !imageSourceUrl || !imageLicense ||
@@ -212,6 +222,7 @@ export async function onRequestPost({ request, env }) {
       `description: ${JSON.stringify(description)}`, `seoTitle: ${JSON.stringify(seoTitle)}`,
       `seoDescription: ${JSON.stringify(seoDescription)}`, `image: ${JSON.stringify(image)}`,
       `imageAlt: ${JSON.stringify(imageAlt)}`, `imageCaption: ${JSON.stringify(imageCaption)}`,
+      `imageSourceUrl: ${JSON.stringify(imageSourceUrl)}`, `imageLicenseUrl: ${JSON.stringify(imageLicenseUrl)}`,
       `author: "The Global Desk"`, `createdBy: "automation"`, "published: true", `justInAt: ${JSON.stringify(publishedAt)}`, "justIn: true",
       "automation: true", "layout: article.njk"
     ].join("\n");

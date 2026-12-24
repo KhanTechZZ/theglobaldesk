@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { scoreImage } from "../scripts/news-image-search.mjs";
+
+test("prefers a relevant landscape photograph", () => {
+  const title = "European Central Bank interest rates";
+  const photo = { title: "European Central Bank headquarters", width: 1600, height: 900 };
+  assert.ok(scoreImage(title, photo) > 0);
+  assert.equal(scoreImage(title, { ...photo, title: "Graffiti near European Central Bank" }), -1);
+  assert.equal(scoreImage(title, { ...photo, width: 400, height: 300 }), -1);
+  assert.equal(scoreImage(title, { ...photo, title: "London railway station" }), -1);
+});

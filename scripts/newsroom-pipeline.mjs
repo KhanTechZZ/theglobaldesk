@@ -151,7 +151,10 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
   if (!queueResponse.ok) throw new Error(`Could not read the newsroom queue (${queueResponse.status})`);
   const queue = await queueResponse.json();
   const pending = Array.isArray(queue.items) ? queue.items : [];
-  if (!pending.length) { console.log("No pending eligible stories are in the newsroom queue."); return; }
+  if (!pending.length) {
+    if (feedResults.every(r => r.status === "rejected")) throw new Error("All news feeds are unavailable");
+    return { status: "no-pending-stories" };
+  }
 
   const quotaResponse = await fetch("https://thegdesk.com/api/auto-publish?quota=1", {
     headers: { Authorization: `Bearer ${publishToken}` }, signal: AbortSignal.timeout(15000)
@@ -160,7 +163,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
   const quota = await quotaResponse.json();
   if (!quota.canPublish) {
     console.log(quota.dailyCount >= quota.limit ? "The daily publishing limit has been reached." : "A story was already published this Dhaka hour.");
-    return;
+    return { status: quota.dailyCount >= quota.limit ? "daily-limit" : "hourly-limit" };
   }
 
   // Image-check queued stories before spending the single AI attempt. A missing
@@ -180,7 +183,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
     selected = { item, image };
     break;
   }
-  if (!selected) { console.log("No matching licensed landscape image was found in this queue batch; items remain saved for the next check."); return; }
+  if (!selected) { console.log("No matching image in this batch; items remain queued."); return { status: "waiting-for-image" }; }
 
   try {
     const { item, image } = selected;
@@ -195,7 +198,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
     });
     if (!aiSlotResponse.ok) throw new Error(`Could not reserve this hour's AI attempt (${aiSlotResponse.status})`);
     const aiSlot = await aiSlotResponse.json();
-    if (!aiSlot.canAttempt) { console.log("The AI attempt for this Dhaka hour is already reserved."); return; }
+    if (!aiSlot.canAttempt) { console.log("The AI attempt is not available yet."); return { status: "retry-deferred" }; }
     const article = await writeStory(item, accountId, cloudflareToken);
       const imageCaption = `Illustrative image: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
     const payload = { ...article, image: image.fileUrl, imageAlt: image.title || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
@@ -208,7 +211,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken }) {
       throw new Error(`The Global Desk publish endpoint returned ${publishResponse.status}: ${detail.error || "no detail"}`);
     }
     const result = await publishResponse.json();
-    if (result.ok && !result.duplicate) { console.log(`Published one story to ${result.path}`); return; }
+    if (result.ok && !result.duplicate) { console.log(`Published one story to ${result.path}`); return { status: "published" }; }
   } catch (error) { throw new Error("Story publication failed: " + error.message); }
-  console.log("No eligible new story was published in this run.");
+  return { status: "duplicate-or-skipped" };
 }

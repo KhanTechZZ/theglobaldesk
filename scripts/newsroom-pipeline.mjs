@@ -140,6 +140,18 @@ async function writeStory(item, accountId, token, ai) {
 export async function runNews({ accountId, cloudflareToken, publishToken, ai, maxImageCandidates = 8 }) {
   if ((!ai && (!accountId || !cloudflareToken)) || !publishToken) throw new Error("Newsroom publishing settings are incomplete.");
 
+  // Most scheduler checks fall between publishing slots. Avoid fetching feeds
+  // until a story is actually due.
+  const quotaResponse = await fetch("https://thegdesk.com/api/auto-publish?quota=1", {
+    headers: { Authorization: `Bearer ${publishToken}` }, signal: AbortSignal.timeout(15000)
+  });
+  if (!quotaResponse.ok) throw new Error(`Could not check today's publishing allowance (${quotaResponse.status})`);
+  const quota = await quotaResponse.json();
+  if (!quota.canPublish) {
+    console.log(quota.dailyCount >= quota.limit ? "The daily publishing limit has been reached." : "No story is due yet or a story was published recently.");
+    return { status: quota.dailyCount >= quota.limit ? "daily-limit" : "slot-limit" };
+  }
+
   const feedResults = await Promise.allSettled(FEEDS.map(fetchFeed));
   feedResults.forEach((result, index) => {
     if (result.status === "fulfilled") console.log(`${FEEDS[index].name}: ${result.value.length} fresh RSS items parsed`);
@@ -177,16 +189,6 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
   if (!pending.length) {
     if (feedResults.every(r => r.status === "rejected")) throw new Error("All news feeds are unavailable");
     return { status: "no-pending-stories" };
-  }
-
-  const quotaResponse = await fetch("https://thegdesk.com/api/auto-publish?quota=1", {
-    headers: { Authorization: `Bearer ${publishToken}` }, signal: AbortSignal.timeout(15000)
-  });
-  if (!quotaResponse.ok) throw new Error(`Could not reserve today's publishing allowance (${quotaResponse.status})`);
-  const quota = await quotaResponse.json();
-  if (!quota.canPublish) {
-    console.log(quota.dailyCount >= quota.limit ? "The daily publishing limit has been reached." : "No story is due yet or a story was published recently.");
-    return { status: quota.dailyCount >= quota.limit ? "daily-limit" : "slot-limit" };
   }
 
   // Reserve the whole attempt, including image searches, so another scheduler

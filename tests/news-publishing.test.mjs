@@ -37,7 +37,7 @@ test('a short sourced brief publishes once and respects the next check', async (
   const ai = { async run() { return { response: JSON.stringify({ title: 'Beirut airport operations resume', seoTitle: 'Beirut airport operations resume', description: 'Airport operations resumed after access roads reopened.', seoDescription: 'Airport operations resumed after access roads reopened.', category: 'Middle East', body: 'Airport operations in Beirut resumed after access roads reopened, according to the report. The airport had faced disruptions while those roads were closed.' }) }; } };
   try {
     assert.equal((await runNews({ ai, publishToken: 'test' })).status, 'published');
-    assert.equal((await runNews({ ai, publishToken: 'test' })).status, 'no-pending-stories');
+    assert.equal((await runNews({ ai, publishToken: 'test' })).status, 'slot-limit');
     assert.equal(commits, 1);
   } finally { globalThis.fetch = originalFetch; sqlite.close(); }
 });

@@ -112,7 +112,8 @@ async function wikipediaImages(query) {
 }
 export function findCachedImage(title) {
   const target = new Set(words(title).map(short));
-  return imageLibrary.find(image => words(image.subject).every(word => target.has(short(word))) &&
+  return imageLibrary.find(image => [image.subject, ...(image.aliases || [])].some(subject =>
+    words(subject).every(word => target.has(short(word)))) &&
     (!image.topics || image.topics.some(word => target.has(short(word)))) ) || null;
 }
 

@@ -1,4 +1,5 @@
 import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, RETRY_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql } from "../../shared/news-schedule.mjs";
+import { imageLibrary } from "../../shared/news-image-library.mjs";
 
 const OWNER = "KhanTechZZ";
 const REPO = "theglobaldesk";
@@ -98,12 +99,20 @@ async function getQueuedNews(env) {
   await ensureNewsQueueTable(env);
   await env.DB.prepare("UPDATE automated_news_queue SET status = 'expired' WHERE status = 'pending' AND datetime(published_at) < datetime('now', '-48 hours')").run();
   await env.DB.prepare("DELETE FROM automated_news_queue WHERE status IN ('published','expired') AND datetime(queued_at) < datetime('now', '-30 days')").run();
+  // Keep matching library stories visible even when a busy feed adds more than
+  // sixty new items between attempts. Search terms come from the local library.
+  const libraryMatch = imageLibrary.flatMap(image => [image.subject, ...(image.aliases || [])])
+    .map(subject => subject.toLowerCase().match(/[a-z0-9]{3,}/g) || [])
+    .filter(words => words.length)
+    .map(words => "(" + words.map(word => `instr(lower(q.title), '${word.slice(0, 5)}') > 0`).join(" AND ") + ")")
+    .join(" OR ");
   const result = await env.DB.prepare(`SELECT q.title, q.source_name AS source, q.source_url AS url,
       q.summary, q.published_at AS publishedAt, q.attempts
     FROM automated_news_queue q
     WHERE q.status = 'pending'
       AND NOT EXISTS (SELECT 1 FROM automated_news_sources s WHERE s.source_url = q.source_url)
-    ORDER BY COALESCE(q.last_attempt_at, '1970-01-01T00:00:00.000Z') ASC, q.published_at DESC
+    ORDER BY CASE WHEN ${libraryMatch || "0"} THEN 0 ELSE 1 END,
+      COALESCE(q.last_attempt_at, '1970-01-01T00:00:00.000Z') ASC, q.published_at DESC
     LIMIT 60`).all();
   return result.results || [];
 }

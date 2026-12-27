@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/newsroom-automation.yml'
       - 'scripts/newsroom-pipeline.mjs'
+      - 'shared/news-image-library.mjs'
   workflow_dispatch:
 
 permissions:
@@ -32,7 +33,7 @@ jobs:
         if: github.event_name == 'push'
         run: |
           for attempt in $(seq 1 18); do
-            if curl --fail --silent --head "https://thegdesk.com/images/newsroom/library/beirut-airport.jpg?rev=$GITHUB_SHA" > /dev/null; then
+            if curl --fail --silent --head "https://thegdesk.com/images/newsroom/library/la-paz.jpg?rev=$GITHUB_SHA" > /dev/null; then
               exit 0
             fi
             sleep 10

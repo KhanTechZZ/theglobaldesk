@@ -9401,3 +9401,75 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .gd-home .gd-explore-story--lead h4 { font-size:1.15rem; }
   .gd-home .gd-explore-story p { display:block; font-size:.82rem; }
 }
+
+/* Explore briefs */
+#gd-home-explore .gd-explore-desk__stories {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 1.6rem;
+  align-items:stretch;
+}
+#gd-home-explore .gd-explore-story,
+#gd-home-explore .gd-explore-story:not(.gd-explore-story--lead):has(.gd-explore-story__image) {
+  display:grid;
+  grid-template-columns:108px minmax(0,1fr);
+  grid-column:auto;
+  grid-row:auto;
+  align-items:start;
+  gap:.85rem;
+  padding:.9rem 0;
+  margin:0;
+  border:0;
+  border-bottom:1px solid #dce3e9;
+}
+#gd-home-explore .gd-explore-story--text-only { display:block; }
+#gd-home-explore .gd-explore-story__image {
+  display:block;
+  width:108px;
+  height:72px;
+  max-height:none;
+  aspect-ratio:auto;
+  margin:0;
+  border-radius:3px;
+  overflow:hidden;
+}
+#gd-home-explore .gd-explore-story__image img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+#gd-home-explore .gd-explore-story__copy { min-width:0; grid-column:auto; grid-row:auto; }
+#gd-home-explore .gd-explore-story__meta {
+  margin:0 0 .2rem;
+  color:#53697c;
+  font-size:.67rem;
+  letter-spacing:.04em;
+}
+#gd-home-explore .gd-explore-story h4 {
+  font-family:var(--gd-font-serif);
+  font-size:1.12rem;
+  line-height:1.3;
+  font-weight:700;
+}
+#gd-home-explore .gd-explore-story p {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  margin:.3rem 0 0;
+  color:#526273;
+  font:400 .83rem/1.45 var(--gd-font);
+}
+@media (max-width:700px) {
+  #gd-home-explore .gd-explore-desk__stories { display:block; }
+  #gd-home-explore .gd-explore-story,
+  #gd-home-explore .gd-explore-story:not(.gd-explore-story--lead):has(.gd-explore-story__image) {
+    grid-template-columns:88px minmax(0,1fr);
+    gap:.7rem;
+    padding:.75rem 0;
+  }
+  #gd-home-explore .gd-explore-story--text-only { display:block; }
+  #gd-home-explore .gd-explore-story__image { width:88px; height:62px; }
+  #gd-home-explore .gd-explore-story h4 { font-size:1rem; }
+  #gd-home-explore .gd-explore-story p { font-size:.8rem; }
+}

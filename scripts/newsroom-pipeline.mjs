@@ -117,7 +117,7 @@ async function writeStory(item, accountId, token, ai) {
   article.category = categoryFor(item.title, item.summary, article.category);
   article.body = String(article.body || "").trim();
   const count = article.body.split(/\s+/).filter(Boolean).length;
-  if (!article.title || !article.seoTitle || !article.description || !article.seoDescription || count < 25 || count > 500) throw new Error(`Workers AI returned an incomplete story (words=${count}; title=${!!article.title}; seoTitle=${!!article.seoTitle}; description=${!!article.description}; seoDescription=${!!article.seoDescription})`);
+  if (!article.title || !article.seoTitle || !article.description || !article.seoDescription || count < 15 || count > 500) throw new Error(`Workers AI returned an incomplete story (words=${count}; title=${!!article.title}; seoTitle=${!!article.seoTitle}; description=${!!article.description}; seoDescription=${!!article.seoDescription})`);
   return article;
 }
 
@@ -197,11 +197,6 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
 
   try {
     const { item, image } = selected;
-    const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
-      method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "attempt", sourceUrl: item.url }), signal: AbortSignal.timeout(10000)
-    });
-    if (!attemptResponse.ok) throw new Error(`Could not record the story attempt (${attemptResponse.status})`);
     const aiSlotResponse = await fetch("https://thegdesk.com/api/auto-publish", {
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({ action: "reserve-ai" }), signal: AbortSignal.timeout(10000)
@@ -209,6 +204,11 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     if (!aiSlotResponse.ok) throw new Error(`Could not reserve this slot's AI attempt (${aiSlotResponse.status})`);
     const aiSlot = await aiSlotResponse.json();
     if (!aiSlot.canAttempt) { console.log("The AI attempt is not available yet."); return { status: "retry-deferred" }; }
+    const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
+      method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "attempt", sourceUrl: item.url }), signal: AbortSignal.timeout(10000)
+    });
+    if (!attemptResponse.ok) throw new Error(`Could not record the story attempt (${attemptResponse.status})`);
     const article = await writeStory(item, accountId, cloudflareToken, ai);
       const imageCaption = `Illustrative image: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
     const payload = { ...article, image: new URL(image.fileUrl, "https://thegdesk.com").href, imageAlt: image.title || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };

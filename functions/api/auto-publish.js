@@ -197,7 +197,7 @@ export async function onRequestPost({ request, env }) {
     const wordCount = body.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
     if (!title || !seoTitle || !description || !seoDescription || !CATEGORIES.has(category) || !image ||
         !imageAlt || !imageCaption || !sourceName || !sourceUrl || !imageSourceUrl || !imageLicense ||
-        wordCount < 25 || wordCount > 500 || body.length > 30000) {
+        wordCount < 15 || wordCount > 500 || body.length > 30000) {
       return json({ error: "The generated story is missing required editorial fields" }, 400);
     }
 

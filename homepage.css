@@ -9207,15 +9207,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .gd-home .gd-explore-hub__header {
   display:block;
   margin:0 0 .8rem;
-  padding:0 0 .65rem;
+  padding:.8rem 1rem;
   border:0;
-  border-bottom:1px solid #d4dde6;
-  background:none;
-  color:#173858;
+  border-bottom:2px solid #c69a40;
+  border-radius:4px;
+  background:linear-gradient(115deg,#102b50,#174571);
+  color:#fff;
 }
 .gd-home .gd-explore-hub__header::after { content:none; }
 .gd-home .gd-explore-hub__header h2 {
-  color:#173858;
+  color:#fff;
   font-size:1.75rem;
   line-height:1.15;
 }
@@ -9235,7 +9236,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .gd-home .gd-explore-desk { padding:.85rem; box-shadow:none; }
 @media (max-width:640px) {
   .gd-home .gd-explore-hub { padding:.8rem; }
-  .gd-home .gd-explore-hub__header { padding:0 0 .5rem; margin:0 0 .65rem; }
+  .gd-home .gd-explore-hub__header { padding:.65rem .8rem; margin:0 0 .65rem; }
   .gd-home .gd-explore-hub__header h2 { font-size:1.4rem; }
   .gd-home .gd-explore-hub__topics a { padding:.38rem .55rem; font-size:.72rem; }
   .gd-home .gd-explore-desk__header h3 { font-size:1.05rem; }

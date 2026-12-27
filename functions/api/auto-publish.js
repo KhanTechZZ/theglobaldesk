@@ -1,4 +1,4 @@
-import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, RETRY_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql } from "../../shared/news-schedule.mjs";
+import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, ATTEMPT_COOLDOWN_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql } from "../../shared/news-schedule.mjs";
 import { imageLibrary } from "../../shared/news-image-library.mjs";
 
 const OWNER = "KhanTechZZ";
@@ -135,7 +135,7 @@ async function reserveAiSlot(env) {
     SELECT ?, ?, ?
     WHERE (SELECT COUNT(*) FROM automated_news_ai_slots WHERE date(claimed_at, '+6 hours') = date('now', '+6 hours')) < ?
       AND ${todayCountSql} < (${dueCountSql}) AND NOT ${recentPublishSql}
-      AND NOT EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE julianday(claimed_at) > julianday('now', '-${RETRY_MINUTES} minutes'))`)
+      AND NOT EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE julianday(claimed_at) > julianday('now', '-${ATTEMPT_COOLDOWN_MINUTES} minutes'))`)
     .bind(hourKey, claimId, new Date().toISOString(), DAILY_AI_ATTEMPT_LIMIT).run();
   const claim = await env.DB.prepare("SELECT claim_id FROM automated_news_ai_slots WHERE claim_id = ? LIMIT 1").bind(claimId).first();
   return { canAttempt: claim?.claim_id === claimId };

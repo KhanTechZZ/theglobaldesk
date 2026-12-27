@@ -172,8 +172,17 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     return { status: quota.dailyCount >= quota.limit ? "daily-limit" : "slot-limit" };
   }
 
-  // Image-check queued stories before spending the single AI attempt. A missing
-  // photo cannot remove a story from the persistent queue or block later items.
+  // Reserve the whole attempt, including image searches, so another scheduler
+  // cannot retry a failed slot until thirty minutes have passed.
+  const aiSlotResponse = await fetch("https://thegdesk.com/api/auto-publish", {
+    method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "reserve-ai" }), signal: AbortSignal.timeout(10000)
+  });
+  if (!aiSlotResponse.ok) throw new Error(`Could not reserve this slot's attempt (${aiSlotResponse.status})`);
+  const aiSlot = await aiSlotResponse.json();
+  if (!aiSlot.canAttempt) { console.log("The next attempt is not available yet."); return { status: "retry-deferred" }; }
+
+  // A missing photo cannot remove a story from the persistent queue.
   let selected;
   for (const item of pending) {
     const image = findCachedImage(item.title);
@@ -197,13 +206,6 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
 
   try {
     const { item, image } = selected;
-    const aiSlotResponse = await fetch("https://thegdesk.com/api/auto-publish", {
-      method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "reserve-ai" }), signal: AbortSignal.timeout(10000)
-    });
-    if (!aiSlotResponse.ok) throw new Error(`Could not reserve this slot's AI attempt (${aiSlotResponse.status})`);
-    const aiSlot = await aiSlotResponse.json();
-    if (!aiSlot.canAttempt) { console.log("The AI attempt is not available yet."); return { status: "retry-deferred" }; }
     const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({ action: "attempt", sourceUrl: item.url }), signal: AbortSignal.timeout(10000)

@@ -2,7 +2,7 @@ name: Newsroom automatic publishing
 
 on:
   schedule:
-    - cron: '11,41 * * * *'
+    - cron: '1,11,21,31,41,51 * * * *'
   push:
     branches: [main]
     paths:

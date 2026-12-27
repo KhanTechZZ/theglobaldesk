@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
       - name: Test newsroom scheduling and image matching
-        run: node --test tests/news-images.test.mjs tests/news-schedule.test.mjs
+        run: node --test tests/news-images.test.mjs tests/news-schedule.test.mjs tests/news-publishing.test.mjs
       - name: Wait for the newsroom site update
         if: github.event_name == 'push'
         run: |

@@ -94,6 +94,7 @@ async function enqueueNews(env, input) {
 }
 
 async function getQueuedNews(env) {
+  await ensureNewsTable(env);
   await ensureNewsQueueTable(env);
   await env.DB.prepare("UPDATE automated_news_queue SET status = 'expired' WHERE status = 'pending' AND datetime(published_at) < datetime('now', '-48 hours')").run();
   await env.DB.prepare("DELETE FROM automated_news_queue WHERE status IN ('published','expired') AND datetime(queued_at) < datetime('now', '-30 days')").run();

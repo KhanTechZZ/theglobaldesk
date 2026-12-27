@@ -32,6 +32,6 @@ for (let attempt = 1; attempt <= 2; attempt++) {
   }
 }
 if (failure) {
-  await summary("Publication failed. The next scheduled check will retry within the daily limits.");
+  await summary("Publication failed. The next scheduled check will retry within the daily limits. Reason: " + failure.message);
   process.exitCode = 1;
 }

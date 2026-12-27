@@ -2,11 +2,7 @@ name: Newsroom automatic publishing
 
 on:
   schedule:
-    - cron: '11,41 * * * *'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/newsroom-automation.yml'
+    - cron: '11,41 */2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,8 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test image matching
-        run: node --test tests/news-images.test.mjs
+      - name: Test newsroom scheduling and image matching
+        run: node --test tests/news-images.test.mjs tests/news-schedule.test.mjs
       - name: Check feeds and publish an eligible brief
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

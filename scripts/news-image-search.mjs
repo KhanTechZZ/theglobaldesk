@@ -2,8 +2,14 @@ const STOP = new Set("about after again against among and are around as at be be
 const words = text => [...new Set((String(text || "").toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(w => !STOP.has(w)))];
 const clean = text => String(text || "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 const https = value => { try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : ""; } catch { return ""; } };
-const short = w => w.length > 5 ? w.replace(/(?:ing|ed|s)$/, "") : w;
+const short = w => w.length > 5 ? w.replace(/ies$/, "y").replace(/(?:ing|ed|s)$/, "") : w;
 function terms(title) { return words(title).slice(0, 9); }
+const GENERIC_ACTIONS = new Set("opens opened opening unveils unveiled launches launched launch halts halted stops stopped suspends suspended slips slipping rises rising falls falling becomes become wins won meets meeting marks marked says announces announced shows makes made near top first global new".split(" "));
+function subjectTerms(title, target) {
+  const names = (String(title).match(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*/g) || []).flatMap(words);
+  const nameSet = new Set(names);
+  return target.filter(word => !nameSet.has(word) && !GENERIC_ACTIONS.has(word));
+}
 function searches(title) {
   const t = terms(title);
   const names = (String(title).match(/\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})*/g) || [])
@@ -19,6 +25,9 @@ export function scoreImage(title, image) {
   const direct = target.filter(w => titleWords.has(short(w)));
   const related = target.filter(w => titleWords.has(short(w)) || tagWords.has(short(w)));
   if (!target.length || related.length < 3 || direct.length < 2) return -1;
+  const subjects = subjectTerms(title, target);
+  const institutionalPhoto = direct.length >= 3 && /\b(headquarters|campus|entrance)\b/i.test(image.title || "");
+  if (subjects.length && !institutionalPhoto && !subjects.some(w => titleWords.has(short(w)) || tagWords.has(short(w)))) return -1;
   const unwanted = /\b(graffiti|logos?|flags?|stamps?|cartoons?|memes?|posters?|screenshots?|diagrams?|charts?|graphs?|maps?|paintings?|drawings?|emblems?|insignia|crests?|symbols?|icons?|illustrations?|vectors?|silhouettes?|coat of arms|coats of arms|rankings?)\b/gi;
   for (const match of String(image.title).matchAll(unwanted)) {
     return -1;

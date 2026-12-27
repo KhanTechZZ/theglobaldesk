@@ -19,6 +19,10 @@ for (let attempt = 1; attempt <= 2; attempt++) {
     const result = await runNews(settings);
     if (failure && result.status === "retry-deferred") throw failure;
     await summary("Result: " + result.status + " (attempt " + attempt + ").");
+    if (result.status === "waiting-for-image") {
+      await summary("No story published: matching licensed images were unavailable. The next scheduled check will retry.");
+      process.exitCode = 1;
+    }
     failure = null;
     break;
   } catch (error) {

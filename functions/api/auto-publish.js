@@ -1,3 +1,5 @@
+import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, slotKey, sameSlotSql } from "../../shared/news-schedule.mjs";
+
 const OWNER = "KhanTechZZ";
 const REPO = "theglobaldesk";
 const BRANCH = "main";
@@ -116,19 +118,17 @@ async function reserveAiSlot(env) {
     hour_key TEXT PRIMARY KEY, claim_id TEXT NOT NULL, claimed_at TEXT NOT NULL
   )`).run();
   await env.DB.prepare("DELETE FROM automated_news_ai_slots WHERE claimed_at < datetime('now', '-30 days')").run();
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  const hourKey = `${values.year}-${values.month}-${values.day}T${values.hour}`;
+  const hourKey = slotKey();
   const claimId = crypto.randomUUID();
-  // Permit a delayed retry, capped at 14 AI attempts per Dhaka day.
+  // Permit one delayed retry in each two-hour slot.
   await env.DB.prepare(`INSERT OR IGNORE INTO automated_news_ai_slots (hour_key,claim_id,claimed_at)
     SELECT CASE WHEN EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE hour_key = ?)
       THEN ? || ':retry' ELSE ? END, ?, ?
-    WHERE (SELECT COUNT(*) FROM automated_news_ai_slots WHERE date(claimed_at, '+6 hours') = date('now', '+6 hours')) < 14
-      AND NOT EXISTS (SELECT 1 FROM automated_news_sources WHERE strftime('%Y-%m-%d %H', published_at, '+6 hours') = strftime('%Y-%m-%d %H', 'now', '+6 hours'))
+    WHERE (SELECT COUNT(*) FROM automated_news_ai_slots WHERE date(claimed_at, '+6 hours') = date('now', '+6 hours')) < ?
+      AND NOT EXISTS (SELECT 1 FROM automated_news_sources WHERE ${sameSlotSql("published_at")})
       AND (NOT EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE hour_key = ?)
         OR EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE hour_key = ? AND julianday(claimed_at) <= julianday('now', '-20 minutes')))`)
-    .bind(hourKey, hourKey, hourKey, claimId, new Date().toISOString(), hourKey, hourKey).run();
+    .bind(hourKey, hourKey, hourKey, claimId, new Date().toISOString(), DAILY_AI_ATTEMPT_LIMIT, hourKey, hourKey).run();
   const claim = await env.DB.prepare("SELECT claim_id FROM automated_news_ai_slots WHERE claim_id = ? LIMIT 1").bind(claimId).first();
   return { canAttempt: claim?.claim_id === claimId };
 }
@@ -138,10 +138,10 @@ async function getPublishedToday(env) {
   const dateParts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(part => [part.type, part.value]));
   const today = [dateParts.year, dateParts.month, dateParts.day].join("-");
   const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
-  const hourly = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE strftime('%Y-%m-%d %H', published_at, '+6 hours') = strftime('%Y-%m-%d %H', 'now', '+6 hours')").first();
+  const slot = await env.DB.prepare(`SELECT COUNT(*) AS count FROM automated_news_sources WHERE ${sameSlotSql("published_at")}`).first();
   const dailyCount = Number(count?.count || 0);
-  const hourlyCount = Number(hourly?.count || 0);
-  return { dailyCount, hourlyCount, limit: 12, canPublish: dailyCount < 12 && hourlyCount < 1 };
+  const slotCount = Number(slot?.count || 0);
+  return { dailyCount, slotCount, hourlyCount: slotCount, limit: DAILY_STORY_LIMIT, canPublish: dailyCount < DAILY_STORY_LIMIT && slotCount < 1 };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -228,9 +228,13 @@ export async function onRequestPost({ request, env }) {
     ].join("\n");
     const content = `---\n${metadata}\n---\n\n${body}\n`;
 
-    await env.DB.prepare(`INSERT INTO automated_news_sources
-      (path,title,source_name,source_url,image_source_url,image_license,published_at) VALUES (?,?,?,?,?,?,?)`)
-      .bind(path, title, sourceName, sourceUrl, imageSourceUrl, imageLicense, publishedAt).run();
+    const reservation = await env.DB.prepare(`INSERT OR IGNORE INTO automated_news_sources
+      (path,title,source_name,source_url,image_source_url,image_license,published_at)
+      SELECT ?,?,?,?,?,?,? WHERE
+        (SELECT COUNT(*) FROM automated_news_sources WHERE date(published_at, '+6 hours') = date('now', '+6 hours')) < ?
+        AND NOT EXISTS (SELECT 1 FROM automated_news_sources WHERE ${sameSlotSql("published_at")})`)
+      .bind(path, title, sourceName, sourceUrl, imageSourceUrl, imageLicense, publishedAt, DAILY_STORY_LIMIT).run();
+    if (!reservation.meta?.changes) return json({ error: "This publishing slot is already filled" }, 429);
     const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedPath}`, {
       method: "PUT", headers: { ...githubHeaders(env), "Content-Type": "application/json" },
       body: JSON.stringify({ message: `Auto publish: ${title.slice(0, 140)}`, content: toBase64(content), branch: BRANCH })

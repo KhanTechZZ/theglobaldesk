@@ -16,3 +16,11 @@ test("rejects emblems and charts even when headline words match", () => {
   assert.equal(scoreImage("Damascus car explosion", { ...dimensions, title: "Damascus car explosion emblem" }), -1);
   assert.equal(scoreImage("Iran university rankings", { ...dimensions, title: "Iran university rankings chart" }), -1);
 });
+
+test("rejects a photo of the same person when the story subject is absent", () => {
+  const photo = { title: "Kim Jong Un meets Vladimir Putin in North Korea", width: 1600, height: 900 };
+  assert.equal(scoreImage("Kim Jong Un opens new ski resort near Chinese border", photo), -1);
+  assert.ok(scoreImage("Kim Jong Un opens new ski resort near Chinese border", {
+    ...photo, title: "Kim Jong Un at a ski resort in North Korea"
+  }) > 0);
+});

@@ -168,8 +168,8 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
   if (!quotaResponse.ok) throw new Error(`Could not reserve today's publishing allowance (${quotaResponse.status})`);
   const quota = await quotaResponse.json();
   if (!quota.canPublish) {
-    console.log(quota.dailyCount >= quota.limit ? "The daily publishing limit has been reached." : "A story was already published this Dhaka hour.");
-    return { status: quota.dailyCount >= quota.limit ? "daily-limit" : "hourly-limit" };
+    console.log(quota.dailyCount >= quota.limit ? "The daily publishing limit has been reached." : "This two-hour publishing slot is already filled.");
+    return { status: quota.dailyCount >= quota.limit ? "daily-limit" : "slot-limit" };
   }
 
   // Image-check queued stories before spending the single AI attempt. A missing
@@ -202,7 +202,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({ action: "reserve-ai" }), signal: AbortSignal.timeout(10000)
     });
-    if (!aiSlotResponse.ok) throw new Error(`Could not reserve this hour's AI attempt (${aiSlotResponse.status})`);
+    if (!aiSlotResponse.ok) throw new Error(`Could not reserve this slot's AI attempt (${aiSlotResponse.status})`);
     const aiSlot = await aiSlotResponse.json();
     if (!aiSlot.canAttempt) { console.log("The AI attempt is not available yet."); return { status: "retry-deferred" }; }
     const article = await writeStory(item, accountId, cloudflareToken, ai);

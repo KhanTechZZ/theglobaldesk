@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scoreImage } from "../scripts/news-image-search.mjs";
+import { scoreImage, findCachedImage } from "../scripts/news-image-search.mjs";
 
 test("prefers a relevant landscape photograph", () => {
   const title = "European Central Bank interest rates";
@@ -23,4 +23,10 @@ test("rejects a photo of the same person when the story subject is absent", () =
   assert.ok(scoreImage("Kim Jong Un opens new ski resort near Chinese border", {
     ...photo, title: "Kim Jong Un at a ski resort in North Korea"
   }) > 0);
+});
+
+test("uses an attributed local photo only for its matching subject", () => {
+  assert.equal(findCachedImage("Chaos lingers at Beirut airport")?.subject, "Beirut airport");
+  assert.equal(findCachedImage("Beirut officials meet over elections"), null);
+  assert.equal(findCachedImage("West Africa election results"), null);
 });

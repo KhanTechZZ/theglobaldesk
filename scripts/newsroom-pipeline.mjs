@@ -1,4 +1,4 @@
-import { findLicensedImage } from "./news-image-search.mjs";
+import { findCachedImage, findLicensedImage } from "./news-image-search.mjs";
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -168,14 +168,18 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
   if (!quotaResponse.ok) throw new Error(`Could not reserve today's publishing allowance (${quotaResponse.status})`);
   const quota = await quotaResponse.json();
   if (!quota.canPublish) {
-    console.log(quota.dailyCount >= quota.limit ? "The daily publishing limit has been reached." : "This two-hour publishing slot is already filled.");
+    console.log(quota.dailyCount >= quota.limit ? "The daily publishing limit has been reached." : "No story is due yet or a story was published recently.");
     return { status: quota.dailyCount >= quota.limit ? "daily-limit" : "slot-limit" };
   }
 
   // Image-check queued stories before spending the single AI attempt. A missing
   // photo cannot remove a story from the persistent queue or block later items.
   let selected;
-  for (const item of pending.slice(0, maxImageCandidates)) {
+  for (const item of pending) {
+    const image = findCachedImage(item.title);
+    if (image) { selected = { item, image }; break; }
+  }
+  for (const item of selected ? [] : pending.slice(0, maxImageCandidates)) {
     const image = await findLicensedImage(item.title);
     if (!image) {
       console.log(`No matching licensed landscape image for: ${item.title}; keeping it queued.`);
@@ -207,7 +211,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     if (!aiSlot.canAttempt) { console.log("The AI attempt is not available yet."); return { status: "retry-deferred" }; }
     const article = await writeStory(item, accountId, cloudflareToken, ai);
       const imageCaption = `Illustrative image: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
-    const payload = { ...article, image: image.fileUrl, imageAlt: image.title || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
+    const payload = { ...article, image: new URL(image.fileUrl, "https://thegdesk.com").href, imageAlt: image.title || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
     const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
       body: JSON.stringify(payload), signal: AbortSignal.timeout(30000)

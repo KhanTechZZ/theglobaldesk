@@ -2,7 +2,11 @@ name: Newsroom automatic publishing
 
 on:
   schedule:
-    - cron: '11,41 */2 * * *'
+    - cron: '11,41 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/newsroom-automation.yml'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +27,17 @@ jobs:
           node-version: 22
       - name: Test newsroom scheduling and image matching
         run: node --test tests/news-images.test.mjs tests/news-schedule.test.mjs
+      - name: Wait for the newsroom site update
+        if: github.event_name == 'push'
+        run: |
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --head "https://thegdesk.com/images/newsroom/library/beirut-airport.jpg?rev=$GITHUB_SHA" > /dev/null; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "The newsroom site update is not available yet."
+          exit 1
       - name: Check feeds and publish an eligible brief
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

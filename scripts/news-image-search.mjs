@@ -1,3 +1,5 @@
+import { imageLibrary } from "../shared/news-image-library.mjs";
+
 const STOP = new Set("about after again against among and are around as at be become becomes been before being between both by can could did do does first for from had has have how in into is it its may might more new news of on or over said says should some than that their them then there these they this through to under was were what when where which while who why will with would your world latest report reports after amid says said".split(" "));
 const words = text => [...new Set((String(text || "").toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(w => !STOP.has(w)))];
 const clean = text => String(text || "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
@@ -108,7 +110,26 @@ async function wikipediaImages(query) {
       license, artist, provider: "Wikimedia Commons" }];
   });
 }
+export function findCachedImage(title) {
+  const target = new Set(words(title).map(short));
+  return imageLibrary.find(image => words(image.subject).every(word => target.has(short(word))) &&
+    (!image.topics || image.topics.some(word => target.has(short(word)))) ) || null;
+}
+
+const unavailable = new Set();
+async function tryProvider(name, operation) {
+  if (unavailable.has(name)) return [];
+  try { return await operation(); }
+  catch (error) {
+    console.warn(`${name} image search: ${error.message}`);
+    if (/429|503|too.busy/i.test(error.message)) unavailable.add(name);
+    return [];
+  }
+}
+
 export async function findLicensedImage(title) {
+  const cached = findCachedImage(title);
+  if (cached) return cached;
   const queries = searches(title);
   if (!queries.length) return null;
   const rank = candidates => candidates.filter(i => i.fileUrl && i.pageUrl && i.artist)
@@ -116,19 +137,14 @@ export async function findLicensedImage(title) {
     .sort((a, b) => b.score - a.score);
   const collected = [];
   for (const query of queries) {
-    const results = await Promise.allSettled([commons(query), openverse(query)]);
-    for (const r of results) {
-      if (r.status === "rejected") console.warn("Image provider:", r.reason?.message);
-      else collected.push(...r.value);
-    }
+    const results = await Promise.all([tryProvider("Commons", () => commons(query)), tryProvider("Openverse", () => openverse(query))]);
+    collected.push(...results.flat());
     const ranked = rank(collected);
     if (ranked.length) return ranked[0];
   }
   for (const q of queries) {
-    try {
-      const fallback = rank(await wikipediaImages(q));
-      if (fallback.length) return fallback[0];
-    } catch (error) { console.warn("Image fallback:", error.message); }
+    const fallback = rank(await tryProvider("Wikipedia", () => wikipediaImages(q)));
+    if (fallback.length) return fallback[0];
   }
   return null;
 }

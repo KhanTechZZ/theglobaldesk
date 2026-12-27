@@ -1,4 +1,4 @@
-import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, slotKey, sameSlotSql } from "../../shared/news-schedule.mjs";
+import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, RETRY_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql } from "../../shared/news-schedule.mjs";
 
 const OWNER = "KhanTechZZ";
 const REPO = "theglobaldesk";
@@ -118,17 +118,15 @@ async function reserveAiSlot(env) {
     hour_key TEXT PRIMARY KEY, claim_id TEXT NOT NULL, claimed_at TEXT NOT NULL
   )`).run();
   await env.DB.prepare("DELETE FROM automated_news_ai_slots WHERE claimed_at < datetime('now', '-30 days')").run();
-  const hourKey = slotKey();
+  const hourKey = attemptKey();
   const claimId = crypto.randomUUID();
-  // Permit one delayed retry in each two-hour slot.
+  // Claim at most one attempt per half hour, including overdue stories.
   await env.DB.prepare(`INSERT OR IGNORE INTO automated_news_ai_slots (hour_key,claim_id,claimed_at)
-    SELECT CASE WHEN EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE hour_key = ?)
-      THEN ? || ':retry' ELSE ? END, ?, ?
+    SELECT ?, ?, ?
     WHERE (SELECT COUNT(*) FROM automated_news_ai_slots WHERE date(claimed_at, '+6 hours') = date('now', '+6 hours')) < ?
-      AND NOT EXISTS (SELECT 1 FROM automated_news_sources WHERE ${sameSlotSql("published_at")})
-      AND (NOT EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE hour_key = ?)
-        OR EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE hour_key = ? AND julianday(claimed_at) <= julianday('now', '-20 minutes')))`)
-    .bind(hourKey, hourKey, hourKey, claimId, new Date().toISOString(), DAILY_AI_ATTEMPT_LIMIT, hourKey, hourKey).run();
+      AND ${todayCountSql} < (${dueCountSql}) AND NOT ${recentPublishSql}
+      AND NOT EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE julianday(claimed_at) > julianday('now', '-${RETRY_MINUTES} minutes'))`)
+    .bind(hourKey, claimId, new Date().toISOString(), DAILY_AI_ATTEMPT_LIMIT).run();
   const claim = await env.DB.prepare("SELECT claim_id FROM automated_news_ai_slots WHERE claim_id = ? LIMIT 1").bind(claimId).first();
   return { canAttempt: claim?.claim_id === claimId };
 }
@@ -138,10 +136,11 @@ async function getPublishedToday(env) {
   const dateParts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(part => [part.type, part.value]));
   const today = [dateParts.year, dateParts.month, dateParts.day].join("-");
   const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
-  const slot = await env.DB.prepare(`SELECT COUNT(*) AS count FROM automated_news_sources WHERE ${sameSlotSql("published_at")}`).first();
+  const progress = await env.DB.prepare(`SELECT (${dueCountSql}) AS due, ${recentPublishSql} AS recent`).first();
   const dailyCount = Number(count?.count || 0);
-  const slotCount = Number(slot?.count || 0);
-  return { dailyCount, slotCount, hourlyCount: slotCount, limit: DAILY_STORY_LIMIT, canPublish: dailyCount < DAILY_STORY_LIMIT && slotCount < 1 };
+  const dueCount = Number(progress?.due || 0);
+  const recentCount = Number(progress?.recent || 0);
+  return { dailyCount, dueCount, hourlyCount: recentCount, limit: DAILY_STORY_LIMIT, canPublish: dailyCount < dueCount && !recentCount };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -177,7 +176,7 @@ export async function onRequestPost({ request, env }) {
     if (input?.action === "reserve-ai") return json(await reserveAiSlot(env));
 
     const quota = await getPublishedToday(env);
-    if (!quota.canPublish) return json({ error: quota.dailyCount >= quota.limit ? "Daily automated news limit reached" : "An automated story was already published this Dhaka hour", limitReached: quota.dailyCount >= quota.limit, hourlyLimitReached: quota.hourlyCount >= 1 }, 429);
+    if (!quota.canPublish) return json({ error: quota.dailyCount >= quota.limit ? "Daily automated news limit reached" : "No story is due yet or a story was published recently", limitReached: quota.dailyCount >= quota.limit }, 429);
 
     const title = safeText(input.title, 180);
     const seoTitle = safeText(input.seoTitle, 80);
@@ -231,9 +230,8 @@ export async function onRequestPost({ request, env }) {
     const reservation = await env.DB.prepare(`INSERT OR IGNORE INTO automated_news_sources
       (path,title,source_name,source_url,image_source_url,image_license,published_at)
       SELECT ?,?,?,?,?,?,? WHERE
-        (SELECT COUNT(*) FROM automated_news_sources WHERE date(published_at, '+6 hours') = date('now', '+6 hours')) < ?
-        AND NOT EXISTS (SELECT 1 FROM automated_news_sources WHERE ${sameSlotSql("published_at")})`)
-      .bind(path, title, sourceName, sourceUrl, imageSourceUrl, imageLicense, publishedAt, DAILY_STORY_LIMIT).run();
+        ${todayCountSql} < (${dueCountSql}) AND NOT ${recentPublishSql}`)
+      .bind(path, title, sourceName, sourceUrl, imageSourceUrl, imageLicense, publishedAt).run();
     if (!reservation.meta?.changes) return json({ error: "This publishing slot is already filled" }, 429);
     const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedPath}`, {
       method: "PUT", headers: { ...githubHeaders(env), "Content-Type": "application/json" },

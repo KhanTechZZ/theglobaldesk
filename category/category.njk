@@ -13,7 +13,7 @@ eleventyExcludeFromCollections: true
 {% if categoryPage.slug == "world" %}
   {% set categoryPosts = collections.publishedNews | worldCoverage %}
 {% else %}
-  {% set categoryPosts = collections.publishedNews | byCategory(categoryPage.category) %}
+  {% set categoryPosts = collections.publishedNews | byExploreTopic(categoryPage) %}
 {% endif %}
 {% set categoryDescription = "Latest news, reports and developments from " + categoryTitle + "." %}
 {% if categoryPage.slug == "world" %}{% set categoryDescription = "Global news and major developments from every region except Asia." %}{% endif %}

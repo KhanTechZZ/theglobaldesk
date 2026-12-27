@@ -171,6 +171,12 @@ module.exports = function (eleventyConfig) {
       String(item.data.category || "").toLowerCase() === String(category || "").toLowerCase()
     )
   );
+  eleventyConfig.addNunjucksFilter("byExploreTopic", (items, topic) =>
+    (Array.isArray(items) ? items : []).filter(item =>
+      String(item.data.category || "").trim().toLowerCase() === String(topic.category || "").toLowerCase() ||
+      (Array.isArray(item.data.exploreTopics) && item.data.exploreTopics.includes(topic.slug))
+    )
+  );
   eleventyConfig.addNunjucksFilter("worldCoverage", (items) =>
     (Array.isArray(items) ? items : []).filter(isWorldCoverage)
   );
@@ -286,7 +292,9 @@ module.exports = function (eleventyConfig) {
     ]);
     return collectionApi.getFilteredByGlob("./news/*.md")
       .filter(item => item.data.published === true &&
-        exploreCategories.has(String(item.data.category || "").trim()) &&
+        (exploreCategories.has(String(item.data.category || "").trim()) ||
+          (Array.isArray(item.data.exploreTopics) && item.data.exploreTopics.length > 0 &&
+            !["editorial", "perspectives", "featured voices"].includes(String(item.data.category || "").trim().toLowerCase()))) &&
         item.data.source !== "DEMO CONTENT - NOT FOR PUBLICATION" &&
         !String(item.data.title || "").startsWith("[DEMO]") &&
         !["2026-10-26-223", "2026-10-26-test-news1"].includes(item.fileSlug))

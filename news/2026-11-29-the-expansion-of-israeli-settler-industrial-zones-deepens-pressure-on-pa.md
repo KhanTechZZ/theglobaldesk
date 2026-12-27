@@ -4,6 +4,7 @@ date: 2026-11-29
 publishedAt: "2026-11-29T17:58:09.017Z"
 dateModified: "2026-11-29T19:24:15.607Z"
 category: "Global Conflicts"
+exploreTopics: ["economy"]
 description: "The expansion of Israeli settler industrial zones is putting further pressure on Palestinian land, farming and businesses in the occupied West Bank. Residents and researchers say the projects restrict access to farmland, encourage settlement expansion and create economic and environmental risks for nearby Palestinian communities."
 image: "/images/news/20261129-7388a2f0.jpg"
 imageAlt: "Two Palestinian children stand overlooking a damaged site surrounded by olive groves in the occupied West Bank, where settler attacks have displaced Palestinian residents."

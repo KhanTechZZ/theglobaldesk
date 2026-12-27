@@ -4,6 +4,7 @@ date: 2026-12-24
 publishedAt: "2026-12-24T03:17:36.859Z"
 dateModified: "2026-12-24T03:17:36.859Z"
 category: "Africa"
+exploreTopics: ["economy"]
 description: "Trade and transport links remain between Sahel states and former ECOWAS partners."
 seoTitle: "West Africa economic ties persist despite Sahel split"
 seoDescription: "Despite the political split of the Sahel region, trade and transport links continue to bind these states to their former Economic Community of West African States partners."

@@ -4,6 +4,7 @@ date: 2026-11-30
 publishedAt: "2026-11-30T12:18:06.263Z"
 dateModified: "2026-11-30T16:34:26.954Z"
 category: "Asia"
+exploreTopics: ["politics"]
 description: "North Korean leader Kim Jong Un is set to visit China for talks with President Xi Jinping, with the trip coming ahead of Xi’s planned meeting with US President Donald Trump and amid growing attention over Pyongyang’s nuclear programme."
 seoTitle: "Kim Jong Un"
 image: "/images/news/20261130-96c7a800.jpg"

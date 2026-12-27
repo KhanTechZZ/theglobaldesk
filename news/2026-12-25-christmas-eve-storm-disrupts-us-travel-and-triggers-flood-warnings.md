@@ -4,6 +4,7 @@ date: 2026-12-25
 publishedAt: "2026-12-25T01:44:20.277Z"
 dateModified: "2026-12-25T01:44:20.277Z"
 category: "Americas"
+exploreTopics: ["earth"]
 description: "Storm disrupts travel and triggers flood warnings across the US and Canada."
 seoTitle: "Christmas Eve storm causes flight chaos and flood warnings in US"
 seoDescription: "A storm causing flight chaos and flood warnings across the US and Canada has disrupted Christmas Eve travel."

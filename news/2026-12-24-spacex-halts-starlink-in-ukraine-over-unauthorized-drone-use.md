@@ -4,6 +4,7 @@ date: 2026-12-24
 publishedAt: "2026-12-24T05:19:41.212Z"
 dateModified: "2026-12-24T05:19:41.212Z"
 category: "Global Conflicts"
+exploreTopics: ["innovation"]
 description: "SpaceX suspends Starlink service in Ukraine."
 seoTitle: "SpaceX halts Starlink in Ukraine over unauthorized drone use"
 seoDescription: "SpaceX has slowed Starlink in Ukraine over unauthorized drone use, the company says."

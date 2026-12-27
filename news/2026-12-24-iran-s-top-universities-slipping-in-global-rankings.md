@@ -4,6 +4,7 @@ date: 2026-12-24
 publishedAt: "2026-12-24T13:11:17.113Z"
 dateModified: "2026-12-24T13:11:17.113Z"
 category: "Middle East"
+exploreTopics: ["education"]
 description: "Iran's universities are falling behind in global rankings."
 seoTitle: "Why are Iran's top universities slipping in the rankings?"
 seoDescription: "Iran's top universities are falling behind in global rankings despite the regime's use of academic achievements for propaganda."

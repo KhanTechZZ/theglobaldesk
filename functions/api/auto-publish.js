@@ -58,6 +58,7 @@ const CATEGORIES = new Set([
   "United Nations", "Global Conflicts", "Environment", "Global Health", "Diplomacy",
   "Economy", "Politics", "Tech and AI", "Research", "Explainer"
 ]);
+const EXPLORE_TOPICS = new Set(["economy", "politics", "innovation", "earth", "research", "sports", "global-health", "education", "food"]);
 
 async function ensureNewsTable(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS automated_news_sources (
@@ -193,6 +194,8 @@ export async function onRequestPost({ request, env }) {
     const description = safeText(input.description, 360);
     const seoDescription = safeText(input.seoDescription, 180);
     const category = safeText(input.category, 40);
+    const exploreTopics = Array.isArray(input.exploreTopics)
+      ? [...new Set(input.exploreTopics.filter(topic => EXPLORE_TOPICS.has(topic)))].slice(0, 2) : [];
     const body = String(input.body || "").trim();
     const image = httpsUrl(input.image);
     const imageAlt = safeText(input.imageAlt || title, 180);
@@ -228,6 +231,7 @@ export async function onRequestPost({ request, env }) {
     const metadata = [
       `title: ${JSON.stringify(title)}`, `date: ${date}`, `publishedAt: ${JSON.stringify(publishedAt)}`,
       `dateModified: ${JSON.stringify(publishedAt)}`, `category: ${JSON.stringify(category)}`,
+      `exploreTopics: ${JSON.stringify(exploreTopics)}`,
       `description: ${JSON.stringify(description)}`, `seoTitle: ${JSON.stringify(seoTitle)}`,
       `seoDescription: ${JSON.stringify(seoDescription)}`, `image: ${JSON.stringify(image)}`,
       `imageAlt: ${JSON.stringify(imageAlt)}`, `imageCaption: ${JSON.stringify(imageCaption)}`,

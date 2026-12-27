@@ -316,7 +316,7 @@
     {% if collections.exploreNews.length > 0 %}
     <div class="gd-explore-hub__grid">
       {% for topic in exploreTopics %}
-        {% set topicStories = collections.exploreNews | byCategory(topic.category) %}
+        {% set topicStories = collections.exploreNews | byExploreTopic(topic) %}
         {% if topicStories.length > 0 %}
         {% set layout = loop.index0 % 3 %}
         {% set visibleStories = topicStories | take(4) %}

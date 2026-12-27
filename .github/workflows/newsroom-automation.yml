@@ -8,6 +8,8 @@ on:
     paths:
       - '.github/workflows/newsroom-automation.yml'
       - 'scripts/newsroom-pipeline.mjs'
+      - 'scripts/run-newsroom.mjs'
+      - 'shared/news-editorial.mjs'
       - 'shared/news-image-library.mjs'
   workflow_dispatch:
 
@@ -21,19 +23,25 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Test newsroom scheduling and image matching
-        run: node --test tests/news-images.test.mjs tests/news-schedule.test.mjs tests/news-publishing.test.mjs
+        run: node --test tests/news-images.test.mjs tests/news-schedule.test.mjs tests/news-publishing.test.mjs tests/news-editorial.test.mjs
       - name: Wait for the newsroom site update
         if: github.event_name == 'push'
         run: |
-          for attempt in $(seq 1 18); do
-            if curl --fail --silent --head "https://thegdesk.com/images/newsroom/library/la-paz.jpg?rev=$GITHUB_SHA" > /dev/null; then
+          for attempt in $(seq 1 30); do
+            deployed=$(curl --fail --silent "https://thegdesk.com/newsroom-version.txt?rev=$GITHUB_SHA" || true)
+            if [ -n "$deployed" ] && ! git cat-file -e "$deployed^{commit}" 2>/dev/null; then
+              git fetch origin main --quiet
+            fi
+            if [ -n "$deployed" ] && git cat-file -e "$deployed^{commit}" 2>/dev/null && git merge-base --is-ancestor "$GITHUB_SHA" "$deployed"; then
               exit 0
             fi
             sleep 10

@@ -1,5 +1,6 @@
 import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, ATTEMPT_COOLDOWN_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql } from "../../shared/news-schedule.mjs";
 import { imageLibrary } from "../../shared/news-image-library.mjs";
+import { validSource } from "../../shared/news-editorial.mjs";
 
 const OWNER = "KhanTechZZ";
 const REPO = "theglobaldesk";
@@ -147,11 +148,16 @@ async function getPublishedToday(env) {
   const dateParts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(part => [part.type, part.value]));
   const today = [dateParts.year, dateParts.month, dateParts.day].join("-");
   const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
+  const last = await env.DB.prepare("SELECT MAX(published_at) AS published_at FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
   const progress = await env.DB.prepare(`SELECT (${dueCountSql}) AS due, ${recentPublishSql} AS recent`).first();
   const dailyCount = Number(count?.count || 0);
   const dueCount = Number(progress?.due || 0);
   const recentCount = Number(progress?.recent || 0);
-  return { dailyCount, dueCount, hourlyCount: recentCount, limit: DAILY_STORY_LIMIT, canPublish: dailyCount < dueCount && !recentCount };
+  const nextDue = dailyCount < DAILY_STORY_LIMIT ? Date.parse(today + "T00:00:00+06:00") + dailyCount * 2 * 60 * 60 * 1000 : null;
+  const overdueMinutes = nextDue === null ? 0 : Math.max(0, Math.floor((Date.now() - nextDue) / 60000));
+  return { dailyCount, dueCount, hourlyCount: recentCount, limit: DAILY_STORY_LIMIT,
+    lastPublishedAt: last?.published_at || null, nextDueAt: nextDue === null ? null : new Date(nextDue).toISOString(),
+    overdueMinutes, canPublish: dailyCount < dueCount && !recentCount };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -202,13 +208,14 @@ export async function onRequestPost({ request, env }) {
     const imageCaption = safeText(input.imageCaption, 500);
     const sourceName = safeText(input.sourceName, 100);
     const sourceUrl = httpsUrl(input.sourceUrl);
+    const sourcePublishedAt = safeText(input.sourcePublishedAt, 40);
     const imageSourceUrl = httpsUrl(input.imageSourceUrl);
     const imageLicense = safeText(input.imageLicense, 80);
     const licenseMatch = imageLicense.match(/^CC (BY(?:-SA)?) ([1-4]\.\d)$/i);
     const imageLicenseUrl = licenseMatch ? "https://creativecommons.org/licenses/" + licenseMatch[1].toLowerCase() + "/" + licenseMatch[2] + "/"
       : imageLicense === "CC0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "";
     const wordCount = body.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
-    if (!title || !seoTitle || !description || !seoDescription || !CATEGORIES.has(category) || !image ||
+    if (!validSource(sourceName, sourceUrl, sourcePublishedAt) || !title || !seoTitle || !description || !seoDescription || !CATEGORIES.has(category) || !image ||
         !imageAlt || !imageCaption || !sourceName || !sourceUrl || !imageSourceUrl || !imageLicense ||
         wordCount < 15 || wordCount > 500 || body.length > 30000) {
       return json({ error: "The generated story is missing required editorial fields" }, 400);
@@ -232,6 +239,7 @@ export async function onRequestPost({ request, env }) {
       `title: ${JSON.stringify(title)}`, `date: ${date}`, `publishedAt: ${JSON.stringify(publishedAt)}`,
       `dateModified: ${JSON.stringify(publishedAt)}`, `category: ${JSON.stringify(category)}`,
       `exploreTopics: ${JSON.stringify(exploreTopics)}`,
+      `sourceName: ${JSON.stringify(sourceName)}`, `sourceUrl: ${JSON.stringify(sourceUrl)}`, `sourcePublishedAt: ${JSON.stringify(sourcePublishedAt)}`,
       `description: ${JSON.stringify(description)}`, `seoTitle: ${JSON.stringify(seoTitle)}`,
       `seoDescription: ${JSON.stringify(seoDescription)}`, `image: ${JSON.stringify(image)}`,
       `imageAlt: ${JSON.stringify(imageAlt)}`, `imageCaption: ${JSON.stringify(imageCaption)}`,

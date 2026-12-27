@@ -1,4 +1,5 @@
 import { findCachedImage, findLicensedImage } from "./news-image-search.mjs";
+import { validSource, hasOnlySourcedNumbers, relatedHeadline } from "../shared/news-editorial.mjs";
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -85,6 +86,14 @@ function stripFence(value) {
   return String(value || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
 }
 
+async function imageAvailable(image) {
+  if (image.fileUrl.startsWith("/images/")) return true;
+  try {
+    const response = await fetch(image.fileUrl, { method: "HEAD", signal: AbortSignal.timeout(10000) });
+    return response.ok && /^image\/(?:jpeg|png|webp)/i.test(response.headers.get("content-type") || "");
+  } catch { return false; }
+}
+
 async function writeStory(item, accountId, token, ai) {
   const request = {
     messages: [
@@ -118,6 +127,12 @@ async function writeStory(item, accountId, token, ai) {
   article.category = categoryFor(item.title, item.summary, article.category);
   article.body = String(article.body || "").trim();
   const count = article.body.split(/\s+/).filter(Boolean).length;
+  if (!relatedHeadline(article.title, item.title)) {
+    throw new Error("The generated headline does not match the source headline closely enough");
+  }
+  if (!hasOnlySourcedNumbers([article.title, article.description, article.seoTitle, article.seoDescription, article.body].join(" "), item.title + " " + item.summary)) {
+    throw new Error("The generated story contains a numeric figure absent from its source");
+  }
   if (!article.title || !article.seoTitle || !article.description || !article.seoDescription || count < 15 || count > 500) throw new Error(`Workers AI returned an incomplete story (words=${count}; title=${!!article.title}; seoTitle=${!!article.seoTitle}; description=${!!article.description}; seoDescription=${!!article.seoDescription})`);
   return article;
 }
@@ -134,6 +149,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
   console.log(`Fresh RSS candidates before deduplication: ${candidates.length}`);
   const unique = [];
   for (const item of candidates) {
+    if (!validSource(item.source, item.url, item.publishedAt)) continue;
     if (unique.some(existing => similarity(existing.title, item.title) >= 0.62)) continue;
     if (item.summary.split(/\s+/).filter(Boolean).length < 1) continue;
     unique.push(item);
@@ -191,7 +207,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
   }
   for (const item of selected ? [] : pending.slice(0, maxImageCandidates)) {
     const image = await findLicensedImage(item.title);
-    if (!image) {
+    if (!image || !await imageAvailable(image)) {
       console.log(`No matching licensed landscape image for: ${item.title}; keeping it queued.`);
       const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
         method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
@@ -214,7 +230,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     if (!attemptResponse.ok) throw new Error(`Could not record the story attempt (${attemptResponse.status})`);
     const article = await writeStory(item, accountId, cloudflareToken, ai);
       const imageCaption = `Illustrative image: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
-    const payload = { ...article, image: new URL(image.fileUrl, "https://thegdesk.com").href, imageAlt: image.title || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, imageSourceUrl: image.pageUrl, imageLicense: image.license };
+    const payload = { ...article, image: new URL(image.fileUrl, "https://thegdesk.com").href, imageAlt: image.title || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, sourcePublishedAt: new Date(item.publishedAt).toISOString(), imageSourceUrl: image.pageUrl, imageLicense: image.license };
     const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
       body: JSON.stringify(payload), signal: AbortSignal.timeout(30000)

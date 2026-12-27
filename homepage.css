@@ -9620,3 +9620,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   #gd-home-explore .gd-explore-brief h4,
   #gd-home-explore .gd-explore-layout--feature .gd-explore-brief:first-child h4 { font-size:1rem; }
 }
+
+/* Keep editorial thumbnails and source notes consistent. */
+#gd-home-explore .gd-explore-brief__image img { object-fit:cover; object-position:center; }
+.gd-article-source {
+  margin:1.25rem 0 0;
+  padding-top:.8rem;
+  border-top:1px solid #dce3e9;
+  color:#53697c;
+  font:500 .85rem/1.5 var(--gd-font);
+}
+.gd-article-source a { color:#173858; text-decoration:underline; text-underline-offset:3px; }

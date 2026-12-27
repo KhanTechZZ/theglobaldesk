@@ -22,6 +22,7 @@ const isWorldCoverage = (item) => {
 };
 
 module.exports = function (eleventyConfig) {
+  eleventyConfig.addGlobalData("newsroomBuildRevision", process.env.CF_PAGES_COMMIT_SHA || "local");
 
   // Never publish private backups
   eleventyConfig.ignores.add("_backup_latest/**");

@@ -20,6 +20,10 @@ test('a short sourced brief publishes once and respects the next check', async (
     async batch(statements) { return Promise.all(statements.map(s => s.run())); }
   };
   const env = { DB: db, AUTO_PUBLISH_TOKEN: 'test', GITHUB_TOKEN: 'test' };
+  const body = [
+    "Airport operations in Beirut resumed after access roads reopened, according to the report. Travellers had been unable to reach the terminal by the usual road during the closure. The reopening allowed vehicles to return to the airport entrance. Airport staff said passengers should check with their airlines before travelling, as schedules could still change.",
+    "The access roads had been closed while the disruption continued. Drivers were directed away from the terminal approach during the closure. With the roads open again, passengers could use the normal route to reach the airport. The report did not provide a timetable for the return of every flight or say when all services would be back to normal."
+  ].join('\n\n');
   const originalFetch = globalThis.fetch;
   let commits = 0;
   globalThis.fetch = async (url, options = {}) => {
@@ -32,9 +36,10 @@ test('a short sourced brief publishes once and respects the next check', async (
       if (options.method === 'PUT') { commits++; return new Response('{}', { status: 201 }); }
       return new Response('{}', { status: 404 });
     }
+    if (address === 'https://www.bbc.com/news/example') return new Response('<article><p>' + body.split('\n\n').join('</p><p>') + '</p><p>' + body.replaceAll('\n', ' ') + '</p></article>', { headers: { 'Content-Type': 'text/html' } });
     return new Response(`<rss><channel><item><title>Beirut airport operations resume</title><link>https://www.bbc.com/news/example</link><description>Airport operations resumed after access roads reopened.</description><pubDate>${new Date().toUTCString()}</pubDate></item></channel></rss>`);
   };
-  const ai = { async run() { return { response: JSON.stringify({ title: 'Beirut airport operations resume', seoTitle: 'Beirut airport operations resume', description: 'Airport operations resumed after access roads reopened.', seoDescription: 'Airport operations resumed after access roads reopened.', category: 'Middle East', body: 'Airport operations in Beirut resumed after access roads reopened, according to the report. The airport had faced disruptions while those roads were closed.' }) }; } };
+  const ai = { async run() { return { response: JSON.stringify({ title: 'Beirut airport operations resume after access roads reopen', seoTitle: 'Beirut airport operations resume after access roads reopen', description: 'Beirut airport operations resumed after access roads reopened, allowing passengers to return to the terminal by the usual route.', seoDescription: 'Beirut airport operations resumed after access roads reopened, allowing travellers to reach the terminal again while airlines reviewed their schedules.', category: 'Middle East', body }) }; } };
   try {
     assert.equal((await runNews({ ai, publishToken: 'test' })).status, 'published');
     assert.equal((await runNews({ ai, publishToken: 'test' })).status, 'slot-limit');

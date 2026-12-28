@@ -23,8 +23,8 @@ try {
   if (!response.ok) throw new Error("Publishing status could not be checked (" + response.status + ")");
   const quota = await response.json();
   await summary(`Published today in Dhaka: ${quota.dailyCount}/${quota.limit}. Due so far: ${quota.dueCount}. Last publication: ${quota.lastPublishedAt || "none"}.`);
-  if (result.status === "waiting-for-image") {
-    console.error("::error::No matching licensed photo was available. The story remains queued.");
+  if (result.status === "waiting-for-image" || result.status === "waiting-for-quality") {
+    console.error("::error::No story met the source, length and unused photo requirements. Candidates remain queued.");
     process.exitCode = 1;
   } else if (quota.overdueMinutes >= 60) {
     console.error("::error::A publishing slot is at least 60 minutes overdue.");

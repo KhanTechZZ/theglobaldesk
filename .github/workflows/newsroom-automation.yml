@@ -8,6 +8,8 @@ on:
     paths:
       - '.github/workflows/newsroom-automation.yml'
       - 'scripts/newsroom-pipeline.mjs'
+      - 'scripts/news-source-text.mjs'
+      - 'scripts/news-image-search.mjs'
       - 'scripts/run-newsroom.mjs'
       - 'shared/news-editorial.mjs'
       - 'shared/news-image-library.mjs'
@@ -32,7 +34,7 @@ jobs:
         with:
           node-version: 22
       - name: Test newsroom scheduling and image matching
-        run: node --test tests/news-images.test.mjs tests/news-schedule.test.mjs tests/news-publishing.test.mjs tests/news-editorial.test.mjs
+        run: node --test tests/news-images.test.mjs tests/news-schedule.test.mjs tests/news-publishing.test.mjs tests/news-editorial.test.mjs tests/news-source-text.test.mjs
       - name: Wait for the newsroom site update
         if: github.event_name == 'push'
         run: |

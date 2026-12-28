@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { scoreImage, findCachedImage } from "../scripts/news-image-search.mjs";
+import { imageKey } from "../shared/news-image-library.mjs";
 
 test("prefers a relevant landscape photograph", () => {
   const title = "European Central Bank interest rates";
@@ -29,4 +30,12 @@ test("uses an attributed local photo only for its matching subject", () => {
   assert.equal(findCachedImage("Chaos lingers at Beirut airport")?.subject, "Beirut airport");
   assert.equal(findCachedImage("Beirut officials meet over elections"), null);
   assert.equal(findCachedImage("West Africa election results"), null);
+});
+
+test("does not reuse a recently published photo", () => {
+  const first = findCachedImage("Chaos lingers at Beirut airport");
+  const next = findCachedImage("Chaos lingers at Beirut airport", new Set([imageKey(first.pageUrl)]));
+  assert.ok(next);
+  assert.notEqual(imageKey(first.pageUrl), imageKey(next.pageUrl));
+  assert.equal(findCachedImage("NBA expansion in Las Vegas")?.title, "T-Mobile Arena in Las Vegas");
 });

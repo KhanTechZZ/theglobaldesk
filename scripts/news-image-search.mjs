@@ -1,4 +1,4 @@
-import { imageLibrary } from "../shared/news-image-library.mjs";
+import { imageLibrary, imageKey } from "../shared/news-image-library.mjs";
 
 const STOP = new Set("about after again against among and are around as at be become becomes been before being between both by can could did do does first for from had has have how in into is it its may might more new news of on or over said says should some than that their them then there these they this through to under was were what when where which while who why will with would your world latest report reports after amid says said".split(" "));
 const words = text => [...new Set((String(text || "").toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(w => !STOP.has(w)))];
@@ -27,6 +27,9 @@ export function scoreImage(title, image) {
   const direct = target.filter(w => titleWords.has(short(w)));
   const related = target.filter(w => titleWords.has(short(w)) || tagWords.has(short(w)));
   if (!target.length || related.length < 3 || direct.length < 2) return -1;
+  const names = (String(title).match(/\b[A-Z][a-z]{2,}\b|\b[A-Z]{3,}\b/g) || [])
+    .map(w => w.toLowerCase()).filter(w => !STOP.has(w) && !GENERIC_ACTIONS.has(w) && !["chaos", "supporters", "protesters"].includes(w));
+  if (names.length && !names.some(w => titleWords.has(short(w)) || tagWords.has(short(w)))) return -1;
   const subjects = subjectTerms(title, target);
   const institutionalPhoto = direct.length >= 3 && /\b(headquarters|campus|entrance)\b/i.test(image.title || "");
   if (subjects.length && !institutionalPhoto && !subjects.some(w => titleWords.has(short(w)) || tagWords.has(short(w)))) return -1;
@@ -110,11 +113,16 @@ async function wikipediaImages(query) {
       license, artist, provider: "Wikimedia Commons" }];
   });
 }
-export function findCachedImage(title) {
+export function findCachedImage(title, excluded = new Set()) {
   const target = new Set(words(title).map(short));
-  return imageLibrary.find(image => [image.subject, ...(image.aliases || [])].some(subject =>
+  return imageLibrary.find(image => !excluded.has(imageKey(image.pageUrl)) && [image.subject, ...(image.aliases || [])].some(subject =>
     words(subject).every(word => target.has(short(word)))) &&
     (!image.topics || image.topics.some(word => target.has(short(word)))) ) || null;
+}
+
+export function sharesNamedSubject(left, right) {
+  const a = new Set(words(left).map(short)), b = new Set(words(right).map(short));
+  return imageLibrary.some(image => words(image.subject).every(word => a.has(short(word)) && b.has(short(word))));
 }
 
 const unavailable = new Set();
@@ -128,12 +136,12 @@ async function tryProvider(name, operation) {
   }
 }
 
-export async function findLicensedImage(title) {
-  const cached = findCachedImage(title);
+export async function findLicensedImage(title, excluded = new Set()) {
+  const cached = findCachedImage(title, excluded);
   if (cached) return cached;
   const queries = searches(title);
   if (!queries.length) return null;
-  const rank = candidates => candidates.filter(i => i.fileUrl && i.pageUrl && i.artist)
+  const rank = candidates => candidates.filter(i => i.fileUrl && i.pageUrl && i.artist && !excluded.has(imageKey(i.pageUrl)))
     .map(i => ({ ...i, score: scoreImage(title, i) })).filter(i => i.score >= 0)
     .sort((a, b) => b.score - a.score);
   const collected = [];

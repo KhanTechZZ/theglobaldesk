@@ -1,10 +1,17 @@
-import { findCachedImage, findLicensedImage } from "./news-image-search.mjs";
-import { validSource, hasOnlySourcedNumbers, relatedHeadline } from "../shared/news-editorial.mjs";
+import { findCachedImage, findLicensedImage, sharesNamedSubject } from "./news-image-search.mjs";
+import { validSource, hasOnlySourcedNumbers, relatedHeadline, editorialIssue } from "../shared/news-editorial.mjs";
+import { imageKey } from "../shared/news-image-library.mjs";
+import { fetchSourceText } from "./news-source-text.mjs";
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const MAX_AGE_MS = 48 * 60 * 60 * 1000;
 const FEEDS = [
   { name: "BBC News", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+  { name: "BBC News", url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
+  { name: "BBC News", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
+  { name: "BBC News", url: "https://feeds.bbci.co.uk/news/health/rss.xml" },
+  { name: "BBC News", url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml" },
+  { name: "BBC News", url: "https://feeds.bbci.co.uk/sport/rss.xml" },
   { name: "Deutsche Welle", url: "https://rss.dw.com/xml/rss-en-world" },
   { name: "Al Jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml" }
 ];
@@ -94,14 +101,15 @@ async function imageAvailable(image) {
   } catch { return false; }
 }
 
-async function writeStory(item, accountId, token, ai) {
+async function writeStory(item, sourceText, accountId, token, ai, feedback = "") {
   const request = {
     messages: [
-      { role: "system", content: "You are The Global Desk newsroom editor. Write a clear, factual, original English news brief. Use only information explicitly present in the supplied RSS item. Do not invent names, numbers, quotations, causes, background facts, or outcomes. If source detail is thin, write a shorter brief instead of filling gaps. Do not reproduce distinctive source wording. Do not include source links or a Sources section in the public story. When a claim is explicitly attributed in the source, preserve the attribution in prose using the publisher name. Headlines should be search-friendly and compelling without clickbait. Use The Global Desk's calm, professional newsroom voice. Return only valid JSON." },
+      { role: "system", content: "You are The Global Desk newsroom editor. Write a clear, factual, original English report using only the supplied public article facts. Do not invent names, numbers, quotations, causes, background facts, or outcomes. Do not reproduce distinctive source wording. Do not include publisher names, source links or a Sources section. Preserve attribution to officials and organizations and qualify unverified claims. Headlines should be descriptive without clickbait. Use a calm, professional newsroom voice. Return only valid JSON." },
       { role: "system", content: "Also include an exploreTopics array in the JSON. Use at most two of these labels only when the topic is central to the supplied story: economy, politics, innovation, earth, research, sports, global-health, education, food. Otherwise return an empty array. Do not infer unsupported topics." },
-      { role: "user", content: `Return JSON with title, seoTitle, description, seoDescription, body, category. Keep title accurate and under 100 characters; seoTitle under 80; description 10–20 words; seoDescription 130–170 characters. Write 2–4 reader-friendly paragraphs. Aim for 80–150 words when the supplied facts support it; a concise 30–70 word brief is acceptable when the source provides fewer details. Never pad a short item with generic context or repeat the same fact. Category must be one of World, Asia, Europe, Middle East, Africa, Americas, Asia-Pacific, United Nations, Global Conflicts, Environment, Global Health, Diplomacy, Economy, Politics, Tech and AI, Research, Explainer. Do not add a byline or Sources heading.\n\nPublisher: ${item.source}\nHeadline: ${item.title}\nPublished: ${new Date(item.publishedAt).toISOString()}\nRSS summary: ${item.summary.slice(0, 12000)}` }
+      { role: "system", content: "Write a substantive 110–300 word report in 3–5 paragraphs using only facts in the supplied source text. Aim for 150–220 words. Use a descriptive 40–110 character headline, 45–80 character SEO title, 90–180 character description and 130–170 character SEO description. Do not pad or repeat facts. Return JSON. Do not include a source link or a Sources section." },
+      { role: "user", content: `Return JSON with title, seoTitle, description, seoDescription, body, category and exploreTopics. Write a clear, descriptive headline and a useful search description. Write 3–5 original paragraphs, 150–220 words where the supplied facts support it. Never invent context or repeat facts. Category must be one of World, Asia, Europe, Middle East, Africa, Americas, Asia-Pacific, United Nations, Global Conflicts, Environment, Global Health, Diplomacy, Economy, Politics, Tech and AI, Research, Explainer. Do not add a byline or Sources heading.\n\nPublisher: ${item.source}\nHeadline: ${item.title}\nPublished: ${new Date(item.publishedAt).toISOString()}\nRSS summary: ${item.summary}\nPublic article facts: ${sourceText}${feedback ? "\\nPrevious attempt issue: " + feedback : ""}` }
     ],
-    max_tokens: 1800,
+    max_tokens: 2600,
     chat_template_kwargs: { enable_thinking: false },
     temperature: 0.2
   };
@@ -126,18 +134,18 @@ async function writeStory(item, accountId, token, ai) {
   const article = JSON.parse(stripFence(responseText));
   article.category = categoryFor(item.title, item.summary, article.category);
   article.body = String(article.body || "").trim();
-  const count = article.body.split(/\s+/).filter(Boolean).length;
   if (!relatedHeadline(article.title, item.title)) {
     throw new Error("The generated headline does not match the source headline closely enough");
   }
-  if (!hasOnlySourcedNumbers([article.title, article.description, article.seoTitle, article.seoDescription, article.body].join(" "), item.title + " " + item.summary)) {
+  if (!hasOnlySourcedNumbers([article.title, article.description, article.seoTitle, article.seoDescription, article.body].join(" "), item.title + " " + item.summary + " " + sourceText)) {
     throw new Error("The generated story contains a numeric figure absent from its source");
   }
-  if (!article.title || !article.seoTitle || !article.description || !article.seoDescription || count < 15 || count > 500) throw new Error(`Workers AI returned an incomplete story (words=${count}; title=${!!article.title}; seoTitle=${!!article.seoTitle}; description=${!!article.description}; seoDescription=${!!article.seoDescription})`);
+  const issue = editorialIssue(article);
+  if (issue) throw new Error(issue);
   return article;
 }
 
-export async function runNews({ accountId, cloudflareToken, publishToken, ai, maxImageCandidates = 8 }) {
+export async function runNews({ accountId, cloudflareToken, publishToken, ai, maxImageCandidates = 16 }) {
   if ((!ai && (!accountId || !cloudflareToken)) || !publishToken) throw new Error("Newsroom publishing settings are incomplete.");
 
   // Most scheduler checks fall between publishing slots. Avoid fetching feeds
@@ -201,37 +209,48 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
   const aiSlot = await aiSlotResponse.json();
   if (!aiSlot.canAttempt) { console.log("The next attempt is not available yet."); return { status: "retry-deferred" }; }
 
-  // A missing photo cannot remove a story from the persistent queue.
-  let selected;
-  for (const item of pending) {
-    const image = findCachedImage(item.title);
-    if (image) { selected = { item, image }; break; }
-  }
-  for (const item of selected ? [] : pending.slice(0, maxImageCandidates)) {
-    const image = await findLicensedImage(item.title);
-    if (!image || !await imageAvailable(image)) {
-      console.log(`No matching licensed landscape image for: ${item.title}; keeping it queued.`);
-      const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
-        method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "attempt", sourceUrl: item.url }), signal: AbortSignal.timeout(10000)
-      });
-      if (!attemptResponse.ok) throw new Error(`Could not record the image check (${attemptResponse.status})`);
-      continue;
-    }
-    selected = { item, image };
-    break;
-  }
-  if (!selected) { console.log("No matching image in this batch; items remain queued."); return { status: "waiting-for-image" }; }
-
-  try {
-    const { item, image } = selected;
+  const recent = Array.isArray(queue.recent) ? queue.recent : [];
+  const usedImages = new Set(recent.map(row => imageKey(row.image_source_url)).filter(Boolean));
+  const recentTitles = recent.filter(row => Date.now() - Date.parse(row.published_at) < 48 * 3600000).map(row => row.title);
+  const candidatesToTry = pending
+    .filter(item => !recentTitles.some(title => {
+      const overlap = similarity(title, item.title);
+      return overlap >= 0.72 || (overlap >= 0.4 && sharesNamedSubject(title, item.title));
+    }))
+    .sort((a, b) => {
+      const aCached = !!findCachedImage(a.title, usedImages), bCached = !!findCachedImage(b.title, usedImages);
+      return Number(bCached) - Number(aCached) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+    })
+    .slice(0, maxImageCandidates);
+  let generated = 0, onlineSearches = 0;
+  for (const item of candidatesToTry) {
     const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({ action: "attempt", sourceUrl: item.url }), signal: AbortSignal.timeout(10000)
     });
     if (!attemptResponse.ok) throw new Error(`Could not record the story attempt (${attemptResponse.status})`);
-    const article = await writeStory(item, accountId, cloudflareToken, ai);
-      const imageCaption = `Illustrative image: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
+    const sourceText = await fetchSourceText(item);
+    if (!sourceText) { console.log("Not enough publicly available source detail:", item.title); continue; }
+    let image = findCachedImage(item.title, usedImages);
+    if (!image && onlineSearches < 3) {
+      onlineSearches++;
+      image = await findLicensedImage(item.title, usedImages);
+    }
+    if (!image || !await imageAvailable(image)) {
+      console.log("No unused matching licensed photo:", item.title);
+      continue;
+    }
+    let article, feedback = "";
+    for (let attempt = 0; attempt < 2 && generated < 4; attempt++) {
+      generated++;
+      try { article = await writeStory(item, sourceText, accountId, cloudflareToken, ai, feedback); break; }
+      catch (error) { feedback = error.message; console.warn("Editorial draft rejected:", feedback); }
+    }
+    if (!article) {
+      if (generated >= 4) break;
+      continue;
+    }
+    const imageCaption = `Illustrative image: ${image.title.slice(0, 90)}; ${image.artist}; ${image.provider}, ${image.license}.`;
     const payload = { ...article, image: new URL(image.fileUrl, "https://thegdesk.com").href, imageAlt: image.title || article.title, imageCaption, sourceName: item.source, sourceUrl: item.url, sourcePublishedAt: new Date(item.publishedAt).toISOString(), imageSourceUrl: image.pageUrl, imageLicense: image.license };
     const publishResponse = await fetch("https://thegdesk.com/api/auto-publish", {
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
@@ -239,10 +258,11 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     });
     if (!publishResponse.ok) {
       const detail = await publishResponse.json().catch(() => ({}));
+      if (publishResponse.status === 409) { console.log("Photo already used; trying another story."); continue; }
       throw new Error(`The Global Desk publish endpoint returned ${publishResponse.status}: ${detail.error || "no detail"}`);
     }
     const result = await publishResponse.json();
     if (result.ok && !result.duplicate) { console.log(`Published one story to ${result.path}`); return { status: "published" }; }
-  } catch (error) { throw new Error("Story publication failed: " + error.message); }
-  return { status: "duplicate-or-skipped" };
+  }
+  return { status: "waiting-for-quality" };
 }

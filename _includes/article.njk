@@ -599,9 +599,6 @@
       <div class="gd-article-body">
         {{ content | renderArticleBody | safe }}
       </div>
-      {% if sourceUrl and sourceName %}
-      <p class="gd-article-source">Source <a href="{{ sourceUrl }}" rel="external">{{ sourceName }}</a>{% if sourcePublishedAt %} · <time datetime="{{ sourcePublishedAt }}">{{ sourcePublishedAt | relativeDate }}</time>{% endif %}</p>
-      {% endif %}
     </article>
 
     {% set relatedItems = collections.publishedNews | relatedNews(page.url, category, 3) %}

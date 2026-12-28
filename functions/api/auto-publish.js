@@ -1,6 +1,6 @@
 import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, ATTEMPT_COOLDOWN_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql } from "../../shared/news-schedule.mjs";
-import { imageLibrary } from "../../shared/news-image-library.mjs";
-import { validSource } from "../../shared/news-editorial.mjs";
+import { imageLibrary, imageKey } from "../../shared/news-image-library.mjs";
+import { validSource, editorialIssue } from "../../shared/news-editorial.mjs";
 
 const OWNER = "KhanTechZZ";
 const REPO = "theglobaldesk";
@@ -167,7 +167,11 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ error: "Publishing service is not configured" }, 503);
   try {
     const url = new URL(request.url);
-    if (url.searchParams.get("queue") === "1") return json({ items: await getQueuedNews(env) });
+    if (url.searchParams.get("queue") === "1") {
+      const items = await getQueuedNews(env);
+      const recent = await env.DB.prepare("SELECT title, image_source_url, published_at FROM automated_news_sources WHERE julianday(published_at) > julianday('now', '-7 days')").all();
+      return json({ items, recent: recent.results || [] });
+    }
     return json(await getPublishedToday(env));
   } catch {
     return json({ error: "Could not check the daily publishing limit" }, 500);
@@ -209,12 +213,15 @@ export async function onRequestPost({ request, env }) {
     const sourceName = safeText(input.sourceName, 100);
     const sourceUrl = httpsUrl(input.sourceUrl);
     const sourcePublishedAt = safeText(input.sourcePublishedAt, 40);
-    const imageSourceUrl = httpsUrl(input.imageSourceUrl);
+    const rawImageSourceUrl = httpsUrl(input.imageSourceUrl);
+    const imageSourceUrl = rawImageSourceUrl ? imageKey(rawImageSourceUrl) : "";
     const imageLicense = safeText(input.imageLicense, 80);
     const licenseMatch = imageLicense.match(/^CC (BY(?:-SA)?) ([1-4]\.\d)$/i);
     const imageLicenseUrl = licenseMatch ? "https://creativecommons.org/licenses/" + licenseMatch[1].toLowerCase() + "/" + licenseMatch[2] + "/"
       : imageLicense === "CC0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "";
     const wordCount = body.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
+    const issue = editorialIssue({ title, seoTitle, description, seoDescription, body });
+    if (issue) return json({ error: issue }, 400);
     if (!validSource(sourceName, sourceUrl, sourcePublishedAt) || !title || !seoTitle || !description || !seoDescription || !CATEGORIES.has(category) || !image ||
         !imageAlt || !imageCaption || !sourceName || !sourceUrl || !imageSourceUrl || !imageLicense ||
         wordCount < 15 || wordCount > 500 || body.length > 30000) {
@@ -249,11 +256,15 @@ export async function onRequestPost({ request, env }) {
     ].join("\n");
     const content = `---\n${metadata}\n---\n\n${body}\n`;
 
+    const recentImage = await env.DB.prepare("SELECT 1 AS found FROM automated_news_sources WHERE image_source_url = ? AND julianday(published_at) > julianday('now', '-7 days') LIMIT 1")
+      .bind(imageSourceUrl).first();
+    if (recentImage) return json({ error: "This image was used recently" }, 409);
     const reservation = await env.DB.prepare(`INSERT OR IGNORE INTO automated_news_sources
       (path,title,source_name,source_url,image_source_url,image_license,published_at)
       SELECT ?,?,?,?,?,?,? WHERE
-        ${todayCountSql} < (${dueCountSql}) AND NOT ${recentPublishSql}`)
-      .bind(path, title, sourceName, sourceUrl, imageSourceUrl, imageLicense, publishedAt).run();
+        ${todayCountSql} < (${dueCountSql}) AND NOT ${recentPublishSql}
+        AND NOT EXISTS (SELECT 1 FROM automated_news_sources WHERE image_source_url = ? AND julianday(published_at) > julianday('now', '-7 days'))`)
+      .bind(path, title, sourceName, sourceUrl, imageSourceUrl, imageLicense, publishedAt, imageSourceUrl).run();
     if (!reservation.meta?.changes) return json({ error: "This publishing slot is already filled" }, 429);
     const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedPath}`, {
       method: "PUT", headers: { ...githubHeaders(env), "Content-Type": "application/json" },

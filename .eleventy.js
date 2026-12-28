@@ -22,6 +22,8 @@ const isWorldCoverage = (item) => {
 };
 
 module.exports = function (eleventyConfig) {
+  const { distinctHomeImages } = require("./shared/homepage-images.cjs");
+  eleventyConfig.addNunjucksFilter("distinctHomeImages", distinctHomeImages);
   eleventyConfig.addGlobalData("newsroomBuildRevision", process.env.CF_PAGES_COMMIT_SHA || "local");
 
   // Never publish private backups

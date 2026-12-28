@@ -32,14 +32,14 @@ export function relatedHeadline(title, sourceTitle) {
 
 export function editorialIssue(article) {
   const length = key => String(article?.[key] || "").trim().length;
-  if (length("title") < 40 || length("title") > 110) return "Headline must be 40–110 characters";
-  if (length("seoTitle") < 45 || length("seoTitle") > 80) return "SEO title must be 45–80 characters";
-  if (length("description") < 90 || length("description") > 180) return "Description must be 90–180 characters";
-  if (length("seoDescription") < 130 || length("seoDescription") > 170) return "SEO description must be 130–170 characters";
+  if (length("title") < 45 || length("title") > 110) return "Headline must be 45–110 characters";
+  if (length("seoTitle") < 50 || length("seoTitle") > 80) return "SEO title must be 50–80 characters";
+  if (length("description") < 100 || length("description") > 180) return "Description must be 100–180 characters";
+  if (length("seoDescription") < 140 || length("seoDescription") > 170) return "SEO description must be 140–170 characters";
   const body = String(article?.body || "").trim();
   const words = body.split(/\s+/).filter(Boolean).length;
-  if (words < 110 || words > 300 || body.split(/\n\s*\n/).filter(p => p.trim()).length < 2) {
-    return "Body must contain 110–300 words in at least two paragraphs";
+  if (words < 150 || words > 350 || body.split(/\n\s*\n/).filter(p => p.trim()).length < 3) {
+    return "Body must contain 150–350 words in at least three paragraphs";
   }
   return "";
 }

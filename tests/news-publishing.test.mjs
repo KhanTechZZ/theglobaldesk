@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet, onRequestPost } from '../functions/api/auto-publish.js';
 import { runNews } from '../scripts/newsroom-pipeline.mjs';
 
-test('a short sourced brief publishes once and respects the next check', async () => {
+test('a sourced report publishes once and respects the next check', async () => {
   const sqlite = new DatabaseSync(':memory:');
   const db = {
     prepare(sql) {
@@ -22,7 +22,8 @@ test('a short sourced brief publishes once and respects the next check', async (
   const env = { DB: db, AUTO_PUBLISH_TOKEN: 'test', GITHUB_TOKEN: 'test' };
   const body = [
     "Airport operations in Beirut resumed after access roads reopened, according to the report. Travellers had been unable to reach the terminal by the usual road during the closure. The reopening allowed vehicles to return to the airport entrance. Airport staff said passengers should check with their airlines before travelling, as schedules could still change.",
-    "The access roads had been closed while the disruption continued. Drivers were directed away from the terminal approach during the closure. With the roads open again, passengers could use the normal route to reach the airport. The report did not provide a timetable for the return of every flight or say when all services would be back to normal."
+    "The access roads had been closed while the disruption continued. Drivers were directed away from the terminal approach during the closure. With the roads open again, passengers could use the normal route to reach the airport. The report did not provide a timetable for the return of every flight or say when all services would be back to normal.",
+    "The reopening concerns the roads leading to the terminal. Airport staff distinguished access to the building from the operation of individual flights. Passengers with bookings were advised to contact their carriers for the latest information about departures and arrivals. No further details about changes to individual bookings were available in the report."
   ].join('\n\n');
   const originalFetch = globalThis.fetch;
   let commits = 0;

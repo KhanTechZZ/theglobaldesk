@@ -130,10 +130,6 @@
       
     </div>
   </a>
-  {% if post.homeImageCredit %}<div class="gd-card-photo-credit">
-    <a href="{{ post.homeImageCredit.source }}">Illustrative photo · {{ post.homeImageCredit.credit }}</a>
-    {% if post.homeImageCredit.license %}<a href="{{ post.homeImageCredit.license }}">License</a>{% endif %}
-  </div>{% endif %}
 </article>
 {% endfor %}
 {% endif %}

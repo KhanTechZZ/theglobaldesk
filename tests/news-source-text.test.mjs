@@ -11,5 +11,13 @@ test("extracts article paragraphs and skips restricted pages", () => {
 
 test("rejects short headlines, descriptions and bodies", () => {
   assert.match(editorialIssue({ title: "Short" }), /Headline/);
-  assert.match(editorialIssue({ title: "A descriptive headline with enough characters for publication", seoTitle: "A descriptive SEO headline with enough characters" }), /Description/);
+  assert.match(editorialIssue({ title: "A descriptive headline with enough characters for publication", seoTitle: "A descriptive SEO headline with enough characters for publication" }), /Description/);
+  const fields = {
+    title: "A descriptive headline with enough characters for publication",
+    seoTitle: "A descriptive SEO headline with enough characters for publication",
+    description: "A detailed description of the development and the people affected by the changes in airport access and travel arrangements.",
+    seoDescription: "A detailed description of the development and the people affected by the changes in airport access, including the latest information for travellers and airlines.",
+    body: "A short report.\n\nAnother paragraph.\n\nA final paragraph."
+  };
+  assert.match(editorialIssue(fields), /Body/);
 });

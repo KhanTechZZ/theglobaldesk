@@ -40,6 +40,6 @@ export async function fetchSourceText(item) {
     const html = await response.text();
     if (html.length > 2500000) return "";
     const text = extractArticleText(html).slice(0, 12000);
-    return text.split(/\s+/).length >= 160 && relatedHeadline(text, item.title) ? text : "";
+    return text.split(/\s+/).length >= 200 && relatedHeadline(text, item.title) ? text : "";
   } catch { return ""; }
 }

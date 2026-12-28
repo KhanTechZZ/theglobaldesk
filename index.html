@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Libre+Franklin:wght@500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="homepage.css?v=20261228-editorial-v8">
+  <link rel="stylesheet" href="homepage.css?v=20261228-editorial-v9">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -122,7 +122,7 @@
 <article class="gd-news-card{% if not post.homeImage %} gd-news-card--text-only{% endif %}">
   <a href="{{ post.url }}" class="gd-news-card__link">
     {% if post.homeImage %}<div class="gd-news-card__media">
-      <img src="{{ post.homeImage }}" alt="{{ post.data.title }}" loading="lazy">
+      <img src="{{ post.homeImage }}" alt="{{ post.homeImageCredit.alt or post.data.imageAlt or post.data.title }}" loading="lazy">
     </div>{% endif %}
     <div class="gd-news-card__body">
       <span class="gd-story-meta">{{ post.data.category }} | <time datetime="{{ (post.data.publishedAt or post.date) | isoDate }}" data-relative-time data-date-only="{% if not post.data.publishedAt %}true{% else %}false{% endif %}">{{ (post.data.publishedAt or post.date) | relativeDate }}</time></span><h3>{{ post.data.title }}</h3>
@@ -130,6 +130,10 @@
       
     </div>
   </a>
+  {% if post.homeImageCredit %}<div class="gd-card-photo-credit">
+    <a href="{{ post.homeImageCredit.source }}">Illustrative photo · {{ post.homeImageCredit.credit }}</a>
+    {% if post.homeImageCredit.license %}<a href="{{ post.homeImageCredit.license }}">License</a>{% endif %}
+  </div>{% endif %}
 </article>
 {% endfor %}
 {% endif %}

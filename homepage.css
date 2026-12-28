@@ -9646,3 +9646,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .gd-latest .gd-news-card--text-only .gd-news-card__body h3 {
   margin:.55rem 0;
 }
+.gd-card-photo-credit {
+  margin:.35rem 0 0;
+  color:#53697c;
+  font-size:.68rem;
+  line-height:1.4;
+}
+.gd-card-photo-credit a { color:inherit; text-decoration:underline; text-underline-offset:2px; }

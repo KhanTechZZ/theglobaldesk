@@ -113,8 +113,8 @@ async function getQueuedNews(env) {
     FROM automated_news_queue q
     WHERE q.status = 'pending'
       AND NOT EXISTS (SELECT 1 FROM automated_news_sources s WHERE s.source_url = q.source_url)
-    ORDER BY CASE WHEN ${libraryMatch || "0"} THEN 0 ELSE 1 END,
-      COALESCE(q.last_attempt_at, '1970-01-01T00:00:00.000Z') ASC, q.published_at DESC
+    ORDER BY q.attempts ASC, COALESCE(q.last_attempt_at, '1970-01-01T00:00:00.000Z') ASC,
+      CASE WHEN ${libraryMatch || "0"} THEN 0 ELSE 1 END, q.published_at DESC
     LIMIT 60`).all();
   return result.results || [];
 }

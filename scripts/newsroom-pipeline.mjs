@@ -145,7 +145,7 @@ async function writeStory(item, sourceText, accountId, token, ai, feedback = "")
   return article;
 }
 
-export async function runNews({ accountId, cloudflareToken, publishToken, ai, maxImageCandidates = 16 }) {
+export async function runNews({ accountId, cloudflareToken, publishToken, ai, maxImageCandidates = 24 }) {
   if ((!ai && (!accountId || !cloudflareToken)) || !publishToken) throw new Error("Newsroom publishing settings are incomplete.");
 
   // Most scheduler checks fall between publishing slots. Avoid fetching feeds
@@ -219,10 +219,12 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     }))
     .sort((a, b) => {
       const aCached = !!findCachedImage(a.title, usedImages), bCached = !!findCachedImage(b.title, usedImages);
-      return Number(bCached) - Number(aCached) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+      return Number(a.attempts || 0) - Number(b.attempts || 0) ||
+        Number(bCached) - Number(aCached) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
     })
     .slice(0, maxImageCandidates);
   let generated = 0, onlineSearches = 0;
+  const skipped = { source: 0, photo: 0, draft: 0 };
   for (const item of candidatesToTry) {
     const attemptResponse = await fetch("https://thegdesk.com/api/auto-publish", {
       method: "POST", headers: { Authorization: `Bearer ${publishToken}`, "Content-Type": "application/json" },
@@ -230,13 +232,14 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     });
     if (!attemptResponse.ok) throw new Error(`Could not record the story attempt (${attemptResponse.status})`);
     const sourceText = await fetchSourceText(item);
-    if (!sourceText) { console.log("Not enough publicly available source detail:", item.title); continue; }
+    if (!sourceText) { skipped.source++; console.log("Not enough publicly available source detail:", item.title); continue; }
     let image = findCachedImage(item.title, usedImages);
-    if (!image && onlineSearches < 3) {
+    if (!image && onlineSearches < 5) {
       onlineSearches++;
       image = await findLicensedImage(item.title, usedImages);
     }
     if (!image || !await imageAvailable(image)) {
+      skipped.photo++;
       console.log("No unused matching licensed photo:", item.title);
       continue;
     }
@@ -247,6 +250,7 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
       catch (error) { feedback = error.message; console.warn("Editorial draft rejected:", feedback); }
     }
     if (!article) {
+      skipped.draft++;
       if (generated >= 4) break;
       continue;
     }
@@ -264,5 +268,6 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     const result = await publishResponse.json();
     if (result.ok && !result.duplicate) { console.log(`Published one story to ${result.path}`); return { status: "published" }; }
   }
-  return { status: "waiting-for-quality" };
+  console.log("Candidates skipped:", JSON.stringify(skipped));
+  return { status: "waiting-for-quality", skipped };
 }

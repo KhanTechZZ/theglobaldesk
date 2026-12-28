@@ -16,7 +16,7 @@ async function summary(message) {
 
 try {
   const result = await runNews(settings);
-  await summary("Result: " + result.status);
+  await summary("Result: " + result.status + (result.skipped ? ". Skipped: " + JSON.stringify(result.skipped) : ""));
   const response = await fetch("https://thegdesk.com/api/auto-publish?quota=1", {
     headers: { Authorization: `Bearer ${settings.publishToken}` }, signal: AbortSignal.timeout(15000)
   });
@@ -27,9 +27,13 @@ try {
     console.error("::error::No story met the source, length and unused photo requirements. Candidates remain queued.");
     process.exitCode = 1;
   } else if (quota.overdueMinutes >= 60) {
-    console.error("::error::A publishing slot is at least 60 minutes overdue.");
+    if (result.status === "published") {
+      console.warn("::warning::A story was published, but another slot remains overdue.");
+    } else {
+      console.error("::error::A publishing slot is at least 60 minutes overdue.");
+      process.exitCode = 1;
+    }
     await summary("An overdue slot remains. The next eligible attempt will retry.");
-    process.exitCode = 1;
   }
 } catch (error) {
   console.error("::error::Newsroom publication failed: " + error.message);

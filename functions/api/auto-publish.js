@@ -1,6 +1,7 @@
 import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, ATTEMPT_COOLDOWN_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql } from "../../shared/news-schedule.mjs";
 import { imageLibrary, imageKey } from "../../shared/news-image-library.mjs";
 import { validSource, editorialIssue } from "../../shared/news-editorial.mjs";
+import { AUTOMATIC_PUBLISHING_ENABLED } from "../../shared/news-automation-state.mjs";
 
 const OWNER = "KhanTechZZ";
 const REPO = "theglobaldesk";
@@ -182,6 +183,7 @@ export async function onRequestPost({ request, env }) {
   const expected = String(env.AUTO_PUBLISH_TOKEN || "");
   const supplied = String(request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!equalSecret(supplied, expected)) return json({ error: "Unauthorized" }, 401);
+  if (!AUTOMATIC_PUBLISHING_ENABLED) return json({ error: "Automatic publishing is paused" }, 503);
   if (!env.DB || !env.GITHUB_TOKEN) return json({ error: "Publishing service is not configured" }, 503);
   if (Number(request.headers.get("Content-Length") || 0) > 50000) return json({ error: "Request is too large" }, 413);
 

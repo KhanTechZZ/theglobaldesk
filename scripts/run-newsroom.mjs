@@ -1,5 +1,6 @@
 import { appendFile } from "node:fs/promises";
 import { runNews } from "./newsroom-pipeline.mjs";
+import { AUTOMATIC_PUBLISHING_ENABLED } from "../shared/news-automation-state.mjs";
 
 const settings = {
   accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
@@ -12,6 +13,11 @@ async function summary(message) {
   if (process.env.GITHUB_STEP_SUMMARY) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, "### Newsroom automation\n\n" + message + "\n\n");
   }
+}
+
+if (!AUTOMATIC_PUBLISHING_ENABLED) {
+  await summary("Automatic publishing is paused.");
+  process.exit(0);
 }
 
 try {

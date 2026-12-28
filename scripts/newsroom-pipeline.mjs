@@ -2,6 +2,7 @@ import { findCachedImage, findLicensedImage, sharesNamedSubject } from "./news-i
 import { validSource, hasOnlySourcedNumbers, relatedHeadline, editorialIssue } from "../shared/news-editorial.mjs";
 import { imageKey } from "../shared/news-image-library.mjs";
 import { fetchSourceText } from "./news-source-text.mjs";
+import { AUTOMATIC_PUBLISHING_ENABLED } from "../shared/news-automation-state.mjs";
 
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 const MAX_AGE_MS = 48 * 60 * 60 * 1000;
@@ -146,6 +147,7 @@ async function writeStory(item, sourceText, accountId, token, ai, feedback = "")
 }
 
 export async function runNews({ accountId, cloudflareToken, publishToken, ai, maxImageCandidates = 24 }) {
+  if (!AUTOMATIC_PUBLISHING_ENABLED) return { status: "paused" };
   if ((!ai && (!accountId || !cloudflareToken)) || !publishToken) throw new Error("Newsroom publishing settings are incomplete.");
 
   // Most scheduler checks fall between publishing slots. Avoid fetching feeds

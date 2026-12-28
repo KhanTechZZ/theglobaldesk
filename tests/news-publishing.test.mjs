@@ -3,8 +3,19 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet, onRequestPost } from '../functions/api/auto-publish.js';
 import { runNews } from '../scripts/newsroom-pipeline.mjs';
+import { AUTOMATIC_PUBLISHING_ENABLED } from '../shared/news-automation-state.mjs';
 
-test('a sourced report publishes once and respects the next check', async () => {
+test('automatic publishing is paused', async () => {
+  assert.equal(AUTOMATIC_PUBLISHING_ENABLED, false);
+  assert.equal((await runNews({})).status, 'paused');
+  const request = new Request('https://thegdesk.com/api/auto-publish', {
+    method: 'POST', headers: { Authorization: 'Bearer test' }, body: '{}'
+  });
+  const response = await onRequestPost({ request, env: { AUTO_PUBLISH_TOKEN: 'test' } });
+  assert.equal(response.status, 503);
+});
+
+test('a sourced report publishes once and respects the next check', { skip: !AUTOMATIC_PUBLISHING_ENABLED }, async () => {
   const sqlite = new DatabaseSync(':memory:');
   const db = {
     prepare(sql) {

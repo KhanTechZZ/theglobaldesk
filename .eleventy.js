@@ -51,6 +51,7 @@ module.exports = function (eleventyConfig) {
 
   // Static assets — preserve the new homepage design
   eleventyConfig.addPassthroughCopy("homepage.css");
+  eleventyConfig.addPassthroughCopy("reader-activity.js");
   eleventyConfig.addPassthroughCopy("trend-editorial.js");
   eleventyConfig.addPassthroughCopy({ "data/trending.json": "trending.json" });
   eleventyConfig.addPassthroughCopy({ "data/search-trends.json": "search-trends.json" });

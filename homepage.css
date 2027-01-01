@@ -9653,3 +9653,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   line-height:1.4;
 }
 .gd-card-photo-credit a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
+
+.gd-audience[hidden] { display:none; }
+.gd-audience {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.6rem 1.1rem;
+  margin:0 0 .85rem; padding:.55rem .8rem; border:1px solid #dce3e9;
+  border-radius:4px; background:#f2f5f7; color:#344b60;
+  font:600 .78rem/1.4 var(--gd-font, Arial, sans-serif);
+}
+.gd-audience__label { color:#173858; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+.gd-audience__metric { display:inline-flex; align-items:center; gap:.3rem; }
+.gd-audience__metric strong { color:#173858; font-variant-numeric:tabular-nums; }
+.gd-audience__dot { width:.5rem; height:.5rem; border-radius:50%; background:#278457; }
+.gd-audience__help { margin-left:auto; color:#52677a; text-decoration:underline; text-underline-offset:2px; }

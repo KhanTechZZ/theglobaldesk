@@ -23,10 +23,11 @@
     } catch {}
   }
 
-  function setNumber(element, value) {
+  function setNumber(element, value, repeat = false) {
     const next = value.toLocaleString();
     const previous = element.dataset.count;
-    if (previous === next) return;
+    if (previous === next && !repeat) return;
+    if (repeat && (panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     element.dataset.count = next;
     if (animation) { animation.forEach(a => a.cancel()); animation = undefined; }
     if (!previous || panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches || !element.animate) {
@@ -91,4 +92,9 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") update(); });
   window.addEventListener("pageshow", update);
   setInterval(update, 300000);
+  setInterval(() => {
+    if (document.visibilityState !== "visible" || panel.hidden) return;
+    const number = panel.querySelector("[data-reader-today]");
+    if (number.dataset.count) setNumber(number, number.dataset.count, true);
+  }, 6000);
 })();

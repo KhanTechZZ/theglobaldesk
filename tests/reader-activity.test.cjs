@@ -22,7 +22,8 @@ test("polls without refresh and rolls only changed counts upward", async () => {
     visibilityState: "visible", querySelector: () => panel,
     createElement: () => new Element(), addEventListener(name, fn) { listeners[name] = fn; }
   };
-  let tick, calls = 0, now = Date.now();
+  const timers = new Map();
+  let calls = 0, now = Date.now();
   class Clock extends Date { static now() { return now; } }
   const methods = [];
   const storage = new Map();
@@ -31,7 +32,7 @@ test("polls without refresh and rolls only changed counts upward", async () => {
     localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
     crypto: { randomUUID: () => "12345678-1234-4123-8123-123456789abc" },
     matchMedia: () => ({ matches: false }), AbortSignal,
-    setInterval(fn, ms) { tick = fn; assert.equal(ms, 300000); },
+    setInterval(fn, ms) { timers.set(ms, fn); },
     async fetch(url, options) {
       methods.push(options.method || "GET");
       calls++;
@@ -43,18 +44,23 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   await flush();
   assert.equal(panel.hidden, false);
   assert.equal(today.textContent, "4");
+  timers.get(6000)();
+  await flush();
+  assert.equal(today.textContent, "4");
+  assert.equal(methods.length, 1);
+  assert.equal(animations.length, 2);
   now += 300000;
-  await tick();
+  await timers.get(300000)();
   await flush();
   assert.equal(today.textContent, "5");
   assert.deepEqual(methods, ["POST", "GET"]);
-  assert.equal(animations.length, 2);
+  assert.equal(animations.length, 4);
   assert.equal(animations[0][1].transform, "translateY(-100%)");
   assert.equal(animations[1][0].transform, "translateY(100%)");
   now += 300000;
-  await tick();
+  await timers.get(300000)();
   assert.deepEqual(methods, ["POST", "GET", "GET"]);
-  assert.equal(animations.length, 2);
+  assert.equal(animations.length, 4);
   document.visibilityState = "hidden";
   listeners.visibilitychange();
   assert.equal(methods.length, 3);

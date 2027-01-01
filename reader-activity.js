@@ -4,6 +4,7 @@
   const storageKey = "gd-daily-reader";
   let busy = false, failures = 0, lastFetch = 0, lastDay = "";
   const animations = new WeakMap();
+  const countUps = new WeakMap();
 
   function dailyRecord() {
     const day = new Date().toISOString().slice(0, 10);
@@ -29,7 +30,10 @@
     const previous = element.dataset.count;
     if (previous === next && !repeat) return;
     if (repeat && (panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    const pending = countUps.get(element);
+    if (pending) { cancelAnimationFrame(pending.id); countUps.delete(element); }
     element.dataset.count = next;
+    element.dataset.value = String(value);
     const animation = animations.get(element);
     if (animation) { animation.forEach(a => a.cancel()); animations.delete(element); }
     if (!previous || panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches || !element.animate) {
@@ -59,6 +63,30 @@
       current.forEach(a => a.cancel());
       animations.delete(element);
     }).catch(() => {});
+  }
+
+  function countUp(element) {
+    const value = Number(element?.dataset.value);
+    if (!Number.isFinite(value) || value <= 1 || typeof requestAnimationFrame !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const active = animations.get(element);
+    if (active) { active.forEach(a => a.cancel()); animations.delete(element); }
+    const state = { id: 0, start: null };
+    countUps.set(element, state);
+    element.setAttribute("aria-label", element.dataset.count);
+    function frame(time) {
+      if (countUps.get(element) !== state) return;
+      if (state.start === null) state.start = time;
+      const progress = Math.min((time - state.start) / 1100, 1);
+      const current = Math.round(1 + (value - 1) * (1 - Math.pow(1 - progress, 3)));
+      element.textContent = current.toLocaleString();
+      if (progress < 1 && document.visibilityState === "visible") state.id = requestAnimationFrame(frame);
+      else {
+        element.textContent = element.dataset.count;
+        element.removeAttribute("aria-label");
+        countUps.delete(element);
+      }
+    }
+    state.id = requestAnimationFrame(frame);
   }
 
   async function update() {
@@ -99,7 +127,7 @@
     if (document.visibilityState !== "visible" || panel.hidden) return;
     for (const selector of ["[data-reader-today]", "[data-views-today]"]) {
       const number = panel.querySelector(selector);
-      if (number?.dataset.count) setNumber(number, number.dataset.count, true);
+      if (number?.dataset.count) countUp(number);
     }
-  }, 12000);
+  }, 24000);
 })();

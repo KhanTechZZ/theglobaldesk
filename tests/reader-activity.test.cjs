@@ -20,14 +20,15 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   const panel = { hidden: true, querySelector: selector => selector === "[data-views-today]" ? views : today };
   const listeners = {};
   const document = {
-    visibilityState: "visible", querySelector: () => panel,
+    visibilityState: "visible", querySelector: selector => selector === "#gd-main-content" ? { getBoundingClientRect: () => ({ top: 160 }) } : panel,
     createElement: () => new Element(), addEventListener(name, fn) { listeners[name] = fn; }
   };
   const timers = new Map();
   const delays = new Map();
   let intersection;
   const windowEvents = {};
-  const window = { scrollY: 0, addEventListener(name, fn) { windowEvents[name] = fn; } };
+  const scrolls = [];
+  const window = { scrollY: 0, location: { pathname: "/", hash: "" }, scrollTo(options) { scrolls.push(options); }, addEventListener(name, fn) { windowEvents[name] = fn; } };
   let calls = 0, now = Date.now();
   class Clock extends Date { static now() { return now; } }
   const methods = [];
@@ -62,9 +63,12 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   assert.equal(today.textContent, "4");
   assert.equal(views.textContent, "12");
   assert.equal(animations.length, 6);
-  delays.get(2600)();
+  delays.get(220)();
   await flush();
   assert.equal(animations.length, 16);
+  delays.get(350)();
+  assert.equal(scrolls.length, 1);
+  assert.equal(scrolls[0].top, 148);
   assert.equal(views.textContent, "12");
   assert.equal(methods.length, 1);
   assert.equal(animations[0][1].transform, "translateY(-100%)");
@@ -76,7 +80,7 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   await flush();
   assert.equal(animations.length, 22);
   intersection([{ isIntersecting: false, intersectionRatio: 0 }]);
-  assert.equal(delays.has(2600), false);
+  assert.equal(delays.has(220), false);
   now += 300000;
   await timers.get(300000)();
   await flush();

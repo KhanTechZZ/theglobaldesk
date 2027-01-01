@@ -97,7 +97,7 @@
         outgoing.textContent = steps[i - 1].toLocaleString();
         incoming.textContent = steps[i].toLocaleString();
         element.replaceChildren(outgoing, incoming);
-        const options = { duration: 480, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
+        const options = { duration: 110, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
         roll.frames = [
           outgoing.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], options),
           incoming.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], options)
@@ -107,7 +107,7 @@
       }
       if (rolls.get(element) === roll) stopRoll(element);
     }
-    run();
+    return run();
   }
 
   function finishReveal(element) {
@@ -149,7 +149,28 @@
     } finally { busy = false; }
   }
 
-  let inView = false, viewDelay, entered = false, scrollingUp = false, lastY = window.scrollY || 0;
+  let autoScrollAllowed = window.location?.pathname === "/" && !window.location?.hash;
+  let autoScrollDone = false;
+  if (autoScrollAllowed) {
+    const cancelAutoScroll = () => { autoScrollAllowed = false; };
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(event, cancelAutoScroll, { passive: true, once: true });
+    }
+  }
+
+  function scrollToContent() {
+    if (!autoScrollAllowed || autoScrollDone || window.scrollY > 8 ||
+        document.visibilityState !== "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const main = document.querySelector("#gd-main-content");
+    if (!main?.getBoundingClientRect || typeof window.scrollTo !== "function") return;
+    const top = Math.min(180, Math.max(0, main.getBoundingClientRect().top - 12));
+    if (top > 0) {
+      autoScrollDone = true;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  }
+
+  let inView = false, viewDelay, entered = false, enteredBeforeScroll = false, scrollingUp = false, lastY = window.scrollY || 0;
   window.addEventListener("scroll", () => {
     const y = window.scrollY || 0;
     if (y !== lastY) scrollingUp = y < lastY;
@@ -166,8 +187,14 @@
         clearTimeout(viewDelay);
         if (visible && !panel.hidden && document.visibilityState === "visible" && (!entered || scrollingUp)) {
           entered = true;
+          const firstEntry = !enteredBeforeScroll;
+          enteredBeforeScroll = true;
           rollCount(visitors);
-          viewDelay = setTimeout(() => { if (inView && !panel.hidden) rollCount(views); }, 2600);
+          viewDelay = setTimeout(async () => {
+            if (!inView || panel.hidden) return;
+            await rollCount(views);
+            if (firstEntry && inView) setTimeout(scrollToContent, 350);
+          }, 220);
         } else if (!visible) {
           stopRoll(visitors);
           stopRoll(views);

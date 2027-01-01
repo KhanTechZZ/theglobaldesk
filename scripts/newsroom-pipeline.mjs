@@ -150,18 +150,12 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
   if (!AUTOMATIC_PUBLISHING_ENABLED) return { status: "paused" };
   if ((!ai && (!accountId || !cloudflareToken)) || !publishToken) throw new Error("Newsroom publishing settings are incomplete.");
 
-  // Most scheduler checks fall between publishing slots. Avoid fetching feeds
-  // until a story is actually due.
+  // Refresh the persistent candidate queue even between publishing slots.
   const quotaResponse = await fetch("https://thegdesk.com/api/auto-publish?quota=1", {
     headers: { Authorization: `Bearer ${publishToken}` }, signal: AbortSignal.timeout(15000)
   });
   if (!quotaResponse.ok) throw new Error(`Could not check today's publishing allowance (${quotaResponse.status})`);
   const quota = await quotaResponse.json();
-  if (!quota.canPublish) {
-    console.log(quota.dailyCount >= quota.limit ? "The daily publishing limit has been reached." : "No story is due yet or a story was published recently.");
-    return { status: quota.dailyCount >= quota.limit ? "daily-limit" : "slot-limit" };
-  }
-
   const feedResults = await Promise.allSettled(FEEDS.map(fetchFeed));
   feedResults.forEach((result, index) => {
     if (result.status === "fulfilled") console.log(`${FEEDS[index].name}: ${result.value.length} fresh RSS items parsed`);
@@ -189,6 +183,11 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     saved += Number(enqueueResult.queued || 0);
   }
   console.log(`Saved ${saved} fresh stories to the persistent newsroom queue.`);
+
+  if (!quota.canPublish) {
+    console.log(quota.dailyCount >= quota.limit ? "The daily publishing limit has been reached." : "This slot is filled or the next attempt is not due.");
+    return { status: quota.dailyCount >= quota.limit ? "daily-limit" : "slot-limit" };
+  }
 
   const queueResponse = await fetch("https://thegdesk.com/api/auto-publish?queue=1", {
     headers: { Authorization: `Bearer ${publishToken}` }, signal: AbortSignal.timeout(15000)

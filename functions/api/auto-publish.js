@@ -1,4 +1,4 @@
-import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, ATTEMPT_COOLDOWN_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql } from "../../shared/news-schedule.mjs";
+import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, ATTEMPT_COOLDOWN_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql, currentSlotPublishSql } from "../../shared/news-schedule.mjs";
 import { imageLibrary, imageKey } from "../../shared/news-image-library.mjs";
 import { validSource, editorialIssue } from "../../shared/news-editorial.mjs";
 import { AUTOMATIC_PUBLISHING_ENABLED } from "../../shared/news-automation-state.mjs";
@@ -137,7 +137,7 @@ async function reserveAiSlot(env) {
   await env.DB.prepare(`INSERT OR IGNORE INTO automated_news_ai_slots (hour_key,claim_id,claimed_at)
     SELECT ?, ?, ?
     WHERE (SELECT COUNT(*) FROM automated_news_ai_slots WHERE date(claimed_at, '+6 hours') = date('now', '+6 hours')) < ?
-      AND ${todayCountSql} < (${dueCountSql}) AND NOT ${recentPublishSql}
+      AND ${todayCountSql} < (${dueCountSql}) AND NOT ${recentPublishSql} AND NOT ${currentSlotPublishSql}
       AND NOT EXISTS (SELECT 1 FROM automated_news_ai_slots WHERE julianday(claimed_at) > julianday('now', '-${ATTEMPT_COOLDOWN_MINUTES} minutes'))`)
     .bind(hourKey, claimId, new Date().toISOString(), DAILY_AI_ATTEMPT_LIMIT).run();
   const claim = await env.DB.prepare("SELECT claim_id FROM automated_news_ai_slots WHERE claim_id = ? LIMIT 1").bind(claimId).first();
@@ -150,15 +150,17 @@ async function getPublishedToday(env) {
   const today = [dateParts.year, dateParts.month, dateParts.day].join("-");
   const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
   const last = await env.DB.prepare("SELECT MAX(published_at) AS published_at FROM automated_news_sources WHERE date(published_at, '+6 hours') = ?").bind(today).first();
-  const progress = await env.DB.prepare(`SELECT (${dueCountSql}) AS due, ${recentPublishSql} AS recent`).first();
+  const progress = await env.DB.prepare(`SELECT (${dueCountSql}) AS due, ${recentPublishSql} AS recent, ${currentSlotPublishSql} AS slotFilled`).first();
   const dailyCount = Number(count?.count || 0);
   const dueCount = Number(progress?.due || 0);
   const recentCount = Number(progress?.recent || 0);
-  const nextDue = dailyCount < DAILY_STORY_LIMIT ? Date.parse(today + "T00:00:00+06:00") + dailyCount * 2 * 60 * 60 * 1000 : null;
-  const overdueMinutes = nextDue === null ? 0 : Math.max(0, Math.floor((Date.now() - nextDue) / 60000));
+  const slotMs = 2 * 60 * 60 * 1000;
+  const slotStart = Math.floor(Date.now() / slotMs) * slotMs;
+  const nextDue = dailyCount >= DAILY_STORY_LIMIT ? null : slotStart + (progress?.slotFilled ? slotMs : 0);
+  const overdueMinutes = nextDue === null || progress?.slotFilled ? 0 : Math.max(0, Math.floor((Date.now() - nextDue) / 60000));
   return { dailyCount, dueCount, hourlyCount: recentCount, limit: DAILY_STORY_LIMIT,
     lastPublishedAt: last?.published_at || null, nextDueAt: nextDue === null ? null : new Date(nextDue).toISOString(),
-    overdueMinutes, canPublish: dailyCount < dueCount && !recentCount };
+    overdueMinutes, canPublish: AUTOMATIC_PUBLISHING_ENABLED && dailyCount < dueCount && !recentCount && !progress?.slotFilled };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -264,17 +266,32 @@ export async function onRequestPost({ request, env }) {
     const reservation = await env.DB.prepare(`INSERT OR IGNORE INTO automated_news_sources
       (path,title,source_name,source_url,image_source_url,image_license,published_at)
       SELECT ?,?,?,?,?,?,? WHERE
-        ${todayCountSql} < (${dueCountSql}) AND NOT ${recentPublishSql}
+        ${todayCountSql} < (${dueCountSql}) AND NOT ${recentPublishSql} AND NOT ${currentSlotPublishSql}
         AND NOT EXISTS (SELECT 1 FROM automated_news_sources WHERE image_source_url = ? AND julianday(published_at) > julianday('now', '-7 days'))`)
       .bind(path, title, sourceName, sourceUrl, imageSourceUrl, imageLicense, publishedAt, imageSourceUrl).run();
     if (!reservation.meta?.changes) return json({ error: "This publishing slot is already filled" }, 429);
-    const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedPath}`, {
-      method: "PUT", headers: { ...githubHeaders(env), "Content-Type": "application/json" },
-      body: JSON.stringify({ message: `Auto publish: ${title.slice(0, 140)}`, content: toBase64(content), branch: BRANCH })
-    });
-    if (!response.ok) {
-      await env.DB.prepare("DELETE FROM automated_news_sources WHERE path = ?").bind(path).run();
-      return json({ error: "GitHub could not publish the generated story" }, 502);
+    const articleUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodedPath}`;
+    let response;
+    try {
+      response = await fetch(articleUrl, {
+        method: "PUT", headers: { ...githubHeaders(env), "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `Auto publish: ${title.slice(0, 140)}`, content: toBase64(content), branch: BRANCH }),
+        signal: AbortSignal.timeout(20000)
+      });
+    } catch { /* Check whether the write completed before releasing the slot. */ }
+    if (!response?.ok) {
+      let confirmed;
+      try {
+        confirmed = await fetch(`${articleUrl}?ref=${BRANCH}`, {
+          headers: githubHeaders(env), signal: AbortSignal.timeout(10000)
+        });
+      } catch { /* Keep the reservation when the result is uncertain. */ }
+      if (!confirmed?.ok) {
+        if (confirmed?.status === 404) {
+          await env.DB.prepare("DELETE FROM automated_news_sources WHERE path = ?").bind(path).run();
+        }
+        return json({ error: "GitHub could not confirm publication" }, 502);
+      }
     }
     try { await env.DB.prepare("UPDATE automated_news_queue SET status = 'published' WHERE source_url = ?").bind(sourceUrl).run(); } catch {}
     return json({ ok: true, path, publishedAt });

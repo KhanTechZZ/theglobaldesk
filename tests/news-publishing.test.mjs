@@ -5,14 +5,9 @@ import { onRequestGet, onRequestPost } from '../functions/api/auto-publish.js';
 import { runNews } from '../scripts/newsroom-pipeline.mjs';
 import { AUTOMATIC_PUBLISHING_ENABLED } from '../shared/news-automation-state.mjs';
 
-test('automatic publishing is paused', async () => {
-  assert.equal(AUTOMATIC_PUBLISHING_ENABLED, false);
-  assert.equal((await runNews({})).status, 'paused');
-  const request = new Request('https://thegdesk.com/api/auto-publish', {
-    method: 'POST', headers: { Authorization: 'Bearer test' }, body: '{}'
-  });
-  const response = await onRequestPost({ request, env: { AUTO_PUBLISH_TOKEN: 'test' } });
-  assert.equal(response.status, 503);
+test('automatic publishing is enabled and requires its normal settings', async () => {
+  assert.equal(AUTOMATIC_PUBLISHING_ENABLED, true);
+  await assert.rejects(runNews({}), /settings are incomplete/);
 });
 
 test('a sourced report publishes once and respects the next check', { skip: !AUTOMATIC_PUBLISHING_ENABLED }, async () => {

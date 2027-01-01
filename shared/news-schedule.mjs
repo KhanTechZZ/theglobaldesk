@@ -11,3 +11,4 @@ export const recentPublishSql = `EXISTS (SELECT 1 FROM automated_news_sources WH
 // Dhaka is UTC+6, so two-hour UTC boundaries also align with Dhaka midnight.
 export const slotKey = (date = new Date()) => `slot:${Math.floor(date.getTime() / (SLOT_SECONDS * 1000))}`;
 export const sameSlotSql = column => `CAST(strftime('%s', ${column}) AS INTEGER) / ${SLOT_SECONDS} = CAST(strftime('%s', 'now') AS INTEGER) / ${SLOT_SECONDS}`;
+export const currentSlotPublishSql = `EXISTS (SELECT 1 FROM automated_news_sources WHERE ${sameSlotSql("published_at")})`;

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { DAILY_STORY_LIMIT, SLOT_SECONDS, slotKey, sameSlotSql, attemptKey, dueCountSql } from "../shared/news-schedule.mjs";
+import { DAILY_STORY_LIMIT, SLOT_SECONDS, slotKey, sameSlotSql, attemptKey, dueCountSql, currentSlotPublishSql } from "../shared/news-schedule.mjs";
 
 test("twelve two-hour slots align with Dhaka midnight", () => {
   const midnight = new Date("2026-12-25T18:00:00Z");
@@ -34,5 +34,16 @@ test("database slot comparison agrees with the current slot", () => {
     assert.equal(query.get(now.toISOString()).matches, 1);
     assert.equal(query.get(older.toISOString()).matches, 0);
     assert.notEqual(current, slotKey(older));
+  } finally { db.close(); }
+});
+
+test("a filled two-hour slot cannot publish a second story", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec("CREATE TABLE automated_news_sources (published_at TEXT)");
+    const check = db.prepare(`SELECT ${currentSlotPublishSql} AS filled`);
+    assert.equal(check.get().filled, 0);
+    db.prepare("INSERT INTO automated_news_sources VALUES (?)").run(new Date().toISOString());
+    assert.equal(check.get().filled, 1);
   } finally { db.close(); }
 });

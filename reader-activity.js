@@ -4,6 +4,7 @@
   const storageKey = "gd-daily-reader";
   let busy = false, failures = 0, lastFetch = 0, lastDay = "";
   const animations = new WeakMap();
+  const rolls = new WeakMap();
 
   function dailyRecord() {
     const day = new Date().toISOString().slice(0, 10);
@@ -29,6 +30,7 @@
     const previous = element.dataset.count;
     if (previous === next && !repeat) return;
     if (repeat && (panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    stopRoll(element);
     element.dataset.count = next;
     element.dataset.value = String(value);
     const animation = animations.get(element);
@@ -62,29 +64,50 @@
     }).catch(() => {});
   }
 
-  function revealNumber(element) {
+  function stopRoll(element) {
+    const roll = rolls.get(element);
+    if (!roll) return;
+    rolls.delete(element);
+    roll.frames.forEach(a => a.cancel());
+    element.textContent = element.dataset.count;
+    element.removeAttribute("aria-label");
+  }
+
+  function rollCount(element) {
     if (!element?.dataset.count || !element.animate ||
         matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const previous = animations.get(element);
-    if (previous) { previous.forEach(a => a.cancel()); animations.delete(element); }
-    const frame = document.createElement("span");
-    frame.className = "gd-reader-number__frame";
-    frame.setAttribute("aria-hidden", "true");
-    frame.textContent = element.dataset.count;
+    stopRoll(element);
+    finishReveal(element);
+    const value = Number(element.dataset.value);
+    const steps = value <= 1 ? [value, value] : Array.from(
+      { length: Math.min(value, 6) },
+      (_, i) => Math.round(1 + i * (value - 1) / (Math.min(value, 6) - 1))
+    );
+    const roll = { frames: [] };
+    rolls.set(element, roll);
     element.setAttribute("aria-label", element.dataset.count);
-    element.replaceChildren(frame);
-    const current = [frame.animate(
-      [{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }],
-      { duration: 1400, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" }
-    )];
-    animations.set(element, current);
-    current[0].finished.then(() => {
-      if (animations.get(element) !== current) return;
-      element.textContent = element.dataset.count;
-      element.removeAttribute("aria-label");
-      animations.delete(element);
-      current[0].cancel();
-    }).catch(() => {});
+    async function run() {
+      for (let i = 1; i < steps.length; i++) {
+        if (rolls.get(element) !== roll || document.visibilityState !== "visible") break;
+        const outgoing = document.createElement("span"), incoming = document.createElement("span");
+        for (const frame of [outgoing, incoming]) {
+          frame.className = "gd-reader-number__frame";
+          frame.setAttribute("aria-hidden", "true");
+        }
+        outgoing.textContent = steps[i - 1].toLocaleString();
+        incoming.textContent = steps[i].toLocaleString();
+        element.replaceChildren(outgoing, incoming);
+        const options = { duration: 480, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
+        roll.frames = [
+          outgoing.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], options),
+          incoming.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], options)
+        ];
+        try { await Promise.all(roll.frames.map(a => a.finished)); } catch { break; }
+        roll.frames.forEach(a => a.cancel());
+      }
+      if (rolls.get(element) === roll) stopRoll(element);
+    }
+    run();
   }
 
   function finishReveal(element) {
@@ -126,7 +149,12 @@
     } finally { busy = false; }
   }
 
-  let inView = false, viewDelay;
+  let inView = false, viewDelay, entered = false, scrollingUp = false, lastY = window.scrollY || 0;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY || 0;
+    if (y !== lastY) scrollingUp = y < lastY;
+    lastY = y;
+  }, { passive: true });
   if (typeof IntersectionObserver === "function") {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -136,10 +164,13 @@
         const visitors = panel.querySelector("[data-reader-today]");
         const views = panel.querySelector("[data-views-today]");
         clearTimeout(viewDelay);
-        if (visible && !panel.hidden && document.visibilityState === "visible") {
-          revealNumber(visitors);
-          viewDelay = setTimeout(() => { if (inView && !panel.hidden) revealNumber(views); }, 1500);
-        } else {
+        if (visible && !panel.hidden && document.visibilityState === "visible" && (!entered || scrollingUp)) {
+          entered = true;
+          rollCount(visitors);
+          viewDelay = setTimeout(() => { if (inView && !panel.hidden) rollCount(views); }, 2600);
+        } else if (!visible) {
+          stopRoll(visitors);
+          stopRoll(views);
           finishReveal(visitors);
           finishReveal(views);
         }

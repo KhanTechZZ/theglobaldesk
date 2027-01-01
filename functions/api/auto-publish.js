@@ -1,6 +1,6 @@
 import { DAILY_STORY_LIMIT, DAILY_AI_ATTEMPT_LIMIT, ATTEMPT_COOLDOWN_MINUTES, attemptKey, dueCountSql, todayCountSql, recentPublishSql, currentSlotPublishSql } from "../../shared/news-schedule.mjs";
 import { imageLibrary, imageKey } from "../../shared/news-image-library.mjs";
-import { validSource, editorialIssue } from "../../shared/news-editorial.mjs";
+import { validSource, editorialIssue, cleanNewsBody } from "../../shared/news-editorial.mjs";
 import { AUTOMATIC_PUBLISHING_ENABLED } from "../../shared/news-automation-state.mjs";
 
 const OWNER = "KhanTechZZ";
@@ -210,7 +210,7 @@ export async function onRequestPost({ request, env }) {
     const category = safeText(input.category, 40);
     const exploreTopics = Array.isArray(input.exploreTopics)
       ? [...new Set(input.exploreTopics.filter(topic => EXPLORE_TOPICS.has(topic)))].slice(0, 2) : [];
-    const body = String(input.body || "").trim();
+    const body = cleanNewsBody(input.body);
     const image = httpsUrl(input.image);
     const imageAlt = safeText(input.imageAlt || title, 180);
     const imageCaption = safeText(input.imageCaption, 500);

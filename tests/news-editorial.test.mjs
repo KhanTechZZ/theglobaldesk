@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validSource, hasOnlySourcedNumbers, relatedHeadline } from "../shared/news-editorial.mjs";
+import { validSource, hasOnlySourcedNumbers, relatedHeadline, cleanNewsBody } from "../shared/news-editorial.mjs";
 
 test("source must match its publisher and be recent", () => {
   const now = Date.now();
@@ -18,4 +18,9 @@ test("new numeric claims are flagged", () => {
 test("a generated headline retains the source subject", () => {
   assert.equal(relatedHeadline("Beirut airport operations resume", "Beirut airport operations resume"), true);
   assert.equal(relatedHeadline("London markets rise", "Beirut airport operations resume"), false);
+});
+
+test("removes source lists and links while retaining factual attribution", () => {
+  const body = "Officials said [the airport](https://example.com/news) had reopened.\n\nThe ministry advised travellers to check schedules.\n\n## Sources\nhttps://example.com/other";
+  assert.equal(cleanNewsBody(body), "Officials said the airport had reopened.\n\nThe ministry advised travellers to check schedules.");
 });

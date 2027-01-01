@@ -30,6 +30,17 @@ export function relatedHeadline(title, sourceTitle) {
   return [...terms(title)].filter(word => original.has(word)).length >= 2;
 }
 
+// Keep attribution in prose while removing standalone source lists and links.
+export function cleanNewsBody(value) {
+  return String(value || "")
+    .replace(/!?\[([^\]]*)\]\(https?:\/\/[^\s)]+(?:\s+["'][^"']*["'])?\)/gi, "$1")
+    .replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, "$1")
+    .replace(/https?:\/\/[^\s<>\])]+/gi, "")
+    .replace(/^\s*(?:#{1,6}\s*)?(?:sources?|references|further reading|read more)\s*:?[ \t]*(?:\r?\n[\s\S]*)?$/im, "")
+    .replace(/^\s*(?:source|via)\s*:\s*[^\n]*$/gim, "")
+    .replace(/[ \t]+\n/g, "\n").trim();
+}
+
 export function editorialIssue(article) {
   const length = key => String(article?.[key] || "").trim().length;
   if (length("title") < 45 || length("title") > 110) return "Headline must be 45–110 characters";

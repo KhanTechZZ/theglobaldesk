@@ -24,6 +24,9 @@ export function imageKey(value) {
   try {
     const url = new URL(value, "https://thegdesk.com");
     url.hash = "";
+    if (url.hostname === "commons.wikimedia.org" && url.pathname.startsWith("/wiki/")) {
+      url.pathname = decodeURIComponent(url.pathname).replace(/ /g, "_");
+    }
     for (const key of [...url.searchParams.keys()]) if (/^(utm_|traffic_source)/i.test(key)) url.searchParams.delete(key);
     return url.href;
   } catch { return ""; }

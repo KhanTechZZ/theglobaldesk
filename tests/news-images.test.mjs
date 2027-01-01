@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scoreImage, findCachedImage } from "../scripts/news-image-search.mjs";
+import { scoreImage, findCachedImage, findLicensedImage } from "../scripts/news-image-search.mjs";
 import { imageKey } from "../shared/news-image-library.mjs";
 
 test("prefers a relevant landscape photograph", () => {
@@ -38,4 +38,30 @@ test("does not reuse a recently published photo", () => {
   assert.ok(next);
   assert.notEqual(imageKey(first.pageUrl), imageKey(next.pageUrl));
   assert.equal(findCachedImage("NBA expansion in Las Vegas")?.title, "T-Mobile Arena in Las Vegas");
+});
+
+test("normalizes encoded Wikimedia file URLs for reuse checks", () => {
+  assert.equal(imageKey("https://commons.wikimedia.org/wiki/File%3ABeirut%20Airport.jpg"),
+    imageKey("https://commons.wikimedia.org/wiki/File:Beirut_Airport.jpg"));
+});
+
+test("compares online photographs before falling back to the library", async () => {
+  const originalFetch = globalThis.fetch;
+  const photo = (title, file) => ({
+    title: "File:" + file,
+    imageinfo: [{
+      url: "https://upload.example/" + file, width: 1600, height: 900, mime: "image/jpeg",
+      extmetadata: { ObjectName: { value: title }, LicenseShortName: { value: "CC BY 4.0" }, Artist: { value: "Photographer" } }
+    }]
+  });
+  globalThis.fetch = async url => String(url).includes("commons.wikimedia.org")
+    ? Response.json({ query: { pages: [
+      photo("European Central Bank headquarters", "building.jpg"),
+      photo("European Central Bank interest rates briefing", "briefing.jpg")
+    ] } })
+    : Response.json({ results: [] });
+  try {
+    const result = await findLicensedImage("European Central Bank interest rates");
+    assert.equal(result.title, "European Central Bank interest rates briefing");
+  } finally { globalThis.fetch = originalFetch; }
 });

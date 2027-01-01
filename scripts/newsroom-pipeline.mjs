@@ -1,5 +1,5 @@
 import { findCachedImage, findLicensedImage, sharesNamedSubject } from "./news-image-search.mjs";
-import { validSource, hasOnlySourcedNumbers, relatedHeadline, editorialIssue } from "../shared/news-editorial.mjs";
+import { validSource, hasOnlySourcedNumbers, relatedHeadline, editorialIssue, cleanNewsBody } from "../shared/news-editorial.mjs";
 import { imageKey } from "../shared/news-image-library.mjs";
 import { fetchSourceText } from "./news-source-text.mjs";
 import { AUTOMATIC_PUBLISHING_ENABLED } from "../shared/news-automation-state.mjs";
@@ -134,7 +134,7 @@ async function writeStory(item, sourceText, accountId, token, ai, feedback = "")
   }
   const article = JSON.parse(stripFence(responseText));
   article.category = categoryFor(item.title, item.summary, article.category);
-  article.body = String(article.body || "").trim();
+  article.body = cleanNewsBody(article.body);
   if (!relatedHeadline(article.title, item.title)) {
     throw new Error("The generated headline does not match the source headline closely enough");
   }
@@ -234,12 +234,15 @@ export async function runNews({ accountId, cloudflareToken, publishToken, ai, ma
     if (!attemptResponse.ok) throw new Error(`Could not record the story attempt (${attemptResponse.status})`);
     const sourceText = await fetchSourceText(item);
     if (!sourceText) { skipped.source++; console.log("Not enough publicly available source detail:", item.title); continue; }
-    let image = findCachedImage(item.title, usedImages);
-    if (!image && onlineSearches < 5) {
+    const cachedImage = findCachedImage(item.title, usedImages);
+    let image = cachedImage;
+    if (onlineSearches < 5) {
       onlineSearches++;
       image = await findLicensedImage(item.title, usedImages);
     }
-    if (!image || !await imageAvailable(image)) {
+    let available = image && await imageAvailable(image);
+    if (!available && cachedImage) { image = cachedImage; available = true; }
+    if (!available) {
       skipped.photo++;
       console.log("No unused matching licensed photo:", item.title);
       continue;

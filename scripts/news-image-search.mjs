@@ -138,19 +138,19 @@ async function tryProvider(name, operation) {
 
 export async function findLicensedImage(title, excluded = new Set()) {
   const cached = findCachedImage(title, excluded);
-  if (cached) return cached;
   const queries = searches(title);
-  if (!queries.length) return null;
+  if (!queries.length) return cached;
   const rank = candidates => candidates.filter(i => i.fileUrl && i.pageUrl && i.artist && !excluded.has(imageKey(i.pageUrl)))
     .map(i => ({ ...i, score: scoreImage(title, i) })).filter(i => i.score >= 0)
     .sort((a, b) => b.score - a.score);
-  const collected = [];
-  for (const query of queries) {
-    const results = await Promise.all([tryProvider("Commons", () => commons(query)), tryProvider("Openverse", () => openverse(query))]);
-    collected.push(...results.flat());
-    const ranked = rank(collected);
-    if (ranked.length) return ranked[0];
-  }
+  // Compare results across the headline and subject searches before choosing.
+  const results = await Promise.all(queries.map(query => Promise.all([
+    tryProvider("Commons", () => commons(query)),
+    tryProvider("Openverse", () => openverse(query))
+  ])));
+  const ranked = rank(results.flat(2));
+  if (ranked.length) return ranked[0];
+  if (cached) return cached;
   for (const q of queries) {
     const fallback = rank(await tryProvider("Wikipedia", () => wikipediaImages(q)));
     if (fallback.length) return fallback[0];

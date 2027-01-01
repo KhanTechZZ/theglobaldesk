@@ -2,7 +2,7 @@
   const panel = document.querySelector("[data-reader-stats]");
   const storageKey = "gd-daily-reader";
   const transitions = new WeakMap();
-  let busy = false, lastHeartbeat = 0, failures = 0;
+  let busy = false, failures = 0, presence;
 
   function dailyId() {
     const day = new Date().toISOString().slice(0, 10);
@@ -62,20 +62,38 @@
     panel.hidden = false;
   }
 
+  function leave(target = presence) {
+    if (!target) return;
+    const body = JSON.stringify({ ...target, action: "leave" });
+    let sent = false;
+    try { sent = navigator.sendBeacon && navigator.sendBeacon("/api/reader-stats", new Blob([body], { type: "application/json" })); } catch {}
+    if (!sent) fetch("/api/reader-stats", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true
+    }).catch(() => {});
+    if (presence === target) presence = undefined;
+  }
+
   async function update() {
     if (!panel || busy || document.visibilityState !== "visible") return;
     busy = true;
     try {
-      let browserId;
-      if (navigator.doNotTrack !== "1" && !navigator.globalPrivacyControl && Date.now() - lastHeartbeat >= 60000) {
-        try { browserId = dailyId(); } catch {}
+      if (navigator.doNotTrack !== "1" && !navigator.globalPrivacyControl) {
+        try {
+          const browserId = dailyId();
+          if (!presence || presence.browserId !== browserId) {
+            presence = { browserId, sessionId: crypto.randomUUID() };
+          }
+        } catch {}
       }
-      const response = await fetch("/api/reader-stats", browserId ? {
+      const sentPresence = presence;
+      const response = await fetch("/api/reader-stats", sentPresence ? {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ browserId }), cache: "no-store", signal: AbortSignal.timeout(10000)
+        body: JSON.stringify(sentPresence), cache: "no-store", signal: AbortSignal.timeout(10000)
       } : { cache: "no-store", signal: AbortSignal.timeout(10000) });
       if (!response.ok) throw new Error("Reader counts unavailable");
-      if (browserId) lastHeartbeat = Date.now();
+      if (document.visibilityState !== "visible" || (sentPresence && sentPresence !== presence)) {
+        leave(sentPresence); return;
+      }
       render(await response.json());
       failures = 0;
     } catch {
@@ -84,7 +102,11 @@
   }
 
   update();
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") update(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") update();
+    else leave();
+  });
+  window.addEventListener("pagehide", () => leave());
   window.addEventListener("pageshow", update);
   setInterval(update, 15000);
 })();

@@ -6,7 +6,7 @@ description: "How The Global Desk estimates daily visitors and active readers."
 ---
 <section class="gd-static-section">
   <h2>How we count</h2>
-  <p>Visitors today counts distinct browser identifiers seen since midnight UTC. Active now counts those browsers that have sent a signal in the past five minutes while a page was visible.</p>
+  <p>Visitors today counts distinct browser identifiers seen since midnight UTC. Live counts distinct browsers with a visible page and a signal in the past 45 seconds. Closing or hiding a page removes its live session when the browser can send the update.</p>
   <p>These figures are estimates of browser activity. A person using multiple browsers may be counted more than once, and visitors who block local storage or opt out may not be counted. The figures are not advertising impressions or independently audited audience measurements.</p>
   <p>A random identifier is stored in the browser for the UTC day. The activity record contains the day, identifier and last-seen time. Older records are removed as new activity arrives.</p>
 </section>

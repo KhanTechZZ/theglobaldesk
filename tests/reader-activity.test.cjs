@@ -17,15 +17,17 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   }
   const today = new Element(), active = new Element();
   const panel = { hidden: true, querySelector: s => s.includes("today") ? today : active };
+  const listeners = {};
   const document = {
     visibilityState: "visible", querySelector: () => panel,
-    createElement: () => new Element(), addEventListener() {}
+    createElement: () => new Element(), addEventListener(name, fn) { listeners[name] = fn; }
   };
   let tick, calls = 0, now = Date.now();
   class Clock extends Date { static now() { return now; } }
   const methods = [];
+  let beacon;
   const context = {
-    document, window: { addEventListener() {} }, navigator: {}, Date: Clock,
+    document, window: { addEventListener() {} }, navigator: { sendBeacon(url, body) { beacon = body; return true; } }, Date: Clock, Blob,
     localStorage: { getItem: () => null, setItem() {} },
     crypto: { randomUUID: () => "12345678-1234-4123-8123-123456789abc" },
     matchMedia: () => ({ matches: false }), AbortSignal,
@@ -45,12 +47,15 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   await tick();
   await flush();
   assert.equal(today.textContent, "5");
-  assert.deepEqual(methods, ["POST", "GET"]);
+  assert.deepEqual(methods, ["POST", "POST"]);
   assert.equal(animations.length, 2);
   assert.equal(animations[0][1].transform, "translateY(-100%)");
   assert.equal(animations[1][0].transform, "translateY(100%)");
   now += 45000;
   await tick();
-  assert.deepEqual(methods, ["POST", "GET", "POST"]);
+  assert.deepEqual(methods, ["POST", "POST", "POST"]);
   assert.equal(animations.length, 2);
+  document.visibilityState = "hidden";
+  listeners.visibilitychange();
+  assert.equal(JSON.parse(await beacon.text()).action, "leave");
 });

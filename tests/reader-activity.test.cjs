@@ -46,7 +46,7 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   assert.equal(panel.hidden, false);
   assert.equal(today.textContent, "4");
   assert.equal(views.textContent, "12");
-  timers.get(6000)();
+  timers.get(12000)();
   await flush();
   assert.equal(today.textContent, "4");
   assert.equal(methods.length, 1);

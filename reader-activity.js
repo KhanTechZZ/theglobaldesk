@@ -46,7 +46,7 @@
     incoming.textContent = next;
     element.setAttribute("aria-label", next);
     element.replaceChildren(outgoing, incoming);
-    const options = { duration: 420, easing: "cubic-bezier(.22,.7,.25,1)", fill: "both" };
+    const options = { duration: 850, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
     const current = [
       outgoing.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], options),
       incoming.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], options)
@@ -101,5 +101,5 @@
       const number = panel.querySelector(selector);
       if (number?.dataset.count) setNumber(number, number.dataset.count, true);
     }
-  }, 6000);
+  }, 12000);
 })();

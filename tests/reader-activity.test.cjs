@@ -15,8 +15,8 @@ test("polls without refresh and rolls only changed counts upward", async () => {
       return { finished: Promise.resolve(), cancel() {} };
     }
   }
-  const today = new Element(), active = new Element();
-  const panel = { hidden: true, querySelector: s => s.includes("today") ? today : active };
+  const today = new Element();
+  const panel = { hidden: true, querySelector: () => today };
   const listeners = {};
   const document = {
     visibilityState: "visible", querySelector: () => panel,
@@ -25,13 +25,13 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   let tick, calls = 0, now = Date.now();
   class Clock extends Date { static now() { return now; } }
   const methods = [];
-  let beacon;
+  const storage = new Map();
   const context = {
-    document, window: { addEventListener() {} }, navigator: { sendBeacon(url, body) { beacon = body; return true; } }, Date: Clock, Blob,
-    localStorage: { getItem: () => null, setItem() {} },
+    document, window: { addEventListener() {} }, navigator: {}, Date: Clock,
+    localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
     crypto: { randomUUID: () => "12345678-1234-4123-8123-123456789abc" },
     matchMedia: () => ({ matches: false }), AbortSignal,
-    setInterval(fn, ms) { tick = fn; assert.equal(ms, 15000); },
+    setInterval(fn, ms) { tick = fn; assert.equal(ms, 300000); },
     async fetch(url, options) {
       methods.push(options.method || "GET");
       calls++;
@@ -43,19 +43,19 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   await flush();
   assert.equal(panel.hidden, false);
   assert.equal(today.textContent, "4");
-  now += 15000;
+  now += 300000;
   await tick();
   await flush();
   assert.equal(today.textContent, "5");
-  assert.deepEqual(methods, ["POST", "POST"]);
+  assert.deepEqual(methods, ["POST", "GET"]);
   assert.equal(animations.length, 2);
   assert.equal(animations[0][1].transform, "translateY(-100%)");
   assert.equal(animations[1][0].transform, "translateY(100%)");
-  now += 45000;
+  now += 300000;
   await tick();
-  assert.deepEqual(methods, ["POST", "POST", "POST"]);
+  assert.deepEqual(methods, ["POST", "GET", "GET"]);
   assert.equal(animations.length, 2);
   document.visibilityState = "hidden";
   listeners.visibilitychange();
-  assert.equal(JSON.parse(await beacon.text()).action, "leave");
+  assert.equal(methods.length, 3);
 });

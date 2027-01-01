@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { onRequestGet, onRequestPost } from "../functions/api/reader-stats.js";
 
-test("counts daily browsers and removes or expires live sessions", async () => {
+test("counts each browser once per UTC day without live sessions", async () => {
   const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec("CREATE TABLE reader_live_sessions (browser_id TEXT)");
   const db = {
     prepare(sql) {
       let values = [];
@@ -17,25 +18,21 @@ test("counts daily browsers and removes or expires live sessions", async () => {
     }
   };
   const env = { DB: db };
-  async function visit(browserId, sessionId, action) {
+  async function visit(browserId, action) {
     return onRequestPost({ env, request: new Request("https://example.com/api/reader-stats", {
-      method: "POST", body: JSON.stringify({ browserId, sessionId, action })
+      method: "POST", body: JSON.stringify({ browserId, action })
     }) });
   }
   try {
     const first = "12345678-1234-4123-8123-123456789abc";
     const second = "12345678-1234-4123-8123-123456789def";
-    const tab = "12345678-1234-4123-8123-123456789aaa";
     assert.equal((await visit("invalid")).status, 400);
     await visit(first);
-    await visit(first, tab);
+    await visit(first);
     await visit(second);
-    await visit(first, first, "leave");
+    await visit(first, "leave");
     let response = await onRequestGet({ env });
-    assert.deepEqual(await response.json(), { today: 2, active: 2, windowSeconds: 45, timezone: "UTC" });
-    await visit(first, tab, "leave");
-    sqlite.prepare("UPDATE reader_live_sessions SET last_seen = unixepoch('now') - 60 WHERE browser_id = ?").run(second);
-    response = await onRequestGet({ env });
-    assert.deepEqual(await response.json(), { today: 2, active: 0, windowSeconds: 45, timezone: "UTC" });
+    assert.deepEqual(await response.json(), { today: 2, timezone: "UTC" });
+    assert.equal(sqlite.prepare("SELECT name FROM sqlite_master WHERE name = 'reader_live_sessions'").get(), undefined);
   } finally { sqlite.close(); }
 });

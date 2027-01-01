@@ -1,17 +1,26 @@
 (() => {
   const panel = document.querySelector("[data-reader-stats]");
+  if (!panel) return;
   const storageKey = "gd-daily-reader";
-  const transitions = new WeakMap();
-  let busy = false, failures = 0, presence;
+  let busy = false, failures = 0, lastFetch = 0, lastDay = "", animation;
 
-  function dailyId() {
+  function dailyRecord() {
     const day = new Date().toISOString().slice(0, 10);
     let saved;
     try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch {}
-    if (saved?.day === day && saved.id) return saved.id;
-    const id = crypto.randomUUID();
-    localStorage.setItem(storageKey, JSON.stringify({ day, id }));
-    return id;
+    if (saved?.day === day && saved.id) return saved;
+    const record = { day, id: crypto.randomUUID(), counted: false };
+    localStorage.setItem(storageKey, JSON.stringify(record));
+    return record;
+  }
+
+  function markCounted(record) {
+    try {
+      const current = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (current?.day === record.day && current.id === record.id) {
+        localStorage.setItem(storageKey, JSON.stringify({ ...current, counted: true }));
+      }
+    } catch {}
   }
 
   function setNumber(element, value) {
@@ -19,19 +28,13 @@
     const previous = element.dataset.count;
     if (previous === next) return;
     element.dataset.count = next;
-    const oldTransition = transitions.get(element);
-    if (oldTransition) {
-      transitions.delete(element);
-      oldTransition.forEach(animation => animation.cancel());
-    }
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!previous || panel.hidden || reduceMotion || !element.animate) {
+    if (animation) { animation.forEach(a => a.cancel()); animation = undefined; }
+    if (!previous || panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches || !element.animate) {
       element.textContent = next;
       element.removeAttribute("aria-label");
       return;
     }
-    const outgoing = document.createElement("span");
-    const incoming = document.createElement("span");
+    const outgoing = document.createElement("span"), incoming = document.createElement("span");
     for (const frame of [outgoing, incoming]) {
       frame.className = "gd-reader-number__frame";
       frame.setAttribute("aria-hidden", "true");
@@ -41,60 +44,43 @@
     element.setAttribute("aria-label", next);
     element.replaceChildren(outgoing, incoming);
     const options = { duration: 420, easing: "cubic-bezier(.22,.7,.25,1)", fill: "both" };
-    const animations = [
+    const current = [
       outgoing.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], options),
       incoming.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], options)
     ];
-    transitions.set(element, animations);
-    Promise.all(animations.map(animation => animation.finished)).then(() => {
-      if (transitions.get(element) !== animations) return;
-      transitions.delete(element);
+    animation = current;
+    Promise.all(current.map(a => a.finished)).then(() => {
+      if (animation !== current) return;
       element.textContent = next;
       element.removeAttribute("aria-label");
-      animations.forEach(animation => animation.cancel());
+      current.forEach(a => a.cancel());
+      animation = undefined;
     }).catch(() => {});
-  }
-
-  function render(stats) {
-    if (!panel || !Number.isFinite(stats.today) || !Number.isFinite(stats.active)) return;
-    setNumber(panel.querySelector("[data-reader-today]"), stats.today);
-    setNumber(panel.querySelector("[data-reader-active]"), stats.active);
-    panel.hidden = false;
-  }
-
-  function leave(target = presence) {
-    if (!target) return;
-    const body = JSON.stringify({ ...target, action: "leave" });
-    let sent = false;
-    try { sent = navigator.sendBeacon && navigator.sendBeacon("/api/reader-stats", new Blob([body], { type: "application/json" })); } catch {}
-    if (!sent) fetch("/api/reader-stats", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true
-    }).catch(() => {});
-    if (presence === target) presence = undefined;
   }
 
   async function update() {
-    if (!panel || busy || document.visibilityState !== "visible") return;
+    if (busy || document.visibilityState !== "visible") return;
+    const day = new Date().toISOString().slice(0, 10);
+    if (lastDay === day && Date.now() - lastFetch < 60000) return;
     busy = true;
     try {
+      let record;
       if (navigator.doNotTrack !== "1" && !navigator.globalPrivacyControl) {
-        try {
-          const browserId = dailyId();
-          if (!presence || presence.browserId !== browserId) {
-            presence = { browserId, sessionId: crypto.randomUUID() };
-          }
-        } catch {}
+        try { record = dailyRecord(); } catch {}
       }
-      const sentPresence = presence;
-      const response = await fetch("/api/reader-stats", sentPresence ? {
+      const register = record && !record.counted;
+      const response = await fetch("/api/reader-stats", register ? {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(sentPresence), cache: "no-store", signal: AbortSignal.timeout(10000)
-      } : { cache: "no-store", signal: AbortSignal.timeout(10000) });
-      if (!response.ok) throw new Error("Reader counts unavailable");
-      if (document.visibilityState !== "visible" || (sentPresence && sentPresence !== presence)) {
-        leave(sentPresence); return;
-      }
-      render(await response.json());
+        body: JSON.stringify({ browserId: record.id }), cache: "no-store", signal: AbortSignal.timeout(10000)
+      } : { signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error("Visitor count unavailable");
+      const stats = await response.json();
+      if (!Number.isFinite(stats.today)) throw new Error("Invalid visitor count");
+      if (register) markCounted(record);
+      lastFetch = Date.now();
+      lastDay = day;
+      setNumber(panel.querySelector("[data-reader-today]"), stats.today);
+      panel.hidden = false;
       failures = 0;
     } catch {
       if (++failures >= 3) panel.hidden = true;
@@ -102,11 +88,7 @@
   }
 
   update();
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") update();
-    else leave();
-  });
-  window.addEventListener("pagehide", () => leave());
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") update(); });
   window.addEventListener("pageshow", update);
-  setInterval(update, 15000);
+  setInterval(update, 300000);
 })();

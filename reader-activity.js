@@ -25,13 +25,13 @@
     } catch {}
   }
 
-  function setNumber(element, value, repeat = false) {
+  function setNumber(element, value, repeat = false, delay = 0) {
     const next = value.toLocaleString();
     const previous = element.dataset.count;
     if (previous === next && !repeat) return;
     if (repeat && (panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     const pending = countUps.get(element);
-    if (pending) { cancelAnimationFrame(pending.id); countUps.delete(element); }
+    if (pending) { pending.cancel(); countUps.delete(element); }
     element.dataset.count = next;
     element.dataset.value = String(value);
     const animation = animations.get(element);
@@ -50,7 +50,7 @@
     incoming.textContent = next;
     element.setAttribute("aria-label", next);
     element.replaceChildren(outgoing, incoming);
-    const options = { duration: 850, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
+    const options = { duration: 850, delay, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
     const current = [
       outgoing.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], options),
       incoming.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], options)
@@ -67,26 +67,48 @@
 
   function countUp(element) {
     const value = Number(element?.dataset.value);
-    if (!Number.isFinite(value) || value <= 1 || typeof requestAnimationFrame !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!Number.isFinite(value) || !element.animate ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches || document.visibilityState !== "visible") return;
+    if (value <= 1) { setNumber(element, value, true); return; }
     const active = animations.get(element);
     if (active) { active.forEach(a => a.cancel()); animations.delete(element); }
-    const state = { id: 0, start: null };
+    const prior = countUps.get(element);
+    if (prior) prior.cancel();
+    const state = { frames: [], cancelled: false, cancel() {
+      this.cancelled = true;
+      this.frames.forEach(a => a.cancel());
+    } };
     countUps.set(element, state);
     element.setAttribute("aria-label", element.dataset.count);
-    function frame(time) {
-      if (countUps.get(element) !== state) return;
-      if (state.start === null) state.start = time;
-      const progress = Math.min((time - state.start) / 1100, 1);
-      const current = Math.round(1 + (value - 1) * (1 - Math.pow(1 - progress, 3)));
-      element.textContent = current.toLocaleString();
-      if (progress < 1 && document.visibilityState === "visible") state.id = requestAnimationFrame(frame);
-      else {
+    const steps = [...new Set([1, Math.round(1 + (value - 1) / 3),
+      Math.round(1 + 2 * (value - 1) / 3), value])];
+    element.textContent = steps[0].toLocaleString();
+    async function roll() {
+      for (let i = 1; i < steps.length; i++) {
+        if (state.cancelled || document.visibilityState !== "visible") break;
+        const outgoing = document.createElement("span"), incoming = document.createElement("span");
+        for (const frame of [outgoing, incoming]) {
+          frame.className = "gd-reader-number__frame";
+          frame.setAttribute("aria-hidden", "true");
+        }
+        outgoing.textContent = steps[i - 1].toLocaleString();
+        incoming.textContent = steps[i].toLocaleString();
+        element.replaceChildren(outgoing, incoming);
+        const options = { duration: 750, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
+        state.frames = [
+          outgoing.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], options),
+          incoming.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], options)
+        ];
+        try { await Promise.all(state.frames.map(a => a.finished)); } catch { break; }
+        state.frames.forEach(a => a.cancel());
+      }
+      if (countUps.get(element) === state) {
         element.textContent = element.dataset.count;
         element.removeAttribute("aria-label");
         countUps.delete(element);
       }
     }
-    state.id = requestAnimationFrame(frame);
+    roll();
   }
 
   async function update() {
@@ -111,7 +133,7 @@
       lastFetch = Date.now();
       lastDay = day;
       setNumber(panel.querySelector("[data-reader-today]"), stats.today);
-      if (Number.isFinite(stats.todayViews)) setNumber(panel.querySelector("[data-views-today]"), stats.todayViews);
+      if (Number.isFinite(stats.todayViews)) setNumber(panel.querySelector("[data-views-today]"), stats.todayViews, false, 4000);
       panel.hidden = false;
       failures = 0;
     } catch {
@@ -125,9 +147,9 @@
   setInterval(update, 300000);
   setInterval(() => {
     if (document.visibilityState !== "visible" || panel.hidden) return;
-    for (const selector of ["[data-reader-today]", "[data-views-today]"]) {
-      const number = panel.querySelector(selector);
-      if (number?.dataset.count) countUp(number);
-    }
+    countUp(panel.querySelector("[data-reader-today]"));
+    setTimeout(() => {
+      if (!panel.hidden && document.visibilityState === "visible") countUp(panel.querySelector("[data-views-today]"));
+    }, 4000);
   }, 24000);
 })();

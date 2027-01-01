@@ -2,7 +2,7 @@ name: Newsroom backup schedule
 
 on:
   schedule:
-    - cron: '20,50 * * * *'
+    - cron: '22,52 * * * *'
   workflow_dispatch:
 
 permissions:

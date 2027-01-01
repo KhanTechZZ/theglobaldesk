@@ -2,7 +2,7 @@ name: Newsroom automatic publishing
 
 on:
   schedule:
-    - cron: '5,35 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:

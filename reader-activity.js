@@ -168,7 +168,7 @@
           setNumber(views, Number(views.dataset.value), true);
       }, 1500);
       scheduleRoll();
-    }, 3000);
+    }, 5000);
   }
   window.addEventListener("scroll", () => {
     const y = window.scrollY || 0;

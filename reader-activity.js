@@ -4,7 +4,6 @@
   const storageKey = "gd-daily-reader";
   let busy = false, failures = 0, lastFetch = 0, lastDay = "";
   const animations = new WeakMap();
-  const countUps = new WeakMap();
 
   function dailyRecord() {
     const day = new Date().toISOString().slice(0, 10);
@@ -30,8 +29,6 @@
     const previous = element.dataset.count;
     if (previous === next && !repeat) return;
     if (repeat && (panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-    const pending = countUps.get(element);
-    if (pending) { pending.cancel(); countUps.delete(element); }
     element.dataset.count = next;
     element.dataset.value = String(value);
     const animation = animations.get(element);
@@ -65,50 +62,38 @@
     }).catch(() => {});
   }
 
-  function countUp(element) {
-    const value = Number(element?.dataset.value);
-    if (!Number.isFinite(value) || !element.animate ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches || document.visibilityState !== "visible") return;
-    if (value <= 1) { setNumber(element, value, true); return; }
-    const active = animations.get(element);
-    if (active) { active.forEach(a => a.cancel()); animations.delete(element); }
-    const prior = countUps.get(element);
-    if (prior) prior.cancel();
-    const state = { frames: [], cancelled: false, cancel() {
-      this.cancelled = true;
-      this.frames.forEach(a => a.cancel());
-    } };
-    countUps.set(element, state);
+  function revealNumber(element) {
+    if (!element?.dataset.count || !element.animate ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const previous = animations.get(element);
+    if (previous) { previous.forEach(a => a.cancel()); animations.delete(element); }
+    const frame = document.createElement("span");
+    frame.className = "gd-reader-number__frame";
+    frame.setAttribute("aria-hidden", "true");
+    frame.textContent = element.dataset.count;
     element.setAttribute("aria-label", element.dataset.count);
-    const steps = [...new Set([1, Math.round(1 + (value - 1) / 3),
-      Math.round(1 + 2 * (value - 1) / 3), value])];
-    element.textContent = steps[0].toLocaleString();
-    async function roll() {
-      for (let i = 1; i < steps.length; i++) {
-        if (state.cancelled || document.visibilityState !== "visible") break;
-        const outgoing = document.createElement("span"), incoming = document.createElement("span");
-        for (const frame of [outgoing, incoming]) {
-          frame.className = "gd-reader-number__frame";
-          frame.setAttribute("aria-hidden", "true");
-        }
-        outgoing.textContent = steps[i - 1].toLocaleString();
-        incoming.textContent = steps[i].toLocaleString();
-        element.replaceChildren(outgoing, incoming);
-        const options = { duration: 750, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
-        state.frames = [
-          outgoing.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], options),
-          incoming.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], options)
-        ];
-        try { await Promise.all(state.frames.map(a => a.finished)); } catch { break; }
-        state.frames.forEach(a => a.cancel());
-      }
-      if (countUps.get(element) === state) {
-        element.textContent = element.dataset.count;
-        element.removeAttribute("aria-label");
-        countUps.delete(element);
-      }
-    }
-    roll();
+    element.replaceChildren(frame);
+    const current = [frame.animate(
+      [{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }],
+      { duration: 1400, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" }
+    )];
+    animations.set(element, current);
+    current[0].finished.then(() => {
+      if (animations.get(element) !== current) return;
+      element.textContent = element.dataset.count;
+      element.removeAttribute("aria-label");
+      animations.delete(element);
+      current[0].cancel();
+    }).catch(() => {});
+  }
+
+  function finishReveal(element) {
+    const current = animations.get(element);
+    if (!current) return;
+    animations.delete(element);
+    current.forEach(a => a.cancel());
+    element.textContent = element.dataset.count;
+    element.removeAttribute("aria-label");
   }
 
   async function update() {
@@ -133,7 +118,7 @@
       lastFetch = Date.now();
       lastDay = day;
       setNumber(panel.querySelector("[data-reader-today]"), stats.today);
-      if (Number.isFinite(stats.todayViews)) setNumber(panel.querySelector("[data-views-today]"), stats.todayViews, false, 4000);
+      if (Number.isFinite(stats.todayViews)) setNumber(panel.querySelector("[data-views-today]"), stats.todayViews, false, 1400);
       panel.hidden = false;
       failures = 0;
     } catch {
@@ -141,15 +126,30 @@
     } finally { busy = false; }
   }
 
+  let inView = false, viewDelay;
+  if (typeof IntersectionObserver === "function") {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+        if (visible === inView) continue;
+        inView = visible;
+        const visitors = panel.querySelector("[data-reader-today]");
+        const views = panel.querySelector("[data-views-today]");
+        clearTimeout(viewDelay);
+        if (visible && !panel.hidden && document.visibilityState === "visible") {
+          revealNumber(visitors);
+          viewDelay = setTimeout(() => { if (inView && !panel.hidden) revealNumber(views); }, 1500);
+        } else {
+          finishReveal(visitors);
+          finishReveal(views);
+        }
+      }
+    }, { threshold: 0.5 });
+    observer.observe(panel);
+  }
+
   update();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") update(); });
   window.addEventListener("pageshow", update);
   setInterval(update, 300000);
-  setInterval(() => {
-    if (document.visibilityState !== "visible" || panel.hidden) return;
-    countUp(panel.querySelector("[data-reader-today]"));
-    setTimeout(() => {
-      if (!panel.hidden && document.visibilityState === "visible") countUp(panel.querySelector("[data-views-today]"));
-    }, 4000);
-  }, 24000);
 })();

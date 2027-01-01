@@ -66,7 +66,7 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   delays.get(220)();
   await flush();
   assert.equal(animations.length, 16);
-  delays.get(12000)();
+  delays.get(3000)();
   assert.equal(animations.length, 18);
   delays.get(1500)();
   await flush();

@@ -150,24 +150,39 @@
   }
 
   let autoScrollAllowed = window.location?.pathname === "/" && !window.location?.hash;
-  let autoScrollDone = false;
+  let autoScrollStarted = false, scrollFrame = 0;
+  function stopAutoScroll() {
+    autoScrollAllowed = false;
+    if (scrollFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
+  }
   if (autoScrollAllowed) {
-    const cancelAutoScroll = () => { autoScrollAllowed = false; };
     for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
-      window.addEventListener(event, cancelAutoScroll, { passive: true, once: true });
+      window.addEventListener(event, stopAutoScroll, { passive: true, once: true });
     }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") stopAutoScroll();
+    });
   }
 
   function scrollToContent() {
-    if (!autoScrollAllowed || autoScrollDone || window.scrollY > 8 ||
-        document.visibilityState !== "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const main = document.querySelector("#gd-main-content");
-    if (!main?.getBoundingClientRect || typeof window.scrollTo !== "function") return;
-    const top = Math.min(180, Math.max(0, main.getBoundingClientRect().top - 12));
-    if (top > 0) {
-      autoScrollDone = true;
-      window.scrollTo({ top, behavior: "smooth" });
+    if (!autoScrollAllowed || autoScrollStarted || window.scrollY > 8 ||
+        document.visibilityState !== "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        typeof requestAnimationFrame !== "function" || typeof window.scrollTo !== "function") return;
+    autoScrollStarted = true;
+    let previousTime = null, position = window.scrollY || 0;
+    function advance(time) {
+      if (!autoScrollAllowed || document.visibilityState !== "visible") return;
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (previousTime === null) previousTime = time;
+      const elapsed = Math.min(50, Math.max(0, time - previousTime));
+      previousTime = time;
+      position = Math.min(max, position + elapsed * 0.045);
+      window.scrollTo({ top: Math.round(position), behavior: "instant" });
+      if (position < max) scrollFrame = requestAnimationFrame(advance);
+      else scrollFrame = 0;
     }
+    scrollFrame = requestAnimationFrame(advance);
   }
 
   let inView = false, viewDelay, entered = false, enteredBeforeScroll = false, scrollingUp = false, lastY = window.scrollY || 0;

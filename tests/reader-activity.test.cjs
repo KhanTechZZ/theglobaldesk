@@ -20,7 +20,7 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   const panel = { hidden: true, querySelector: selector => selector === "[data-views-today]" ? views : today };
   const listeners = {};
   const document = {
-    visibilityState: "visible", querySelector: selector => selector === "#gd-main-content" ? { getBoundingClientRect: () => ({ top: 160 }) } : panel,
+    visibilityState: "visible", documentElement: { scrollHeight: 4000 }, querySelector: selector => selector === "#gd-main-content" ? { getBoundingClientRect: () => ({ top: 160 }) } : panel,
     createElement: () => new Element(), addEventListener(name, fn) { listeners[name] = fn; }
   };
   const timers = new Map();
@@ -28,7 +28,9 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   let intersection;
   const windowEvents = {};
   const scrolls = [];
-  const window = { scrollY: 0, location: { pathname: "/", hash: "" }, scrollTo(options) { scrolls.push(options); }, addEventListener(name, fn) { windowEvents[name] = fn; } };
+  const frames = new Map();
+  let frameId = 0;
+  const window = { scrollY: 0, innerHeight: 800, location: { pathname: "/", hash: "" }, scrollTo(options) { scrolls.push(options); }, addEventListener(name, fn) { windowEvents[name] = fn; } };
   let calls = 0, now = Date.now();
   class Clock extends Date { static now() { return now; } }
   const methods = [];
@@ -38,6 +40,8 @@ test("polls without refresh and rolls only changed counts upward", async () => {
     localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
     crypto: { randomUUID: () => "12345678-1234-4123-8123-123456789abc" },
     matchMedia: () => ({ matches: false }), AbortSignal,
+    requestAnimationFrame(fn) { frames.set(++frameId, fn); return frameId; },
+    cancelAnimationFrame(id) { frames.delete(id); },
     setInterval(fn, ms) { timers.set(ms, fn); },
     setTimeout(fn, ms) { delays.set(ms, fn); return ms; },
     clearTimeout(id) { delays.delete(id); },
@@ -67,8 +71,17 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   await flush();
   assert.equal(animations.length, 16);
   delays.get(350)();
-  assert.equal(scrolls.length, 1);
-  assert.equal(scrolls[0].top, 148);
+  function frame(time) {
+    const pending = [...frames.values()];
+    frames.clear();
+    pending.forEach(fn => fn(time));
+  }
+  frame(0); frame(50); frame(100);
+  assert.equal(scrolls.length, 3);
+  assert.ok(scrolls[2].top > scrolls[1].top);
+  assert.equal(scrolls[2].behavior, "instant");
+  windowEvents.wheel();
+  assert.equal(frames.size, 0);
   assert.equal(views.textContent, "12");
   assert.equal(methods.length, 1);
   assert.equal(animations[0][1].transform, "translateY(-100%)");

@@ -16,7 +16,8 @@ test("polls without refresh and rolls only changed counts upward", async () => {
     }
   }
   const today = new Element();
-  const panel = { hidden: true, querySelector: () => today };
+  const views = new Element();
+  const panel = { hidden: true, querySelector: selector => selector === "[data-views-today]" ? views : today };
   const listeners = {};
   const document = {
     visibilityState: "visible", querySelector: () => panel,
@@ -36,7 +37,7 @@ test("polls without refresh and rolls only changed counts upward", async () => {
     async fetch(url, options) {
       methods.push(options.method || "GET");
       calls++;
-      return Response.json({ today: calls === 1 ? 4 : 5, active: 2 });
+      return Response.json({ today: calls === 1 ? 4 : 5, todayViews: calls === 1 ? 12 : 13 });
     }
   };
   vm.runInNewContext(fs.readFileSync("reader-activity.js", "utf8"), context);
@@ -44,23 +45,24 @@ test("polls without refresh and rolls only changed counts upward", async () => {
   await flush();
   assert.equal(panel.hidden, false);
   assert.equal(today.textContent, "4");
+  assert.equal(views.textContent, "12");
   timers.get(6000)();
   await flush();
   assert.equal(today.textContent, "4");
   assert.equal(methods.length, 1);
-  assert.equal(animations.length, 2);
+  assert.equal(animations.length, 4);
   now += 300000;
   await timers.get(300000)();
   await flush();
   assert.equal(today.textContent, "5");
   assert.deepEqual(methods, ["POST", "GET"]);
-  assert.equal(animations.length, 4);
+  assert.equal(animations.length, 8);
   assert.equal(animations[0][1].transform, "translateY(-100%)");
   assert.equal(animations[1][0].transform, "translateY(100%)");
   now += 300000;
   await timers.get(300000)();
   assert.deepEqual(methods, ["POST", "GET", "GET"]);
-  assert.equal(animations.length, 4);
+  assert.equal(animations.length, 8);
   document.visibilityState = "hidden";
   listeners.visibilitychange();
   assert.equal(methods.length, 3);

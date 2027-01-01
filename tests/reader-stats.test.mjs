@@ -32,7 +32,7 @@ test("counts each browser once per UTC day without live sessions", async () => {
     await visit(second);
     await visit(first, "leave");
     let response = await onRequestGet({ env });
-    assert.deepEqual(await response.json(), { today: 2, timezone: "UTC" });
+    assert.deepEqual(await response.json(), { today: 2, todayViews: 0, timezone: "UTC" });
     assert.equal(sqlite.prepare("SELECT name FROM sqlite_master WHERE name = 'reader_live_sessions'").get(), undefined);
   } finally { sqlite.close(); }
 });

@@ -2,7 +2,8 @@
   const panel = document.querySelector("[data-reader-stats]");
   if (!panel) return;
   const storageKey = "gd-daily-reader";
-  let busy = false, failures = 0, lastFetch = 0, lastDay = "", animation;
+  let busy = false, failures = 0, lastFetch = 0, lastDay = "";
+  const animations = new WeakMap();
 
   function dailyRecord() {
     const day = new Date().toISOString().slice(0, 10);
@@ -29,7 +30,8 @@
     if (previous === next && !repeat) return;
     if (repeat && (panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     element.dataset.count = next;
-    if (animation) { animation.forEach(a => a.cancel()); animation = undefined; }
+    const animation = animations.get(element);
+    if (animation) { animation.forEach(a => a.cancel()); animations.delete(element); }
     if (!previous || panel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches || !element.animate) {
       element.textContent = next;
       element.removeAttribute("aria-label");
@@ -49,13 +51,13 @@
       outgoing.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], options),
       incoming.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], options)
     ];
-    animation = current;
+    animations.set(element, current);
     Promise.all(current.map(a => a.finished)).then(() => {
-      if (animation !== current) return;
+      if (animations.get(element) !== current) return;
       element.textContent = next;
       element.removeAttribute("aria-label");
       current.forEach(a => a.cancel());
-      animation = undefined;
+      animations.delete(element);
     }).catch(() => {});
   }
 
@@ -81,6 +83,7 @@
       lastFetch = Date.now();
       lastDay = day;
       setNumber(panel.querySelector("[data-reader-today]"), stats.today);
+      if (Number.isFinite(stats.todayViews)) setNumber(panel.querySelector("[data-views-today]"), stats.todayViews);
       panel.hidden = false;
       failures = 0;
     } catch {
@@ -94,7 +97,9 @@
   setInterval(update, 300000);
   setInterval(() => {
     if (document.visibilityState !== "visible" || panel.hidden) return;
-    const number = panel.querySelector("[data-reader-today]");
-    if (number.dataset.count) setNumber(number, number.dataset.count, true);
+    for (const selector of ["[data-reader-today]", "[data-views-today]"]) {
+      const number = panel.querySelector(selector);
+      if (number?.dataset.count) setNumber(number, number.dataset.count, true);
+    }
   }, 6000);
 })();

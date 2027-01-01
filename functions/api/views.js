@@ -1,3 +1,5 @@
+import { ensureDailyViews, incrementDailyViews } from "../_utils/daily-views.js";
+
 const WORKSPACE = "md-zikrullahs-team-6054";
 const LEGACY_COUNTER = "first-counter-6054";
 const API_BASE = "https://api.counterapi.dev/v2";
@@ -133,13 +135,14 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    await env.DB.prepare(`
+    await ensureDailyViews(env.DB);
+    await env.DB.batch([env.DB.prepare(`
       INSERT INTO article_views (slug, views, updated_at)
       VALUES (?, 1, CURRENT_TIMESTAMP)
       ON CONFLICT(slug) DO UPDATE SET
         views = article_views.views + 1,
         updated_at = CURRENT_TIMESTAMP
-    `).bind(slug).run();
+    `).bind(slug), incrementDailyViews(env.DB)]);
 
     const row = await env.DB.prepare(
       "SELECT views FROM article_views WHERE slug = ?"

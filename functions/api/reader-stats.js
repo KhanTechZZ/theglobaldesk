@@ -1,3 +1,5 @@
+import { ensureDailyViews } from "../_utils/daily-views.js";
+
 function json(data, status = 200, cache = "no-store") {
   return Response.json(data, { status, headers: { "Cache-Control": cache } });
 }
@@ -8,6 +10,7 @@ async function ensureTable(db) {
   if (initializedDb === db) return initialization;
   initializedDb = db;
   initialization = (async () => {
+    await ensureDailyViews(db);
     await db.prepare(`CREATE TABLE IF NOT EXISTS reader_daily_activity (
       day TEXT NOT NULL, browser_id TEXT NOT NULL, last_seen INTEGER NOT NULL,
       PRIMARY KEY (day, browser_id)
@@ -25,8 +28,8 @@ async function ensureTable(db) {
 }
 
 async function readStats(db) {
-  const row = await db.prepare("SELECT visitors AS today FROM reader_daily_totals WHERE day = date('now')").first();
-  return { today: Number(row?.today || 0), timezone: "UTC" };
+  const row = await db.prepare("SELECT (SELECT visitors FROM reader_daily_totals WHERE day = date('now')) AS today, (SELECT views FROM daily_page_views WHERE day = date('now')) AS todayViews").first();
+  return { today: Number(row?.today || 0), todayViews: Number(row?.todayViews || 0), timezone: "UTC" };
 }
 
 const isId = value => /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);

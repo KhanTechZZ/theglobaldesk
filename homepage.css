@@ -9688,3 +9688,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (prefers-reduced-motion:reduce) {
   .gd-header-audience::after { animation:none; }
 }
+
+.gd-header-audience .gd-audience-metric { display:inline-flex; align-items:center; gap:.2rem; }
+.gd-header-audience .gd-audience-divider { width:1px; height:.8em; background:rgba(23,59,92,.22); margin:0 .12rem; }

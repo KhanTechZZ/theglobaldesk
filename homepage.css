@@ -9654,15 +9654,31 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .gd-card-photo-credit a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
 
-.gd-audience[hidden] { display:none; }
-.gd-audience {
-  display:flex; align-items:center; flex-wrap:wrap; gap:.6rem 1.1rem;
-  margin:0 0 .85rem; padding:.55rem .8rem; border:1px solid #dce3e9;
-  border-radius:4px; background:#f2f5f7; color:#344b60;
-  font:600 .78rem/1.4 var(--gd-font, Arial, sans-serif);
+.gd-topbar .gd-topbar__inner { justify-content:space-between !important; gap:.75rem; }
+.gd-header-audience[hidden] { display:none !important; }
+.gd-header-audience {
+  display:inline-flex; align-items:center; gap:.65rem; white-space:nowrap;
+  color:#425369; font:600 .68rem/1.3 var(--gd-font, Arial, sans-serif);
 }
-.gd-audience__label { color:#173858; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
-.gd-audience__metric { display:inline-flex; align-items:center; gap:.3rem; }
-.gd-audience__metric strong { color:#173858; font-variant-numeric:tabular-nums; }
-.gd-audience__dot { width:.5rem; height:.5rem; border-radius:50%; background:#278457; }
-.gd-audience__help { margin-left:auto; color:#52677a; text-decoration:underline; text-underline-offset:2px; }
+.gd-header-audience strong { color:#173858; font-variant-numeric:tabular-nums; display:inline-block; }
+.gd-header-audience__live { display:inline-flex; align-items:center; gap:.3rem; }
+.gd-header-audience__dot {
+  width:.45rem; height:.45rem; border-radius:50%; background:#258052;
+  animation:gd-reader-pulse 2.4s ease-out infinite;
+}
+.gd-header-audience__divider { height:.8rem; width:1px; background:#cbd5df; }
+@keyframes gd-reader-pulse {
+  0% { box-shadow:0 0 0 0 rgba(37,128,82,.38); }
+  75%,100% { box-shadow:0 0 0 5px rgba(37,128,82,0); }
+}
+@media (max-width:520px) {
+  .gd-header-audience { font-size:.65rem; gap:.4rem; }
+  .gd-topbar .gd-topbar__date { gap:.3rem; font-size:.62rem; }
+}
+@media (max-width:360px) {
+  .gd-topbar .gd-topbar__edition-label,
+  .gd-topbar .gd-topbar__divider { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gd-header-audience__dot { animation:none; }
+}

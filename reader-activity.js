@@ -13,8 +13,17 @@
   }
   function render(stats) {
     if (!panel || !Number.isFinite(stats.today) || !Number.isFinite(stats.active)) return;
-    panel.querySelector("[data-reader-today]").textContent = stats.today.toLocaleString();
-    panel.querySelector("[data-reader-active]").textContent = stats.active.toLocaleString();
+    for (const [selector, value] of [["[data-reader-today]", stats.today], ["[data-reader-active]", stats.active]]) {
+      const element = panel.querySelector(selector);
+      const next = value.toLocaleString();
+      if (element.textContent !== next) {
+        const previouslyVisible = !panel.hidden;
+        element.textContent = next;
+        if (previouslyVisible && element.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          element.animate([{ opacity: .45, transform: "translateY(2px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 320, easing: "ease-out" });
+        }
+      }
+    }
     panel.hidden = false;
   }
   async function update() {

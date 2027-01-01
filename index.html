@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Libre+Franklin:wght@500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800;8..60,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="homepage.css?v=20270101-audience-v10">
+  <link rel="stylesheet" href="homepage.css?v=20270101-header-audience-v11">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -91,12 +91,6 @@
 {% endif %}
 
 <main id="gd-main-content" class="gd-main gd-container gd-home" tabindex="-1">
-<aside class="gd-audience" data-reader-stats hidden aria-label="Audience activity">
-  <span class="gd-audience__label">Audience</span>
-  <span class="gd-audience__metric"><span class="gd-audience__dot" aria-hidden="true"></span><strong data-reader-active>—</strong> active now</span>
-  <span class="gd-audience__metric"><strong data-reader-today>—</strong> visitors today</span>
-  <a href="/audience-metrics/" class="gd-audience__help">How we count</a>
-</aside>
 {% set homeTop = collections.homepageNews | distinctHomeImages %}
 {% if collections.publishedNews.length > 0 %}
   <section class="gd-lead-grid{% if collections.homepageNews.length == 0 %} gd-lead-grid--desk-only{% endif %}" aria-label="Top news">

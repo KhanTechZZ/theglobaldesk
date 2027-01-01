@@ -49,7 +49,7 @@
     incoming.textContent = next;
     element.setAttribute("aria-label", next);
     element.replaceChildren(outgoing, incoming);
-    const options = { duration: 850, delay, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
+    const options = { duration: repeat ? 1300 : 850, delay, easing: "cubic-bezier(.22,.6,.3,1)", fill: "both" };
     const current = [
       outgoing.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], options),
       incoming.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], options)
@@ -149,43 +149,27 @@
     } finally { busy = false; }
   }
 
-  let autoScrollAllowed = window.location?.pathname === "/" && !window.location?.hash;
-  let autoScrollStarted = false, scrollFrame = 0;
-  function stopAutoScroll() {
-    autoScrollAllowed = false;
-    if (scrollFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(scrollFrame);
-    scrollFrame = 0;
+  let inView = false, viewDelay, rollTimer, secondTimer, entered = false, scrollingUp = false, lastY = window.scrollY || 0;
+  function stopRepeating() {
+    clearTimeout(rollTimer);
+    clearTimeout(secondTimer);
   }
-  if (autoScrollAllowed) {
-    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
-      window.addEventListener(event, stopAutoScroll, { passive: true, once: true });
-    }
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState !== "visible") stopAutoScroll();
-    });
+  function scheduleRoll() {
+    clearTimeout(rollTimer);
+    if (!inView || panel.hidden || document.visibilityState !== "visible" ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    rollTimer = setTimeout(() => {
+      if (!inView || panel.hidden || document.visibilityState !== "visible") return;
+      const visitors = panel.querySelector("[data-reader-today]");
+      const views = panel.querySelector("[data-views-today]");
+      if (visitors?.dataset.count) setNumber(visitors, Number(visitors.dataset.value), true);
+      secondTimer = setTimeout(() => {
+        if (inView && !panel.hidden && document.visibilityState === "visible" && views?.dataset.count)
+          setNumber(views, Number(views.dataset.value), true);
+      }, 1500);
+      scheduleRoll();
+    }, 12000);
   }
-
-  function scrollToContent() {
-    if (!autoScrollAllowed || autoScrollStarted || window.scrollY > 8 ||
-        document.visibilityState !== "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        typeof requestAnimationFrame !== "function" || typeof window.scrollTo !== "function") return;
-    autoScrollStarted = true;
-    let previousTime = null, position = window.scrollY || 0;
-    function advance(time) {
-      if (!autoScrollAllowed || document.visibilityState !== "visible") return;
-      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      if (previousTime === null) previousTime = time;
-      const elapsed = Math.min(50, Math.max(0, time - previousTime));
-      previousTime = time;
-      position = Math.min(max, position + elapsed * 0.045);
-      window.scrollTo({ top: Math.round(position), behavior: "instant" });
-      if (position < max) scrollFrame = requestAnimationFrame(advance);
-      else scrollFrame = 0;
-    }
-    scrollFrame = requestAnimationFrame(advance);
-  }
-
-  let inView = false, viewDelay, entered = false, enteredBeforeScroll = false, scrollingUp = false, lastY = window.scrollY || 0;
   window.addEventListener("scroll", () => {
     const y = window.scrollY || 0;
     if (y !== lastY) scrollingUp = y < lastY;
@@ -202,15 +186,15 @@
         clearTimeout(viewDelay);
         if (visible && !panel.hidden && document.visibilityState === "visible" && (!entered || scrollingUp)) {
           entered = true;
-          const firstEntry = !enteredBeforeScroll;
-          enteredBeforeScroll = true;
           rollCount(visitors);
           viewDelay = setTimeout(async () => {
             if (!inView || panel.hidden) return;
             await rollCount(views);
-            if (firstEntry && inView) setTimeout(scrollToContent, 350);
+
           }, 220);
+          scheduleRoll();
         } else if (!visible) {
+          stopRepeating();
           stopRoll(visitors);
           stopRoll(views);
           finishReveal(visitors);
@@ -222,7 +206,15 @@
   }
 
   update();
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") update(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") { update(); scheduleRoll(); }
+    else {
+      clearTimeout(viewDelay); stopRepeating();
+      for (const selector of ["[data-reader-today]", "[data-views-today]"]) {
+        const element = panel.querySelector(selector); stopRoll(element); finishReveal(element);
+      }
+    }
+  });
   window.addEventListener("pageshow", update);
   setInterval(update, 300000);
 })();
